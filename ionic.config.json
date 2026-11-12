@@ -1,0 +1,7 @@
+{
+  "name": "muj-sad",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
