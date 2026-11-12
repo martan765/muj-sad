@@ -2,12 +2,35 @@ import type { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
-    path: 'home',
-    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
+    path: 'tabs',
+    loadComponent: () => import('./tabs/tabs.page').then((m) => m.TabsPage),
+    children: [
+      {
+        path: 'mapa',
+        loadComponent: () => import('./mapa/mapa.page').then((m) => m.MapaPage),
+      },
+      {
+        path: 'stromy',
+        loadComponent: () => import('./stromy/stromy.page').then((m) => m.StromyPage),
+      },
+      {
+        path: 'ukoly',
+        loadComponent: () => import('./ukoly/ukoly.page').then((m) => m.UkolyPage),
+      },
+      {
+        path: 'prehled',
+        loadComponent: () => import('./prehled/prehled.page').then((m) => m.PrehledPage),
+      },
+      {
+        path: '',
+        redirectTo: 'mapa',
+        pathMatch: 'full',
+      },
+    ],
   },
   {
     path: '',
-    redirectTo: 'home',
+    redirectTo: 'tabs/mapa',
     pathMatch: 'full',
   },
 ];
