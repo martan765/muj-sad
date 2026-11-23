@@ -11,7 +11,16 @@
     </ion-toolbar>
   </ion-header>
 
+  <ion-fab slot="fixed" vertical="top" horizontal="end">
+    <ion-fab-button aria-label="Přidat strom" (click)="otevritFormular()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
   <div class="placeholder">
     <p>Tady bude mapa sadu.</p>
+    @if (stromService.initialized()) {
+    <p>Počet stromů v sadu: {{ stromService.stromy().length }}</p>
+    }
   </div>
 </ion-content>

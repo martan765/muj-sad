@@ -35,3 +35,50 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+/**
+ * Vyskakovací výběr data (ion-datetime-button) otevíraný z jiného modalu.
+ * Ionic u druhého modalu v pořadí vypíná pozadí, proto ho nastavujeme ručně.
+ */
+body ion-modal.datum-modal.modal-default.show-modal {
+  --width: min(340px, calc(100% - 32px));
+  --height: fit-content;
+  --border-radius: 16px;
+  --backdrop-opacity: 0.4;
+  --box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+
+  ion-datetime {
+    --background: var(--ion-background-color, #fff);
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/**
+ * Volba na ťuknutí (dlaždice druhu, návrh podnože, filtr v seznamu).
+ * Velikost a tvar si určuje každá komponenta sama.
+ */
+.volba {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--ion-color-step-250, #c8c8c8);
+  background: var(--ion-background-color, #fff);
+  color: var(--ion-text-color, #000);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &.vybrano {
+    border-color: var(--ion-color-primary);
+    background: var(--ion-color-primary);
+    color: var(--ion-color-primary-contrast);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ion-color-primary);
+    outline-offset: 2px;
+  }
+}

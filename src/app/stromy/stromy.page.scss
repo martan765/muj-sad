@@ -1,5 +1,142 @@
-.placeholder {
-  padding: 16px;
-  text-align: center;
+.stav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px;
   color: var(--ion-color-medium);
+  text-align: center;
+}
+
+.prazdno {
+  > ion-icon {
+    font-size: 64px;
+    color: var(--ion-color-success);
+    opacity: 0.8;
+  }
+
+  h2 {
+    margin: 16px 0 4px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--ion-text-color);
+  }
+
+  p {
+    margin: 0 0 20px;
+  }
+}
+
+/* --- Hledání a filtr --- */
+.ovladani {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+ion-searchbar {
+  padding: 8px 12px 4px;
+}
+
+.filtry {
+  display: flex;
+  gap: 8px;
+  padding: 4px 16px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.filtr {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 18px;
+  font-size: 0.875rem;
+
+  .pocet {
+    font-size: 0.75rem;
+    opacity: 0.7;
+  }
+}
+
+/* --- Seznam --- */
+.seznam {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding-top: 0;
+}
+
+ion-item {
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--barva) 16%, transparent);
+  color: var(--barva);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.odruda {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.druh {
+  margin-top: 2px;
+}
+
+.oddelovac {
+  margin: 0 2px;
+}
+
+.poznamka {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  white-space: normal;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-style: italic;
+}
+
+.vysadba {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin-inline-start: 8px;
+  text-align: right;
+
+  .stari {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ion-text-color);
+    white-space: nowrap;
+  }
+
+  .datum {
+    font-size: 0.75rem;
+    color: var(--ion-color-medium);
+    white-space: nowrap;
+  }
+}
+
+.napoveda {
+  margin: 12px 16px 24px;
+  font-size: 0.8125rem;
+  color: var(--ion-color-medium);
+  text-align: center;
 }
