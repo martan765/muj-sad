@@ -1,0 +1,62 @@
+<ion-content>
+  <div class="detail">
+    <header class="hlavicka">
+      <div class="znak" [style.background]="barvyDruhu[strom.druh]" aria-hidden="true">
+        {{ strom.druh.charAt(0) }}
+      </div>
+      <div>
+        <h1>{{ strom.odruda }}</h1>
+        <p class="druh">
+          {{ strom.druh }}
+          <span class="stav" [style.--barva]="barvyStavu[stav]">{{ stav }}</span>
+        </p>
+      </div>
+    </header>
+
+    <dl class="udaje">
+      <div>
+        <dt>Vysazeno</dt>
+        <dd>
+          {{ datum }} <span class="tlumene">({{ stari }})</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Podnož</dt>
+        <dd>{{ strom.podnoz || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Umístění</dt>
+        <dd>{{ umisteni }}</dd>
+      </div>
+      @if (strom.poznamka) {
+        <div class="cely-radek">
+          <dt>Poznámka</dt>
+          <dd>{{ strom.poznamka }}</dd>
+        </div>
+      }
+    </dl>
+
+    <div class="akce">
+      <ion-button expand="block" (click)="akce('upravit')">
+        <ion-icon slot="start" name="create-outline"></ion-icon>
+        Upravit
+      </ion-button>
+      <ion-button expand="block" fill="outline" color="danger" (click)="akce('smazat')">
+        <ion-icon slot="start" name="trash-outline"></ion-icon>
+        Smazat
+      </ion-button>
+    </div>
+
+    @if (qrObrazek(); as qr) {
+      <section class="qr">
+        <img [src]="qr" width="120" height="120" alt="QR kód stromu {{ strom.odruda }}" />
+        <p>
+          <strong>QR štítek</strong><br />
+          Vytiskněte a pověste na strom. Naskenováním na mapě se otevře tento detail.
+        </p>
+      </section>
+    }
+
+    <p class="tip">Tip: podržením stromu na mapě ho můžete přesunout.</p>
+  </div>
+</ion-content>

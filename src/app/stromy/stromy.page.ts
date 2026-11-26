@@ -15,14 +15,13 @@ import {
   IonSpinner,
   IonTitle,
   IonToolbar,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { add, leafOutline, trash } from 'ionicons/icons';
 
 import type { DruhStromu, Strom } from '../models/strom';
 import { BARVY_DRUHU, DRUHY_STROMU } from '../models/strom';
-import { PridaniStromuService } from '../services/pridani-stromu.service';
+import { StromDialogyService } from '../services/strom-dialogy.service';
 import { StromService } from '../services/strom.service';
 import { formatDate, popisStari } from '../utils/datum';
 
@@ -54,12 +53,17 @@ interface FiltrDruhu {
 })
 export class StromyPage implements OnInit {
   readonly stromService = inject(StromService);
-  private readonly pridaniStromu = inject(PridaniStromuService);
-  private readonly toastController = inject(ToastController);
+  private readonly dialogy = inject(StromDialogyService);
 
   readonly barvy = BARVY_DRUHU;
   readonly hledat = signal('');
   readonly vybranyDruh = signal<DruhStromu | null>(null);
+
+  /** Vybraný druh, jen pokud ho v sadu ještě máme (po smazání posledního se filtr chová jako „Vše“). */
+  readonly aktivniDruh = computed(() => {
+    const druh = this.vybranyDruh();
+    return druh && this.stromService.stromy().some((s) => s.druh === druh) ? druh : null;
+  });
 
   /** Čipy pro filtr – jen druhy, které v sadu opravdu jsou, v pořadí ze seznamu druhů. */
   readonly filtry = computed<FiltrDruhu[]>(() => {
@@ -74,7 +78,7 @@ export class StromyPage implements OnInit {
 
   readonly viditelneStromy = computed(() => {
     const hledat = normalizovat(this.hledat().trim());
-    const druh = this.vybranyDruh();
+    const druh = this.aktivniDruh();
 
     return this.stromService
       .stromy()
@@ -106,35 +110,20 @@ export class StromyPage implements OnInit {
 
   vybratDruh(druh: DruhStromu | null): void {
     // Opětovné ťuknutí na vybraný druh filtr zruší.
-    this.vybranyDruh.set(this.vybranyDruh() === druh ? null : druh);
+    this.vybranyDruh.set(this.aktivniDruh() === druh ? null : druh);
   }
 
   async pridat(): Promise<void> {
-    await this.pridaniStromu.otevritFormular();
+    await this.dialogy.pridat();
   }
 
   async smazat(strom: Strom, sliding: IonItemSliding): Promise<void> {
     await sliding.close();
-    await this.stromService.remove(strom.id);
+    await this.dialogy.smazat(strom);
+  }
 
-    // Když smažeme poslední strom vybraného druhu, vrátíme filtr na „Vše“.
-    if (this.vybranyDruh() && !this.stromService.stromy().some((s) => s.druh === this.vybranyDruh())) {
-      this.vybranyDruh.set(null);
-    }
-
-    const toast = await this.toastController.create({
-      message: `Smazáno: ${strom.druh} ${strom.odruda}`,
-      duration: 4000,
-      position: 'bottom',
-      positionAnchor: 'tab-bar',
-      buttons: [{ text: 'Vrátit', role: 'undo' }],
-    });
-    await toast.present();
-
-    const { role } = await toast.onDidDismiss();
-    if (role === 'undo') {
-      await this.stromService.add(strom);
-    }
+  otevritDetail(strom: Strom): Promise<void> {
+    return this.dialogy.detail(strom);
   }
 }
 

@@ -1,26 +1,119 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
     <ion-title>Mapa</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Naskenovat QR štítek stromu" (click)="skenovat()">
+        <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Mapa</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [scrollY]="false">
+  <div slot="fixed" class="mapa">
+    <div
+      #viewport
+      class="viewport"
+      [class.miri]="rezim().typ !== 'normalni'"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp($event)"
+      (pointercancel)="onPointerUp($event, true)"
+      (wheel)="onWheel($event)"
+      (contextmenu)="$event.preventDefault()"
+    >
+      <div class="sad" [style.width.px]="svet.w" [style.height.px]="svet.h" [style.transform]="transformSadu()"></div>
+
+      @for (t of zobrazeneStromy(); track t.strom.id) {
+      <div
+        class="strom"
+        role="button"
+        tabindex="0"
+        [attr.data-strom-id]="t.strom.id"
+        [attr.aria-label]="t.strom.druh + ' ' + t.strom.odruda"
+        [class.presouva]="t.presouva"
+        [style.left.px]="t.left"
+        [style.top.px]="t.top"
+        [style.width.px]="t.w"
+        [style.height.px]="t.h"
+        [style.line-height.px]="t.h - 4"
+        [style.font-size.px]="t.pismo"
+        [style.background]="t.barva"
+        (keydown.enter)="onKlavesaStromu($event, t.strom)"
+        (keydown.space)="onKlavesaStromu($event, t.strom)"
+      >
+        <span class="text">{{ t.popisek }}</span>
+      </div>
+      @if (t.stitek) {
+      <span class="stitek" aria-hidden="true" [style.left.px]="t.left + t.w / 2" [style.top.px]="t.top + t.h + 2"
+        >{{ t.stitek }}</span
+      >
+      } } @if (stromService.initialized() && umisteneStromy().length === 0 && rezim().typ === 'normalni') {
+      <p class="prazdny-sad">Klepněte kamkoli do sadu a přidejte první strom</p>
+      }
+    </div>
+
+    <div class="prepinac" role="group" aria-label="Barvit stromy podle">
+      <button
+        type="button"
+        class="volba"
+        [class.vybrano]="barvitPodle() === 'druh'"
+        [attr.aria-pressed]="barvitPodle() === 'druh'"
+        (click)="barvitPodle.set('druh')"
+      >
+        Druh
+      </button>
+      <button
+        type="button"
+        class="volba"
+        [class.vybrano]="barvitPodle() === 'stav'"
+        [attr.aria-pressed]="barvitPodle() === 'stav'"
+        (click)="barvitPodle.set('stav')"
+      >
+        Stav
+      </button>
+    </div>
+
+    @if (napoveda(); as text) {
+    <div class="napoveda" role="status">
+      <span>{{ text }}</span>
+      @if (!presouvany()) {
+      <ion-button fill="clear" size="small" (click)="zrusitRezim()">Zrušit</ion-button>
+      }
+    </div>
+    } @else if (neumisteneStromy().length > 0) {
+    <div class="napoveda">
+      <span>Bez místa na mapě: {{ neumisteneStromy().length }}</span>
+      <ion-button fill="clear" size="small" (click)="umistitDalsi()">Umístit</ion-button>
+    </div>
+    } @if (legenda().length > 0) {
+    <ul class="legenda" aria-label="Legenda">
+      @for (l of legenda(); track l.nazev) {
+      <li><span class="vzorek" [style.background]="l.barva"></span>{{ l.nazev }}</li>
+      }
+    </ul>
+    }
+
+    <div class="zoom">
+      <button type="button" aria-label="Přiblížit" (click)="priblizit(1.4)">
+        <ion-icon name="add"></ion-icon>
+      </button>
+      <button type="button" aria-label="Oddálit" (click)="priblizit(1 / 1.4)">
+        <ion-icon name="remove"></ion-icon>
+      </button>
+      <button type="button" aria-label="Zobrazit celý sad" (click)="prizpusobit()">
+        <ion-icon name="contract-outline"></ion-icon>
+      </button>
+    </div>
+  </div>
 
   <ion-fab slot="fixed" vertical="top" horizontal="end">
-    <ion-fab-button aria-label="Přidat strom" (click)="otevritFormular()">
-      <ion-icon name="add"></ion-icon>
+    <ion-fab-button
+      [color]="rezim().typ === 'pridani' ? 'medium' : 'primary'"
+      [attr.aria-label]="rezim().typ === 'pridani' ? 'Zrušit přidávání' : 'Přidat strom'"
+      (click)="prepnoutPridani()"
+    >
+      <ion-icon [name]="rezim().typ === 'pridani' ? 'close' : 'add'"></ion-icon>
     </ion-fab-button>
   </ion-fab>
-
-  <div class="placeholder">
-    <p>Tady bude mapa sadu.</p>
-    @if (stromService.initialized()) {
-    <p>Počet stromů v sadu: {{ stromService.stromy().length }}</p>
-    }
-  </div>
 </ion-content>

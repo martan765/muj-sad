@@ -1,5 +1,185 @@
-.placeholder {
-  padding: 16px;
+.mapa,
+.viewport {
+  position: absolute;
+  inset: 0;
+}
+
+.viewport {
+  overflow: hidden;
+  background: var(--ion-color-step-50, #f2f2f2);
+  touch-action: none;
+  user-select: none;
+
+  &.miri {
+    cursor: crosshair;
+  }
+}
+
+/* Plocha sadu: mřížka po 1 m a výraznější po 5 m. */
+.sad {
+  --cara: rgba(70, 110, 40, 0.28);
+  position: absolute;
+  transform-origin: 0 0;
+  border: 2px solid #8aa86b;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, #7cb342 16%, var(--ion-background-color, #fff));
+  background-image:
+    linear-gradient(to right, var(--cara) 1px, transparent 1px),
+    linear-gradient(var(--cara) 1px, transparent 1px),
+    linear-gradient(to right, rgba(70, 110, 40, 0.1) 1px, transparent 1px),
+    linear-gradient(rgba(70, 110, 40, 0.1) 1px, transparent 1px);
+  background-size:
+    100px 100px,
+    100px 100px,
+    20px 20px,
+    20px 20px;
+}
+
+.strom {
+  position: absolute;
+  padding: 0 4px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-weight: 600;
   text-align: center;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+
+  /* Větší plocha pro prst, než je samotný obdélníček. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+
+  &.presouva {
+    z-index: 2;
+    transform: scale(1.15);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    cursor: grabbing;
+  }
+}
+
+.text,
+.stitek {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stitek {
+  position: absolute;
+  max-width: 96px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  text-shadow:
+    0 0 3px var(--ion-background-color, #fff),
+    0 0 3px var(--ion-background-color, #fff);
+  pointer-events: none;
+}
+
+.prazdny-sad {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 70%;
+  margin: 0;
+  transform: translate(-50%, -50%);
   color: var(--ion-color-medium);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* --- Překryvné ovládání --- */
+.prepinac,
+.napoveda,
+.legenda,
+.zoom {
+  position: absolute;
+  z-index: 3;
+  border-radius: 12px;
+  background: var(--ion-background-color, #fff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.prepinac {
+  top: 12px;
+  left: 12px;
+  display: flex;
+  padding: 3px;
+  border-radius: 20px;
+
+  .volba {
+    min-height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 17px;
+    font-size: 0.875rem;
+  }
+}
+
+.napoveda {
+  top: 64px;
+  left: 12px;
+  right: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 4px 6px 14px;
+  font-size: 0.875rem;
+}
+
+.legenda {
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-width: calc(100% - 92px);
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  font-size: 0.75rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.vzorek {
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.zoom {
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: var(--ion-text-color);
+    font-size: 22px;
+
+    & + button {
+      border-top: 1px solid var(--ion-color-step-150, #ddd);
+    }
+  }
 }

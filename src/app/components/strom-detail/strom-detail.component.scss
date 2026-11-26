@@ -1,0 +1,110 @@
+.detail {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+}
+
+.hlavicka {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  h1 {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+}
+
+.znak {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 52px;
+  height: 36px;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 700;
+}
+
+.druh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  color: var(--ion-color-medium);
+}
+
+.stav {
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--barva) 15%, transparent);
+  color: var(--barva);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.udaje {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+  margin: 24px 0;
+
+  dt {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ion-color-medium);
+  }
+
+  dd {
+    margin: 2px 0 0;
+  }
+}
+
+.cely-radek {
+  grid-column: 1 / -1;
+}
+
+.tlumene,
+.tip {
+  color: var(--ion-color-medium);
+}
+
+.akce {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.qr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--ion-color-light);
+  font-size: 0.875rem;
+
+  img {
+    flex: 0 0 auto;
+    border-radius: 6px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.tip {
+  margin: 16px 0 0;
+  font-size: 0.8125rem;
+  text-align: center;
+}

@@ -56,4 +56,50 @@ describe('PridatStromComponent', () => {
 
     expect(component.podnoz).toBe('');
   });
+
+  it('v režimu úprav předvyplní strom a zachová ID, datum vytvoření i pozici', () => {
+    const fixture = TestBed.createComponent(PridatStromComponent);
+    const component = fixture.componentInstance;
+    component.strom = {
+      id: 'puvodni',
+      druh: 'Švestka',
+      odruda: 'Čačanská',
+      datumVysadby: '2019-03-01',
+      stav: 'Nemocný',
+      pozice: { x: 3, y: 4 },
+      createdAt: '2026-01-01T00:00:00.000Z',
+    };
+    fixture.detectChanges();
+
+    expect(component.upravuji()).toBe(true);
+    expect(component.odruda).toBe('Čačanská');
+
+    component.vybratStav('Zdravý');
+    component.ulozit();
+
+    expect(dismiss).toHaveBeenCalledWith(
+      {
+        id: 'puvodni',
+        druh: 'Švestka',
+        odruda: 'Čačanská',
+        datumVysadby: '2019-03-01',
+        stav: 'Zdravý',
+        pozice: { x: 3, y: 4 },
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
+      'confirm',
+    );
+  });
+
+  it('nový strom dostane pozici z mapy', () => {
+    const fixture = TestBed.createComponent(PridatStromComponent);
+    const component = fixture.componentInstance;
+    component.pozice = { x: 12.5, y: 7 };
+    fixture.detectChanges();
+    component.odruda = 'Rubín';
+
+    component.ulozit();
+
+    expect(dismiss.mock.calls[0][0]).toMatchObject({ odruda: 'Rubín', stav: 'Zdravý', pozice: { x: 12.5, y: 7 } });
+  });
 });

@@ -26,6 +26,12 @@ export class StromService {
     await this.persist();
   }
 
+  async update(strom: Strom): Promise<void> {
+    await this.initialize();
+    this.stromyState.update((stromy) => stromy.map((s) => (s.id === strom.id ? strom : s)));
+    await this.persist();
+  }
+
   async remove(id: string): Promise<void> {
     await this.initialize();
     this.stromyState.update((stromy) => stromy.filter((strom) => strom.id !== id));

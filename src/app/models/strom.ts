@@ -38,6 +38,27 @@ export const BARVY_DRUHU: Record<DruhStromu, string> = {
   Jiný: '#6b7b8c',
 };
 
+export const STAVY_STROMU = ['Zdravý', 'Vyžaduje péči', 'Nemocný', 'Uschlý'] as const;
+
+export type StavStromu = (typeof STAVY_STROMU)[number];
+
+/** Barva stavu – na mapě, když se barví podle stavu. */
+export const BARVY_STAVU: Record<StavStromu, string> = {
+  Zdravý: '#2e7d32',
+  'Vyžaduje péči': '#ef6c00',
+  Nemocný: '#c62828',
+  Uschlý: '#6d4c41',
+};
+
+/** Rozměry sadu v metrech. */
+export const SAD = { sirka: 40, vyska: 30 } as const;
+
+/** Pozice stromu na mapě v metrech od levého horního rohu sadu. */
+export interface Pozice {
+  x: number;
+  y: number;
+}
+
 export interface Strom {
   id: string;
   druh: DruhStromu;
@@ -46,5 +67,9 @@ export interface Strom {
   datumVysadby: string;
   podnoz?: string;
   poznamka?: string;
+  /** Chybí u starších záznamů – pak se bere jako „Zdravý“. */
+  stav?: StavStromu;
+  /** Chybí, dokud strom někdo neumístí na mapu. */
+  pozice?: Pozice;
   createdAt: string;
 }

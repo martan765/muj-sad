@@ -5,7 +5,7 @@
         <ion-icon slot="icon-only" name="close"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <ion-title>Nový strom</ion-title>
+    <ion-title>{{ upravuji() ? 'Upravit strom' : 'Nový strom' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -75,6 +75,26 @@
     </section>
 
     <section class="sekce">
+      <h2 class="sekce-nadpis">Stav</h2>
+      <div class="stavy" role="radiogroup" aria-label="Stav stromu">
+        @for (s of stavy; track s) {
+          <button
+            type="button"
+            role="radio"
+            class="volba navrh ion-activatable"
+            [class.vybrano]="stav() === s"
+            [attr.aria-checked]="stav() === s"
+            (click)="vybratStav(s)"
+          >
+            <span class="tecka" [style.background]="barvyStavu[s]"></span>
+            {{ s }}
+            <ion-ripple-effect></ion-ripple-effect>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="sekce">
       <h2 class="sekce-nadpis">Podnož <span class="nepovinne">nepovinné</span></h2>
       @if (navrhyPodnozi().length) {
         <div class="navrhy">
@@ -122,7 +142,7 @@
   <ion-toolbar class="paticka">
     <ion-button expand="block" size="large" (click)="ulozit()">
       <ion-icon slot="start" name="checkmark"></ion-icon>
-      Přidat strom
+      {{ upravuji() ? 'Uložit změny' : 'Přidat strom' }}
     </ion-button>
   </ion-toolbar>
 </ion-footer>

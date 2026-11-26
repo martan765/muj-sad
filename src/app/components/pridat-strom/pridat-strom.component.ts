@@ -1,3 +1,4 @@
+import type { OnInit } from '@angular/core';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import {
@@ -20,8 +21,8 @@ import {
 import { addIcons } from 'ionicons';
 import { checkmark, close } from 'ionicons/icons';
 
-import type { DruhStromu, Strom } from '../../models/strom';
-import { BEZNE_PODNOZE, DRUHY_STROMU } from '../../models/strom';
+import type { DruhStromu, Pozice, StavStromu, Strom } from '../../models/strom';
+import { BARVY_STAVU, BEZNE_PODNOZE, DRUHY_STROMU, STAVY_STROMU } from '../../models/strom';
 import { formatDate, popisStari } from '../../utils/datum';
 
 @Component({
@@ -46,14 +47,23 @@ import { formatDate, popisStari } from '../../utils/datum';
     IonToolbar,
   ],
 })
-export class PridatStromComponent {
+export class PridatStromComponent implements OnInit {
   private readonly modalController = inject(ModalController);
 
+  /** Předává ModalController přes componentProps: strom k úpravě (jinak se vytváří nový). */
+  strom?: Strom;
+  /** Předává ModalController přes componentProps: kam na mapě nový strom patří. */
+  pozice?: Pozice;
+
   readonly druhy = DRUHY_STROMU;
+  readonly stavy = STAVY_STROMU;
+  readonly barvyStavu = BARVY_STAVU;
   readonly dnes = formatDate(new Date());
 
   readonly druh = signal<DruhStromu>('Jabloň');
+  readonly stav = signal<StavStromu>('Zdravý');
   readonly datumVysadby = signal(this.dnes);
+  readonly upravuji = signal(false);
 
   private readonly odrudaCtrl = viewChild.required('odrudaCtrl', { read: NgModel });
 
@@ -64,8 +74,29 @@ export class PridatStromComponent {
   readonly navrhyPodnozi = computed(() => BEZNE_PODNOZE[this.druh()]);
   readonly stari = computed(() => popisStari(this.datumVysadby(), this.dnes));
 
+  constructor() {
+    addIcons({ checkmark, close });
+  }
+
+  ngOnInit(): void {
+    if (!this.strom) {
+      return;
+    }
+    this.upravuji.set(true);
+    this.druh.set(this.strom.druh);
+    this.stav.set(this.strom.stav ?? 'Zdravý');
+    this.datumVysadby.set(this.strom.datumVysadby);
+    this.odruda = this.strom.odruda;
+    this.podnoz = this.strom.podnoz ?? '';
+    this.poznamka = this.strom.poznamka ?? '';
+  }
+
   vybratDruh(druh: DruhStromu): void {
     this.druh.set(druh);
+  }
+
+  vybratStav(stav: StavStromu): void {
+    this.stav.set(stav);
   }
 
   vybratPodnoz(podnoz: string): void {
@@ -94,21 +125,20 @@ export class PridatStromComponent {
 
     const podnoz = this.podnoz.trim();
     const poznamka = this.poznamka.trim();
+    const pozice = this.strom?.pozice ?? this.pozice;
 
     const strom: Strom = {
-      id: crypto.randomUUID(),
+      id: this.strom?.id ?? crypto.randomUUID(),
       druh: this.druh(),
       odruda,
       datumVysadby: this.datumVysadby(),
+      stav: this.stav(),
       ...(podnoz && { podnoz }),
       ...(poznamka && { poznamka }),
-      createdAt: new Date().toISOString(),
+      ...(pozice && { pozice }),
+      createdAt: this.strom?.createdAt ?? new Date().toISOString(),
     };
 
     return this.modalController.dismiss(strom, 'confirm');
-  }
-
-  constructor() {
-    addIcons({ checkmark, close });
   }
 }
