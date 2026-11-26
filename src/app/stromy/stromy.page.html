@@ -39,8 +39,8 @@
       <button
         type="button"
         class="volba filtr ion-activatable"
-        [class.vybrano]="vybranyDruh() === f.druh"
-        [attr.aria-pressed]="vybranyDruh() === f.druh"
+        [class.vybrano]="aktivniDruh() === f.druh"
+        [attr.aria-pressed]="aktivniDruh() === f.druh"
         (click)="vybratDruh(f.druh)"
       >
         {{ f.druh ?? 'Vše' }}
@@ -56,7 +56,7 @@
   <ion-list lines="full" class="seznam">
     @for (strom of viditelneStromy(); track strom.id) {
     <ion-item-sliding #sliding>
-      <ion-item>
+      <ion-item button [detail]="false" (click)="otevritDetail(strom)">
         <div slot="start" class="avatar" [style.--barva]="barvy[strom.druh]" aria-hidden="true">
           {{ strom.druh.charAt(0) }}
         </div>
