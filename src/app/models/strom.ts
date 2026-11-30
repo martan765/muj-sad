@@ -50,9 +50,6 @@ export const BARVY_STAVU: Record<StavStromu, string> = {
   Uschlý: '#6d4c41',
 };
 
-/** Rozměry sadu v metrech. */
-export const SAD = { sirka: 40, vyska: 30 } as const;
-
 /** Pozice stromu na mapě v metrech od levého horního rohu sadu. */
 export interface Pozice {
   x: number;

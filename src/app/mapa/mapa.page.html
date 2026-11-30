@@ -25,7 +25,12 @@
       (wheel)="onWheel($event)"
       (contextmenu)="$event.preventDefault()"
     >
-      <div class="sad" [style.width.px]="svet.w" [style.height.px]="svet.h" [style.transform]="transformSadu()"></div>
+      <div
+        class="sad"
+        [style.width.px]="svet().w"
+        [style.height.px]="svet().h"
+        [style.transform]="transformSadu()"
+      ></div>
 
       @for (t of zobrazeneStromy(); track t.strom.id) {
       <div
