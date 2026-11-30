@@ -1,17 +1,137 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <app-vyber-sadu></app-vyber-sadu>
+    </ion-buttons>
     <ion-title>Přehled</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Přehled</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <div class="obsah">
+    @if (sad(); as sad) {
+    <ion-card class="karta-sadu">
+      <ion-card-header>
+        <ion-card-title>{{ sad.nazev }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <dl class="cisla">
+          <div>
+            <dt>Rozměry</dt>
+            <dd>{{ sad.sirka }} × {{ sad.vyska }} m</dd>
+          </div>
+          <div>
+            <dt>Výměra</dt>
+            <dd>{{ vymera() }} m²</dd>
+          </div>
+          <div>
+            <dt>Stromů</dt>
+            <dd>{{ stromy().length }}</dd>
+          </div>
+        </dl>
+        @if (sad.poznamka) {
+        <p class="poznamka">{{ sad.poznamka }}</p>
+        }
+      </ion-card-content>
+    </ion-card>
+    } @if (!stromService.initialized()) {
+    <div class="stav"><ion-spinner></ion-spinner></div>
+    } @else if (stromy().length === 0) {
+    <div class="stav prazdno">
+      <ion-icon name="leaf-outline" aria-hidden="true"></ion-icon>
+      <h2>V sadu zatím nejsou stromy</h2>
+      <p>Jakmile nějaké přidáte, uvidíte tady jejich přehled.</p>
+      <ion-button shape="round" (click)="pridatStrom()">
+        <ion-icon slot="start" name="add"></ion-icon>
+        Přidat strom
+      </ion-button>
+    </div>
+    } @else {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Druhy</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ul class="graf">
+          @for (d of druhy(); track d.nazev) {
+          <li>
+            <span class="popisek">{{ d.nazev }}</span>
+            <span class="pruh" aria-hidden="true">
+              <span [style.width.%]="d.podil * 100" [style.background]="d.barva"></span>
+            </span>
+            <span class="pocet">{{ d.pocet }}</span>
+          </li>
+          }
+        </ul>
+      </ion-card-content>
+    </ion-card>
 
-  <div class="placeholder">
-    <p>Tady bude přehled sadu.</p>
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Stav</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="stavy">
+          @for (s of stavy(); track s.nazev) {
+          <div class="dlazdice" [style.--barva]="s.barva" [class.nula]="s.pocet === 0">
+            <strong>{{ s.pocet }}</strong>
+            <span>{{ s.nazev }}</span>
+          </div>
+          }
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Vyžaduje pozornost</ion-card-title>
+      </ion-card-header>
+      @if (pozornost().length === 0) {
+      <ion-card-content>
+        <p>Všechny stromy jsou zdravé a na mapě.</p>
+      </ion-card-content>
+      } @else {
+      <ion-list lines="inset">
+        @for (p of pozornost(); track p.strom.id) {
+        <ion-item button [detail]="true" (click)="otevritDetail(p.strom)">
+          <ion-icon
+            slot="start"
+            name="alert-circle-outline"
+            [color]="p.strom.stav === 'Nemocný' ? 'danger' : 'warning'"
+            aria-hidden="true"
+          ></ion-icon>
+          <ion-label>
+            <h3>{{ p.strom.druh }} {{ p.strom.odruda }}</h3>
+            <p>{{ p.duvod }}</p>
+          </ion-label>
+        </ion-item>
+        }
+      </ion-list>
+      }
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Stáří</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <dl class="cisla">
+          <div>
+            <dt>Průměrně</dt>
+            <dd>{{ prumerneStari() }}</dd>
+          </div>
+          @if (nejstarsi(); as n) {
+          <div class="nejstarsi">
+            <dt>Nejstarší</dt>
+            <dd>
+              <button type="button" class="odkaz" (click)="otevritDetail(n)">{{ n.druh }} {{ n.odruda }}</button>
+              <span class="tlumene">{{ stariStromu(n) }}, od {{ datum(n) }}</span>
+            </dd>
+          </div>
+          }
+        </dl>
+      </ion-card-content>
+    </ion-card>
+    }
   </div>
 </ion-content>

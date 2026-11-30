@@ -1,5 +1,138 @@
-.placeholder {
-  padding: 16px;
-  text-align: center;
+.obsah {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding-bottom: 16px;
+}
+
+ion-card-title {
+  font-size: 1.0625rem;
+}
+
+.karta-sadu ion-card-title {
+  font-size: 1.375rem;
+}
+
+.cisla {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 0;
+
+  dt {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--ion-text-color);
+  }
+}
+
+.poznamka {
+  margin-top: 12px;
+  font-style: italic;
+}
+
+.graf {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr 2rem;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+  }
+}
+
+.pruh {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--ion-color-step-100, #eee);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 6px;
+  }
+}
+
+.pocet {
+  font-weight: 600;
+  text-align: right;
+  color: var(--ion-text-color);
+}
+
+.stavy {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.dlazdice {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--barva) 14%, transparent);
+  color: var(--barva);
+
+  strong {
+    font-size: 1.5rem;
+  }
+
+  &.nula {
+    opacity: 0.55;
+  }
+}
+
+.odkaz {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ion-color-primary);
+  font: inherit;
+  text-align: left;
+}
+
+.tlumene {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
   color: var(--ion-color-medium);
+}
+
+.stav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 24px;
+  color: var(--ion-color-medium);
+  text-align: center;
+}
+
+.prazdno {
+  > ion-icon {
+    font-size: 64px;
+    color: var(--ion-color-success);
+  }
+
+  h2 {
+    margin: 16px 0 4px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--ion-text-color);
+  }
+
+  p {
+    margin: 0 0 20px;
+  }
 }
