@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 
 import type { Strom } from '../models/strom';
+import { SadService } from '../services/sad.service';
 import { StromService } from '../services/strom.service';
 
 import { StromyPage } from './stromy.page';
@@ -10,6 +11,7 @@ import { StromyPage } from './stromy.page';
 const STROMY: Strom[] = [
   {
     id: '1',
+    sadId: 'sad-1',
     druh: 'Jabloň',
     odruda: 'Golden Delicious',
     datumVysadby: '2020-04-10',
@@ -18,6 +20,7 @@ const STROMY: Strom[] = [
   },
   {
     id: '2',
+    sadId: 'sad-1',
     druh: 'Hrušeň',
     odruda: 'Konference',
     datumVysadby: '2024-03-15',
@@ -26,6 +29,7 @@ const STROMY: Strom[] = [
   },
   {
     id: '3',
+    sadId: 'sad-1',
     druh: 'Jabloň',
     odruda: 'Idared',
     datumVysadby: '2022-10-01',
@@ -42,9 +46,14 @@ describe('StromyPage', () => {
           provide: StromService,
           useValue: {
             stromy: signal(stromy),
+            stromyAktivnihoSadu: signal(stromy),
             initialized: signal(true),
             initialize: () => Promise.resolve(),
           },
+        },
+        {
+          provide: SadService,
+          useValue: { aktivniSad: signal(null), sady: signal([]), initialize: () => Promise.resolve() },
         },
       ],
     });

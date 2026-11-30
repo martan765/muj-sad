@@ -50,9 +50,6 @@ export const BARVY_STAVU: Record<StavStromu, string> = {
   Uschlý: '#6d4c41',
 };
 
-/** Rozměry sadu v metrech. */
-export const SAD = { sirka: 40, vyska: 30 } as const;
-
 /** Pozice stromu na mapě v metrech od levého horního rohu sadu. */
 export interface Pozice {
   x: number;
@@ -61,6 +58,8 @@ export interface Pozice {
 
 export interface Strom {
   id: string;
+  // u nového stromu může být prázdné, doplní se aktivní sad
+  sadId: string;
   druh: DruhStromu;
   odruda: string;
   /** Datum výsadby ve formátu YYYY-MM-DD */

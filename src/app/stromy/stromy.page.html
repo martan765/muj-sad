@@ -1,5 +1,8 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <app-vyber-sadu></app-vyber-sadu>
+    </ion-buttons>
     <ion-title>Stromy</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -15,7 +18,7 @@
   <div class="stav">
     <ion-spinner></ion-spinner>
   </div>
-  } @else if (stromService.stromy().length === 0) {
+  } @else if (stromService.stromyAktivnihoSadu().length === 0) {
   <div class="stav prazdno">
     <ion-icon name="leaf-outline" aria-hidden="true"></ion-icon>
     <h2>Zatím tu nejsou žádné stromy</h2>

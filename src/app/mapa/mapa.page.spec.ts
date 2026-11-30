@@ -3,7 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 import { vi } from 'vitest';
 
+import type { Sad } from '../models/sad';
 import type { Strom } from '../models/strom';
+import { SadService } from '../services/sad.service';
 import { StromDialogyService } from '../services/strom-dialogy.service';
 import { StromService } from '../services/strom.service';
 
@@ -13,17 +15,20 @@ import { MapaPage } from './mapa.page';
 // bod obrazovky (x, y) v pixelech = (x / 20, y / 20) metrů v sadu.
 const IDARED: Strom = {
   id: 'idared',
+  sadId: 'sad-1',
   druh: 'Jabloň',
   odruda: 'Idared',
   datumVysadby: '2022-04-01',
   pozice: { x: 10, y: 5 },
   createdAt: '2026-11-01T10:00:00.000Z',
 };
+const SAD: Sad = { id: 'sad-1', nazev: 'Můj sad', sirka: 40, vyska: 30, createdAt: '2026-11-01T10:00:00.000Z' };
 const BEZ_MISTA: Strom = { ...IDARED, id: 'bez-mista', odruda: 'Rubín', pozice: undefined };
 
 describe('MapaPage', () => {
   let page: MapaPage;
   let stromy: ReturnType<typeof signal<Strom[]>>;
+  let aktivniSad: ReturnType<typeof signal<Sad | null>>;
   const update = vi.fn().mockResolvedValue(undefined);
   const pridat = vi.fn().mockResolvedValue(null);
   const detail = vi.fn().mockResolvedValue(undefined);
@@ -31,12 +36,28 @@ describe('MapaPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     stromy = signal([IDARED, BEZ_MISTA]);
+    aktivniSad = signal<Sad | null>(SAD);
     TestBed.configureTestingModule({
       providers: [
         provideIonicAngular(),
         {
           provide: StromService,
-          useValue: { stromy, initialized: signal(true), initialize: () => Promise.resolve(), update },
+          useValue: {
+            stromy,
+            stromyAktivnihoSadu: stromy,
+            initialized: signal(true),
+            initialize: () => Promise.resolve(),
+            update,
+          },
+        },
+        {
+          provide: SadService,
+          useValue: {
+            aktivniSad,
+            aktivniSadId: signal('sad-1'),
+            sady: signal([SAD]),
+            initialize: () => Promise.resolve(),
+          },
         },
         { provide: StromDialogyService, useValue: { pridat, detail, skenovat: vi.fn() } },
       ],
@@ -76,6 +97,19 @@ describe('MapaPage', () => {
     await Promise.resolve();
 
     expect(pridat).not.toHaveBeenCalled();
+  });
+
+  it('rozměry mapy se berou z aktivního sadu', async () => {
+    expect(page.svet()).toEqual({ w: 800, h: 600 });
+
+    aktivniSad.set({ ...SAD, sirka: 60, vyska: 20 });
+    expect(page.svet()).toEqual({ w: 1200, h: 400 });
+
+    // 900 px = 45 m – v sadu širokém 60 m už je to uvnitř
+    pointer('down', 900, 100);
+    pointer('up', 900, 100);
+    await Promise.resolve();
+    expect(pridat).toHaveBeenCalledWith({ x: 45, y: 5 });
   });
 
   it('ťuknutí na strom otevře detail', async () => {

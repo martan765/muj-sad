@@ -1,5 +1,5 @@
 import type { AfterViewInit, ElementRef, OnDestroy, OnInit } from '@angular/core';
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import {
   IonButton,
@@ -15,14 +15,16 @@ import {
 import { addIcons } from 'ionicons';
 import { add, close, contractOutline, qrCodeOutline, remove } from 'ionicons/icons';
 
+import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
+import { VYCHOZI_ROZMERY_SADU } from '../models/sad';
 import type { Pozice, Strom } from '../models/strom';
-import { BARVY_DRUHU, BARVY_STAVU, DRUHY_STROMU, SAD, STAVY_STROMU } from '../models/strom';
+import { BARVY_DRUHU, BARVY_STAVU, DRUHY_STROMU, STAVY_STROMU } from '../models/strom';
+import { SadService } from '../services/sad.service';
 import { StromDialogyService } from '../services/strom-dialogy.service';
 import { StromService } from '../services/strom.service';
 
 /** Kolik pixelů „světa“ odpovídá jednomu metru při měřítku 1. */
 const PX_NA_METR = 20;
-const SVET = { w: SAD.sirka * PX_NA_METR, h: SAD.vyska * PX_NA_METR };
 /** Obdélníček stromu ve skutečné velikosti (m); na obrazovce se drží v čitelných mezích. */
 const STROM_M = { w: 2.6, h: 1.6 };
 const STROM_PX = { min: 34, max: 140 };
@@ -54,14 +56,28 @@ type Gesto =
   selector: 'app-mapa',
   templateUrl: 'mapa.page.html',
   styleUrls: ['mapa.page.scss'],
-  imports: [IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonTitle, IonToolbar],
+  imports: [
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonFab,
+    IonFabButton,
+    IonHeader,
+    IonIcon,
+    IonTitle,
+    IonToolbar,
+    VyberSaduComponent,
+  ],
 })
 export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   readonly stromService = inject(StromService);
+  private readonly sadService = inject(SadService);
   private readonly dialogy = inject(StromDialogyService);
   private readonly viewport = viewChild.required<ElementRef<HTMLDivElement>>('viewport');
 
-  readonly svet = SVET;
+  // rozměry aktivního sadu v metrech a v pixelech světa
+  readonly rozmery = computed(() => this.sadService.aktivniSad() ?? VYCHOZI_ROZMERY_SADU);
+  readonly svet = computed(() => ({ w: this.rozmery().sirka * PX_NA_METR, h: this.rozmery().vyska * PX_NA_METR }));
   readonly meritko = signal(1);
   readonly posun = signal<Bod>({ x: 0, y: 0 });
   readonly barvitPodle = signal<BarvitPodle>('druh');
@@ -75,9 +91,10 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   private readonly prsty = new Map<number, Bod>();
   private casovacStisku: ReturnType<typeof setTimeout> | undefined;
   private resizeObserver?: ResizeObserver;
+  private viewHotovy = false;
 
-  readonly umisteneStromy = computed(() => this.stromService.stromy().filter((s) => s.pozice));
-  readonly neumisteneStromy = computed(() => this.stromService.stromy().filter((s) => !s.pozice));
+  readonly umisteneStromy = computed(() => this.stromService.stromyAktivnihoSadu().filter((s) => s.pozice));
+  readonly neumisteneStromy = computed(() => this.stromService.stromyAktivnihoSadu().filter((s) => !s.pozice));
 
   readonly transformSadu = computed(() => {
     const { x, y } = this.posun();
@@ -129,7 +146,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   readonly napoveda = computed(() => {
     const presun = this.presouvany();
     if (presun) {
-      const strom = this.stromService.stromy().find((s) => s.id === presun.id);
+      const strom = this.stromService.stromyAktivnihoSadu().find((s) => s.id === presun.id);
       return strom ? `Přesouváte ${strom.druh} ${strom.odruda} – pusťte na novém místě` : null;
     }
     const rezim = this.rezim();
@@ -144,6 +161,19 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
 
   constructor() {
     addIcons({ add, close, contractOutline, qrCodeOutline, remove });
+
+    // po přepnutí sadu zrušit rozdělanou akci a ukázat celý nový sad
+    effect(() => {
+      this.sadService.aktivniSadId();
+      this.svet();
+      untracked(() => {
+        this.rezim.set({ typ: 'normalni' });
+        this.uzivatelHybal = false;
+        if (this.viewHotovy) {
+          this.prizpusobit();
+        }
+      });
+    });
   }
 
   ngOnInit(): Promise<void> {
@@ -151,6 +181,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    this.viewHotovy = true;
     // Mapu přizpůsobíme, jakmile má plocha rozměry (záložka může být zrovna skrytá).
     this.resizeObserver = new ResizeObserver(() => {
       if (!this.uzivatelHybal) {
@@ -202,10 +233,11 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     const okraj = 24;
-    const s = Math.min((rect.width - 2 * okraj) / SVET.w, (rect.height - 2 * okraj) / SVET.h);
+    const svet = this.svet();
+    const s = Math.min((rect.width - 2 * okraj) / svet.w, (rect.height - 2 * okraj) / svet.h);
     this.minMeritko = s * 0.6;
     this.meritko.set(s);
-    this.posun.set({ x: (rect.width - SVET.w * s) / 2, y: (rect.height - SVET.h * s) / 2 });
+    this.posun.set({ x: (rect.width - svet.w * s) / 2, y: (rect.height - svet.h * s) / 2 });
   }
 
   // ---------- Gesta ----------
@@ -269,7 +301,10 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
       this.nastavitPosun({ x: g.posun.x + bod.x - g.start.x, y: g.posun.y + bod.y - g.start.y });
     } else if (g.typ === 'presun') {
       const svet = this.naMetry(this.naSvet(bod));
-      this.presouvany.set({ id: g.stromId, pozice: omezitDoSadu({ x: svet.x - g.uchop.x, y: svet.y - g.uchop.y }) });
+      this.presouvany.set({
+        id: g.stromId,
+        pozice: this.omezitDoSadu({ x: svet.x - g.uchop.x, y: svet.y - g.uchop.y }),
+      });
     }
   }
 
@@ -310,7 +345,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     const rezim = this.rezim();
 
     if (stromId && rezim.typ !== 'umisteni') {
-      const strom = this.stromService.stromy().find((s) => s.id === stromId);
+      const strom = this.stromService.stromyAktivnihoSadu().find((s) => s.id === stromId);
       if (strom) {
         await this.otevritDetail(strom);
       }
@@ -318,7 +353,8 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const pozice = this.naMetry(this.naSvet(bod));
-    if (pozice.x < 0 || pozice.y < 0 || pozice.x > SAD.sirka || pozice.y > SAD.vyska) {
+    const { sirka, vyska } = this.rozmery();
+    if (pozice.x < 0 || pozice.y < 0 || pozice.x > sirka || pozice.y > vyska) {
       return; // Klepnutí mimo sad.
     }
     const zaokrouhlena = zaokrouhlit(pozice);
@@ -334,7 +370,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
 
   private zacitPresun(stromId: string): void {
     const g = this.gesto;
-    const strom = this.stromService.stromy().find((s) => s.id === stromId);
+    const strom = this.stromService.stromyAktivnihoSadu().find((s) => s.id === stromId);
     if (g.typ !== 'cekam' || !strom?.pozice) {
       return;
     }
@@ -348,7 +384,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     const presun = this.presouvany();
     this.presouvany.set(null);
     this.gesto = { typ: 'zadne' };
-    const strom = presun && this.stromService.stromy().find((s) => s.id === presun.id);
+    const strom = presun && this.stromService.stromyAktivnihoSadu().find((s) => s.id === presun.id);
     if (presun && strom) {
       await this.stromService.update({ ...strom, pozice: zaokrouhlit(presun.pozice) });
       await vibrovat(ImpactStyle.Light);
@@ -369,10 +405,11 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   private nastavitPosun(p: Bod): void {
     const rect = this.viewport().nativeElement.getBoundingClientRect();
     const s = this.meritko();
+    const svet = this.svet();
     const okraj = 80;
     this.posun.set({
-      x: omezit(p.x, okraj - SVET.w * s, rect.width - okraj),
-      y: omezit(p.y, okraj - SVET.h * s, rect.height - okraj),
+      x: omezit(p.x, okraj - svet.w * s, rect.width - okraj),
+      y: omezit(p.y, okraj - svet.h * s, rect.height - okraj),
     });
   }
 
@@ -392,6 +429,11 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     return { x: svet.x / PX_NA_METR, y: svet.y / PX_NA_METR };
   }
 
+  private omezitDoSadu(p: Pozice): Pozice {
+    const { sirka, vyska } = this.rozmery();
+    return { x: omezit(p.x, 0, sirka), y: omezit(p.y, 0, vyska) };
+  }
+
   private barva(strom: Strom): string {
     return this.barvitPodle() === 'druh' ? BARVY_DRUHU[strom.druh] : BARVY_STAVU[strom.stav ?? 'Zdravý'];
   }
@@ -399,10 +441,6 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
 
 function omezit(hodnota: number, min: number, max: number): number {
   return Math.min(Math.max(hodnota, min), max);
-}
-
-function omezitDoSadu(p: Pozice): Pozice {
-  return { x: omezit(p.x, 0, SAD.sirka), y: omezit(p.y, 0, SAD.vyska) };
 }
 
 /** Na 10 cm – víc přesnosti z prstu stejně nedostaneme. */
