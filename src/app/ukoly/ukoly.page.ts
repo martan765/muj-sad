@@ -2,8 +2,11 @@ import { NgTemplateOutlet } from '@angular/common';
 import type { OnInit } from '@angular/core';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
+  IonButton,
   IonButtons,
   IonContent,
+  IonFab,
+  IonFabButton,
   IonHeader,
   IonIcon,
   IonItem,
@@ -21,6 +24,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
+  add,
   basketOutline,
   checkmarkCircle,
   checkmarkDoneOutline,
@@ -51,8 +55,11 @@ type Zalozka = 'nadchazejici' | 'hotove';
   styleUrls: ['ukoly.page.scss'],
   imports: [
     NgTemplateOutlet,
+    IonButton,
     IonButtons,
     IonContent,
+    IonFab,
+    IonFabButton,
     IonHeader,
     IonIcon,
     IonItem,
@@ -94,6 +101,7 @@ export class UkolyPage implements OnInit {
 
   constructor() {
     addIcons({
+      add,
       basketOutline,
       checkmarkCircle,
       checkmarkDoneOutline,
@@ -136,6 +144,14 @@ export class UkolyPage implements OnInit {
     // klepnutí na kroužek nemá otevřít úkol
     event.stopPropagation();
     return this.dialogy.prepnoutHotovo(ukol);
+  }
+
+  async pridat(): Promise<void> {
+    await this.dialogy.pridat();
+  }
+
+  async upravit(ukol: Ukol): Promise<void> {
+    await this.dialogy.upravit(ukol);
   }
 
   async smazat(ukol: Ukol, sliding: IonItemSliding): Promise<void> {
