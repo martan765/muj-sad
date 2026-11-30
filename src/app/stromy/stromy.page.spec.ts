@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 
 import type { Strom } from '../models/strom';
+import { SadService } from '../services/sad.service';
 import { StromService } from '../services/strom.service';
 
 import { StromyPage } from './stromy.page';
@@ -45,9 +46,14 @@ describe('StromyPage', () => {
           provide: StromService,
           useValue: {
             stromy: signal(stromy),
+            stromyAktivnihoSadu: signal(stromy),
             initialized: signal(true),
             initialize: () => Promise.resolve(),
           },
+        },
+        {
+          provide: SadService,
+          useValue: { aktivniSad: signal(null), sady: signal([]), initialize: () => Promise.resolve() },
         },
       ],
     });

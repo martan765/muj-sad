@@ -4,6 +4,7 @@ import { provideIonicAngular } from '@ionic/angular';
 import { vi } from 'vitest';
 
 import type { Strom } from '../models/strom';
+import { SadService } from '../services/sad.service';
 import { StromDialogyService } from '../services/strom-dialogy.service';
 import { StromService } from '../services/strom.service';
 
@@ -37,7 +38,17 @@ describe('MapaPage', () => {
         provideIonicAngular(),
         {
           provide: StromService,
-          useValue: { stromy, initialized: signal(true), initialize: () => Promise.resolve(), update },
+          useValue: {
+            stromy,
+            stromyAktivnihoSadu: stromy,
+            initialized: signal(true),
+            initialize: () => Promise.resolve(),
+            update,
+          },
+        },
+        {
+          provide: SadService,
+          useValue: { aktivniSad: signal(null), sady: signal([]), initialize: () => Promise.resolve() },
         },
         { provide: StromDialogyService, useValue: { pridat, detail, skenovat: vi.fn() } },
       ],

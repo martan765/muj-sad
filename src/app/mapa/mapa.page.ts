@@ -15,6 +15,7 @@ import {
 import { addIcons } from 'ionicons';
 import { add, close, contractOutline, qrCodeOutline, remove } from 'ionicons/icons';
 
+import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import type { Pozice, Strom } from '../models/strom';
 import { BARVY_DRUHU, BARVY_STAVU, DRUHY_STROMU, SAD, STAVY_STROMU } from '../models/strom';
 import { StromDialogyService } from '../services/strom-dialogy.service';
@@ -54,7 +55,18 @@ type Gesto =
   selector: 'app-mapa',
   templateUrl: 'mapa.page.html',
   styleUrls: ['mapa.page.scss'],
-  imports: [IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonTitle, IonToolbar],
+  imports: [
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonFab,
+    IonFabButton,
+    IonHeader,
+    IonIcon,
+    IonTitle,
+    IonToolbar,
+    VyberSaduComponent,
+  ],
 })
 export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   readonly stromService = inject(StromService);
@@ -76,8 +88,8 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   private casovacStisku: ReturnType<typeof setTimeout> | undefined;
   private resizeObserver?: ResizeObserver;
 
-  readonly umisteneStromy = computed(() => this.stromService.stromy().filter((s) => s.pozice));
-  readonly neumisteneStromy = computed(() => this.stromService.stromy().filter((s) => !s.pozice));
+  readonly umisteneStromy = computed(() => this.stromService.stromyAktivnihoSadu().filter((s) => s.pozice));
+  readonly neumisteneStromy = computed(() => this.stromService.stromyAktivnihoSadu().filter((s) => !s.pozice));
 
   readonly transformSadu = computed(() => {
     const { x, y } = this.posun();
@@ -129,7 +141,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   readonly napoveda = computed(() => {
     const presun = this.presouvany();
     if (presun) {
-      const strom = this.stromService.stromy().find((s) => s.id === presun.id);
+      const strom = this.stromService.stromyAktivnihoSadu().find((s) => s.id === presun.id);
       return strom ? `Přesouváte ${strom.druh} ${strom.odruda} – pusťte na novém místě` : null;
     }
     const rezim = this.rezim();
@@ -310,7 +322,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     const rezim = this.rezim();
 
     if (stromId && rezim.typ !== 'umisteni') {
-      const strom = this.stromService.stromy().find((s) => s.id === stromId);
+      const strom = this.stromService.stromyAktivnihoSadu().find((s) => s.id === stromId);
       if (strom) {
         await this.otevritDetail(strom);
       }
@@ -334,7 +346,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
 
   private zacitPresun(stromId: string): void {
     const g = this.gesto;
-    const strom = this.stromService.stromy().find((s) => s.id === stromId);
+    const strom = this.stromService.stromyAktivnihoSadu().find((s) => s.id === stromId);
     if (g.typ !== 'cekam' || !strom?.pozice) {
       return;
     }
@@ -348,7 +360,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     const presun = this.presouvany();
     this.presouvany.set(null);
     this.gesto = { typ: 'zadne' };
-    const strom = presun && this.stromService.stromy().find((s) => s.id === presun.id);
+    const strom = presun && this.stromService.stromyAktivnihoSadu().find((s) => s.id === presun.id);
     if (presun && strom) {
       await this.stromService.update({ ...strom, pozice: zaokrouhlit(presun.pozice) });
       await vibrovat(ImpactStyle.Light);

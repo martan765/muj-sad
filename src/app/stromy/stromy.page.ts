@@ -2,6 +2,7 @@ import type { OnInit } from '@angular/core';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
   IonButton,
+  IonButtons,
   IonContent,
   IonHeader,
   IonIcon,
@@ -19,6 +20,7 @@ import {
 import { addIcons } from 'ionicons';
 import { add, leafOutline, trash } from 'ionicons/icons';
 
+import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import type { DruhStromu, Strom } from '../models/strom';
 import { BARVY_DRUHU, DRUHY_STROMU } from '../models/strom';
 import { StromDialogyService } from '../services/strom-dialogy.service';
@@ -36,6 +38,7 @@ interface FiltrDruhu {
   styleUrls: ['stromy.page.scss'],
   imports: [
     IonButton,
+    IonButtons,
     IonContent,
     IonHeader,
     IonIcon,
@@ -49,6 +52,7 @@ interface FiltrDruhu {
     IonSpinner,
     IonTitle,
     IonToolbar,
+    VyberSaduComponent,
   ],
 })
 export class StromyPage implements OnInit {
@@ -62,12 +66,12 @@ export class StromyPage implements OnInit {
   /** Vybraný druh, jen pokud ho v sadu ještě máme (po smazání posledního se filtr chová jako „Vše“). */
   readonly aktivniDruh = computed(() => {
     const druh = this.vybranyDruh();
-    return druh && this.stromService.stromy().some((s) => s.druh === druh) ? druh : null;
+    return druh && this.stromService.stromyAktivnihoSadu().some((s) => s.druh === druh) ? druh : null;
   });
 
   /** Čipy pro filtr – jen druhy, které v sadu opravdu jsou, v pořadí ze seznamu druhů. */
   readonly filtry = computed<FiltrDruhu[]>(() => {
-    const stromy = this.stromService.stromy();
+    const stromy = this.stromService.stromyAktivnihoSadu();
     const druhy = DRUHY_STROMU.map((druh) => ({
       druh,
       pocet: stromy.filter((strom) => strom.druh === druh).length,
@@ -81,7 +85,7 @@ export class StromyPage implements OnInit {
     const druh = this.aktivniDruh();
 
     return this.stromService
-      .stromy()
+      .stromyAktivnihoSadu()
       .filter((strom) => !druh || strom.druh === druh)
       .filter((strom) => !hledat || normalizovat(textProHledani(strom)).includes(hledat))
       .sort((a, b) => b.datumVysadby.localeCompare(a.datumVysadby) || b.createdAt.localeCompare(a.createdAt));

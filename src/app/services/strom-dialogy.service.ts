@@ -11,6 +11,7 @@ import { StromDetailComponent } from '../components/strom-detail/strom-detail.co
 import type { Pozice, Strom } from '../models/strom';
 import { idStromuZQr } from '../utils/qr';
 
+import { SadService } from './sad.service';
 import { StromService } from './strom.service';
 
 /** Formulář, detail, mazání a skenování stromu – sdílené pro všechny záložky. */
@@ -19,6 +20,7 @@ import { StromService } from './strom.service';
 })
 export class StromDialogyService {
   private readonly stromService = inject(StromService);
+  private readonly sadService = inject(SadService);
   private readonly modalController = inject(ModalController);
   private readonly toastController = inject(ToastController);
 
@@ -116,6 +118,11 @@ export class StromDialogyService {
     if (!strom) {
       await this.toast('Tento QR kód nepatří žádnému stromu v sadu.', 'warning');
       return;
+    }
+    if (strom.sadId !== this.sadService.aktivniSadId()) {
+      await this.sadService.nastavitAktivni(strom.sadId);
+      const sad = this.sadService.aktivniSad();
+      if (sad) await this.toast(`Přepnuto na sad „${sad.nazev}“`);
     }
     await this.detail(strom);
   }
