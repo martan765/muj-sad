@@ -1,6 +1,7 @@
 import type { Sad } from '../models/sad';
 import type { StavStromu, Strom } from '../models/strom';
 import { BARVY_DRUHU, BARVY_STAVU, DRUHY_STROMU, STAVY_STROMU } from '../models/strom';
+import type { Ukol } from '../models/ukol';
 
 import { parseDate } from './datum';
 
@@ -89,4 +90,12 @@ export function popisLet(roky: number): string {
   if (zaokrouhleno === 1) return '1 rok';
   if (zaokrouhleno <= 4) return `${zaokrouhleno} roky`;
   return `${zaokrouhleno} let`;
+}
+
+// nehotové úkoly s nejbližším termínem (i ty po termínu)
+export function nejblizsiUkoly(ukoly: Ukol[], pocet = 3): Ukol[] {
+  return ukoly
+    .filter((ukol) => !ukol.hotovo)
+    .sort((a, b) => a.termin.localeCompare(b.termin) || a.createdAt.localeCompare(b.createdAt))
+    .slice(0, pocet);
 }

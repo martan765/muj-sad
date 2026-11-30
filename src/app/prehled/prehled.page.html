@@ -34,7 +34,35 @@
         }
       </ion-card-content>
     </ion-card>
-    } @if (!stromService.initialized()) {
+    }
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Úkoly</ion-card-title>
+      </ion-card-header>
+      @if (ukolService.pocetPoTerminu() > 0) {
+      <ion-card-content class="po-terminu">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        Po termínu: {{ ukolService.pocetPoTerminu() }}
+      </ion-card-content>
+      } @if (nejblizsiUkoly().length === 0) {
+      <ion-card-content>
+        <p>Žádné naplánované úkoly.</p>
+      </ion-card-content>
+      } @else {
+      <ion-list lines="inset">
+        @for (ukol of nejblizsiUkoly(); track ukol.id) {
+        <ion-item button [detail]="false" routerLink="/tabs/ukoly">
+          <ion-icon slot="start" [name]="ikonaUkolu(ukol)" aria-hidden="true"></ion-icon>
+          <ion-label>{{ ukol.nazev }}</ion-label>
+          <span slot="end" class="termin" [class.pozde]="ukol.termin < dnes">{{ termin(ukol) }}</span>
+        </ion-item>
+        }
+      </ion-list>
+      }
+      <ion-button fill="clear" routerLink="/tabs/ukoly">Všechny úkoly</ion-button>
+    </ion-card>
+
+    @if (!stromService.initialized()) {
     <div class="stav"><ion-spinner></ion-spinner></div>
     } @else if (stromy().length === 0) {
     <div class="stav prazdno">

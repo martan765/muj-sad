@@ -1,5 +1,6 @@
 import type { OnInit } from '@angular/core';
 import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   IonButton,
   IonButtons,
@@ -18,16 +19,31 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, alertCircleOutline, leafOutline } from 'ionicons/icons';
+import {
+  add,
+  alertCircleOutline,
+  basketOutline,
+  cutOutline,
+  ellipsisHorizontalCircleOutline,
+  flaskOutline,
+  flowerOutline,
+  leafOutline,
+  medkitOutline,
+  waterOutline,
+} from 'ionicons/icons';
 
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import type { Strom } from '../models/strom';
 import { BARVY_DRUHU } from '../models/strom';
+import type { Ukol } from '../models/ukol';
+import { VZHLED_TYPU } from '../models/ukol';
 import { SadService } from '../services/sad.service';
 import { StromDialogyService } from '../services/strom-dialogy.service';
 import { StromService } from '../services/strom.service';
+import { UkolService } from '../services/ukol.service';
 import { ceskeDatum, formatDate } from '../utils/datum';
 import {
+  nejblizsiUkoly,
   nejstarsiStrom,
   popisLet,
   poctyPodleDruhu,
@@ -37,6 +53,7 @@ import {
   stromyKPozornosti,
   vymera,
 } from '../utils/statistiky';
+import { popisTerminu } from '../utils/terminy';
 
 @Component({
   selector: 'app-prehled',
@@ -58,12 +75,14 @@ import {
     IonSpinner,
     IonTitle,
     IonToolbar,
+    RouterLink,
     VyberSaduComponent,
   ],
 })
 export class PrehledPage implements OnInit {
   readonly sadService = inject(SadService);
   readonly stromService = inject(StromService);
+  readonly ukolService = inject(UkolService);
   private readonly dialogy = inject(StromDialogyService);
 
   readonly barvyDruhu = BARVY_DRUHU;
@@ -76,6 +95,7 @@ export class PrehledPage implements OnInit {
     const sad = this.sad();
     return sad ? vymera(sad).toLocaleString('cs-CZ') : '';
   });
+  readonly nejblizsiUkoly = computed(() => nejblizsiUkoly(this.ukolService.ukolyAktivnihoSadu()));
   readonly druhy = computed(() => poctyPodleDruhu(this.stromy()));
   readonly stavy = computed(() => poctyPodleStavu(this.stromy()));
   readonly pozornost = computed(() => stromyKPozornosti(this.stromy()));
@@ -86,11 +106,30 @@ export class PrehledPage implements OnInit {
   });
 
   constructor() {
-    addIcons({ add, alertCircleOutline, leafOutline });
+    addIcons({
+      add,
+      alertCircleOutline,
+      basketOutline,
+      cutOutline,
+      ellipsisHorizontalCircleOutline,
+      flaskOutline,
+      flowerOutline,
+      leafOutline,
+      medkitOutline,
+      waterOutline,
+    });
   }
 
-  ngOnInit(): Promise<void> {
-    return this.stromService.initialize();
+  async ngOnInit(): Promise<void> {
+    await Promise.all([this.stromService.initialize(), this.ukolService.initialize()]);
+  }
+
+  ikonaUkolu(ukol: Ukol): string {
+    return VZHLED_TYPU[ukol.typ].ikona;
+  }
+
+  termin(ukol: Ukol): string {
+    return popisTerminu(ukol.termin, this.dnes);
   }
 
   pocetStromu(pocet: number): string {

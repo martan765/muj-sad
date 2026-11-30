@@ -1,11 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 
 import type { Sad } from '../models/sad';
 import type { Strom } from '../models/strom';
 import { SadService } from '../services/sad.service';
 import { StromService } from '../services/strom.service';
+import { UkolService } from '../services/ukol.service';
 
 import { PrehledPage } from './prehled.page';
 
@@ -20,12 +22,31 @@ describe('PrehledPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideIonicAngular(),
+        provideRouter([]),
         {
           provide: StromService,
           useValue: {
             stromy: signal(stromy),
             stromyAktivnihoSadu: signal(stromy),
             initialized: signal(true),
+            initialize: () => Promise.resolve(),
+          },
+        },
+        {
+          provide: UkolService,
+          useValue: {
+            ukolyAktivnihoSadu: signal([
+              {
+                id: 'u',
+                sadId: 's',
+                typ: 'Řez',
+                nazev: 'Zimní řez',
+                termin: '2020-01-01',
+                hotovo: false,
+                createdAt: '',
+              },
+            ]),
+            pocetPoTerminu: signal(1),
             initialize: () => Promise.resolve(),
           },
         },
@@ -57,6 +78,14 @@ describe('PrehledPage', () => {
 
     expect(page.druhy().map((d) => d.nazev)).toEqual(['Jabloň', 'Hrušeň']);
     expect(page.pozornost().map((p) => p.strom.id)).toEqual(['b']);
+  });
+
+  it('ukáže nejbližší úkoly a počet po termínu', () => {
+    const { html } = vytvorit([strom('a')]);
+
+    const text = html.textContent ?? '';
+    expect(text).toContain('Zimní řez');
+    expect(text).toContain('Po termínu: 1');
   });
 
   it('bez stromů nabídne přidání stromu', () => {

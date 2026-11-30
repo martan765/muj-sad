@@ -1,6 +1,8 @@
 import type { Strom } from '../models/strom';
+import type { Ukol } from '../models/ukol';
 
 import {
+  nejblizsiUkoly,
   nejstarsiStrom,
   popisLet,
   poctyPodleDruhu,
@@ -92,6 +94,28 @@ describe('statistiky', () => {
     const stromy = [strom('mlady', { datumVysadby: '2024-03-01' }), strom('stary', { datumVysadby: '1998-04-15' })];
 
     expect(nejstarsiStrom(stromy)?.id).toBe('stary');
+  });
+
+  it('nejbližší 3 nehotové úkoly podle termínu', () => {
+    const ukol = (id: string, termin: string, hotovo = false): Ukol => ({
+      id,
+      sadId: 's',
+      typ: 'Řez',
+      nazev: id,
+      termin,
+      hotovo,
+      createdAt: '2026-11-01',
+    });
+
+    const vysledek = nejblizsiUkoly([
+      ukol('pozdeji', '2027-02-01'),
+      ukol('hotovy', '2026-01-01', true),
+      ukol('stary', '2026-11-01'),
+      ukol('zitra', '2026-12-01'),
+      ukol('mesic', '2026-12-30'),
+    ]);
+
+    expect(vysledek.map((u) => u.id)).toEqual(['stary', 'zitra', 'mesic']);
   });
 
   it.each([

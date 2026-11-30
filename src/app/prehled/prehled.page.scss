@@ -94,6 +94,24 @@ ion-card-title {
   }
 }
 
+.po-terminu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 0;
+  color: var(--ion-color-danger);
+  font-weight: 600;
+}
+
+.termin {
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  &.pozde {
+    color: var(--ion-color-danger);
+  }
+}
+
 .odkaz {
   padding: 0;
   border: 0;
