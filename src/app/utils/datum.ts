@@ -27,3 +27,21 @@ export function popisStari(datum: string, dnes: string): string {
   }
   return `${roky} let`;
 }
+
+// "YYYY-MM-DD" → Date v místním čase (new Date(text) by bral UTC)
+export function parseDate(datum: string): Date {
+  const [rok, mesic, den] = datum.split('-').map(Number);
+  return new Date(rok, mesic - 1, den);
+}
+
+export function pridatDny(datum: string, dny: number): string {
+  const d = parseDate(datum);
+  d.setDate(d.getDate() + dny);
+  return formatDate(d);
+}
+
+// 2026-12-01 → "1. 12. 2026"
+export function ceskeDatum(datum: string): string {
+  const [rok, mesic, den] = datum.split('-').map(Number);
+  return `${den}. ${mesic}. ${rok}`;
+}

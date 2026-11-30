@@ -3,6 +3,7 @@ import { Preferences } from '@capacitor/preferences';
 
 import type { Ukol } from '../models/ukol';
 import { formatDate } from '../utils/datum';
+import { pocetPoTerminu } from '../utils/terminy';
 
 import { SadService } from './sad.service';
 
@@ -24,6 +25,9 @@ export class UkolService {
     const sadId = this.sadService.aktivniSadId();
     return this.ukolyState().filter((ukol) => ukol.sadId === sadId);
   });
+
+  // pro badge na záložce
+  readonly pocetPoTerminu = computed(() => pocetPoTerminu(this.ukolyAktivnihoSadu(), formatDate(new Date())));
 
   initialize(): Promise<void> {
     this.initializationPromise ??= this.load();

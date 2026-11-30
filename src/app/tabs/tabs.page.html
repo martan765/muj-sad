@@ -13,6 +13,11 @@
     <ion-tab-button tab="ukoly">
       <ion-icon name="checkbox-outline"></ion-icon>
       <ion-label>Úkoly</ion-label>
+      @if (ukolService.pocetPoTerminu() > 0) {
+      <ion-badge color="danger" [attr.aria-label]="ukolService.pocetPoTerminu() + ' po termínu'">
+        {{ ukolService.pocetPoTerminu() }}
+      </ion-badge>
+      }
     </ion-tab-button>
 
     <ion-tab-button tab="prehled">
