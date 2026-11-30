@@ -1,0 +1,61 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/prehled" text="Zpět"></ion-back-button>
+    </ion-buttons>
+    <ion-title>O aplikaci</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="obsah">
+    <header class="hlavicka">
+      <h1>Můj sad</h1>
+      <p>Verze {{ verze }}</p>
+      <p class="popis">Evidence ovocných stromů na mapě sadu, úkoly a přehled o stavu sadu.</p>
+    </header>
+
+    <ion-list lines="none">
+      <ion-list-header>
+        <ion-label>Autoři</ion-label>
+      </ion-list-header>
+      @for (autor of autori; track autor) {
+      <ion-item>
+        <ion-label>{{ autor }}</ion-label>
+      </ion-item>
+      }
+    </ion-list>
+
+    <ion-list lines="none">
+      <ion-list-header>
+        <ion-label>Předmět</ion-label>
+      </ion-list-header>
+      <ion-item>
+        <ion-label class="ion-text-wrap">
+          AP5PM – závěrečný projekt<br />
+          Univerzita Tomáše Bati ve Zlíně, Fakulta aplikované informatiky
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
+    <ion-list lines="none">
+      <ion-list-header>
+        <ion-label>Technologie</ion-label>
+      </ion-list-header>
+      @for (t of technologie; track t) {
+      <ion-item>
+        <ion-label class="ion-text-wrap">{{ t }}</ion-label>
+      </ion-item>
+      }
+    </ion-list>
+
+    <ion-list lines="none">
+      <ion-list-header>
+        <ion-label>Zdroje dat</ion-label>
+      </ion-list-header>
+      <ion-item>
+        <ion-label class="ion-text-wrap">Data o sadech, stromech a úkolech zůstávají jen v tomto zařízení.</ion-label>
+      </ion-item>
+    </ion-list>
+  </div>
+</ion-content>
