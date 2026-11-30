@@ -16,6 +16,7 @@ vi.mock('@capacitor/barcode-scanner', () => ({
 
 const STROM: Strom = {
   id: 'abc',
+  sadId: 'sad-1',
   druh: 'Hrušeň',
   odruda: 'Konference',
   datumVysadby: '2024-03-15',

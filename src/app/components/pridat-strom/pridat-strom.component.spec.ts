@@ -62,6 +62,7 @@ describe('PridatStromComponent', () => {
     const component = fixture.componentInstance;
     component.strom = {
       id: 'puvodni',
+      sadId: 'sad-1',
       druh: 'Švestka',
       odruda: 'Čačanská',
       datumVysadby: '2019-03-01',
@@ -80,6 +81,7 @@ describe('PridatStromComponent', () => {
     expect(dismiss).toHaveBeenCalledWith(
       {
         id: 'puvodni',
+        sadId: 'sad-1',
         druh: 'Švestka',
         odruda: 'Čačanská',
         datumVysadby: '2019-03-01',

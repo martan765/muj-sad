@@ -61,6 +61,8 @@ export interface Pozice {
 
 export interface Strom {
   id: string;
+  // u nového stromu může být prázdné, doplní se aktivní sad
+  sadId: string;
   druh: DruhStromu;
   odruda: string;
   /** Datum výsadby ve formátu YYYY-MM-DD */

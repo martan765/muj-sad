@@ -129,6 +129,7 @@ export class PridatStromComponent implements OnInit {
 
     const strom: Strom = {
       id: this.strom?.id ?? crypto.randomUUID(),
+      sadId: this.strom?.sadId ?? '',
       druh: this.druh(),
       odruda,
       datumVysadby: this.datumVysadby(),

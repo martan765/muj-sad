@@ -13,6 +13,7 @@ import { MapaPage } from './mapa.page';
 // bod obrazovky (x, y) v pixelech = (x / 20, y / 20) metrů v sadu.
 const IDARED: Strom = {
   id: 'idared',
+  sadId: 'sad-1',
   druh: 'Jabloň',
   odruda: 'Idared',
   datumVysadby: '2022-04-01',

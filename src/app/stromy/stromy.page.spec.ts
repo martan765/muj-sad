@@ -10,6 +10,7 @@ import { StromyPage } from './stromy.page';
 const STROMY: Strom[] = [
   {
     id: '1',
+    sadId: 'sad-1',
     druh: 'Jabloň',
     odruda: 'Golden Delicious',
     datumVysadby: '2020-04-10',
@@ -18,6 +19,7 @@ const STROMY: Strom[] = [
   },
   {
     id: '2',
+    sadId: 'sad-1',
     druh: 'Hrušeň',
     odruda: 'Konference',
     datumVysadby: '2024-03-15',
@@ -26,6 +28,7 @@ const STROMY: Strom[] = [
   },
   {
     id: '3',
+    sadId: 'sad-1',
     druh: 'Jabloň',
     odruda: 'Idared',
     datumVysadby: '2022-10-01',
