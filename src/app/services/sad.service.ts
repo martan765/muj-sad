@@ -2,6 +2,9 @@ import { Injectable, computed, signal } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
 
 import type { Sad } from '../models/sad';
+import { VYCHOZI_ROZMERY_SADU } from '../models/sad';
+
+export const VYCHOZI_NAZEV_SADU = 'Můj sad';
 
 @Injectable({
   providedIn: 'root',
@@ -83,12 +86,29 @@ export class SadService {
 
       this.sadyState.set(parsed as Sad[]);
       this.aktivniIdState.set(aktivniId);
+
+      if (parsed.length === 0) {
+        await this.zalozitVychoziSad();
+      }
     } catch (error) {
       console.error('Sady se nepodařilo načíst.', error);
-      this.sadyState.set([]);
+      await this.zalozitVychoziSad().catch(() => undefined);
     } finally {
       this.initializedState.set(true);
     }
+  }
+
+  // první spuštění – založí Můj sad 40 × 30 m
+  private async zalozitVychoziSad(): Promise<void> {
+    const sad: Sad = {
+      id: crypto.randomUUID(),
+      nazev: VYCHOZI_NAZEV_SADU,
+      ...VYCHOZI_ROZMERY_SADU,
+      createdAt: new Date().toISOString(),
+    };
+    this.sadyState.set([sad]);
+    this.aktivniIdState.set(sad.id);
+    await Promise.all([this.persist(), Preferences.set({ key: this.aktivniKey, value: sad.id })]);
   }
 
   private async persist(): Promise<void> {
