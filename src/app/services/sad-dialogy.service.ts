@@ -8,6 +8,7 @@ import type { Sad } from '../models/sad';
 
 import { SadService } from './sad.service';
 import { StromService } from './strom.service';
+import { UkolService } from './ukol.service';
 
 type VolbaSadu = { akce: 'vybrat'; id: string } | { akce: 'novy' } | { akce: 'upravit' } | { akce: 'smazat' };
 
@@ -18,6 +19,7 @@ type VolbaSadu = { akce: 'vybrat'; id: string } | { akce: 'novy' } | { akce: 'up
 export class SadDialogyService {
   private readonly sadService = inject(SadService);
   private readonly stromService = inject(StromService);
+  private readonly ukolService = inject(UkolService);
   private readonly actionSheetController = inject(ActionSheetController);
   private readonly alertController = inject(AlertController);
   private readonly modalController = inject(ModalController);
@@ -113,6 +115,7 @@ export class SadDialogyService {
     const smazano = await this.sadService.remove(sad.id);
     if (smazano) {
       await this.stromService.removeVSadu(sad.id);
+      await this.ukolService.removeSadu(sad.id);
       await this.toast(`Sad „${sad.nazev}“ smazán`);
     }
     return smazano;

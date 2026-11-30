@@ -13,6 +13,7 @@ import { idStromuZQr } from '../utils/qr';
 
 import { SadService } from './sad.service';
 import { StromService } from './strom.service';
+import { UkolService } from './ukol.service';
 
 /** Formulář, detail, mazání a skenování stromu – sdílené pro všechny záložky. */
 @Injectable({
@@ -21,6 +22,7 @@ import { StromService } from './strom.service';
 export class StromDialogyService {
   private readonly stromService = inject(StromService);
   private readonly sadService = inject(SadService);
+  private readonly ukolService = inject(UkolService);
   private readonly modalController = inject(ModalController);
   private readonly toastController = inject(ToastController);
 
@@ -74,6 +76,8 @@ export class StromDialogyService {
   /** Smaže strom a nabídne „Vrátit“. */
   async smazat(strom: Strom): Promise<void> {
     await this.stromService.remove(strom.id);
+    // úkoly stromu jdou pryč s ním
+    const ukoly = await this.ukolService.removeStromu(strom.id);
 
     const toast = await this.toastController.create({
       message: `Smazáno: ${strom.druh} ${strom.odruda}`,
@@ -87,6 +91,7 @@ export class StromDialogyService {
     const { role } = await toast.onDidDismiss();
     if (role === 'undo') {
       await this.stromService.add(strom);
+      await this.ukolService.obnovit(ukoly);
     }
   }
 
