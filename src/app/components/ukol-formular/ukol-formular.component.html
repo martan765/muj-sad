@@ -1,0 +1,111 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button aria-label="Zavřít" (click)="zrusit()">
+        <ion-icon slot="icon-only" name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ upravuji() ? 'Upravit úkol' : 'Nový úkol' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <form class="formular" (ngSubmit)="ulozit()">
+    <section class="sekce">
+      <h2 class="sekce-nadpis">Typ</h2>
+      <div class="typy" role="radiogroup" aria-label="Typ úkolu">
+        @for (t of typy; track t) {
+          <button
+            type="button"
+            role="radio"
+            class="volba typ ion-activatable"
+            [class.vybrano]="typ() === t"
+            [attr.aria-checked]="typ() === t"
+            (click)="vybratTyp(t)"
+          >
+            <ion-icon [name]="vzhled[t].ikona" aria-hidden="true"></ion-icon>
+            {{ t }}
+            <ion-ripple-effect></ion-ripple-effect>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="sekce">
+      <h2 class="sekce-nadpis">Název</h2>
+      <ion-input
+        aria-label="Název úkolu"
+        fill="outline"
+        placeholder="např. Zimní řez jabloní"
+        autocapitalize="sentences"
+        errorText="Vyplňte prosím název úkolu."
+        [clearInput]="true"
+        [(ngModel)]="nazev"
+        #nazevCtrl="ngModel"
+        name="nazev"
+        required
+      ></ion-input>
+    </section>
+
+    <section class="sekce">
+      <h2 class="sekce-nadpis">Termín</h2>
+      <ion-datetime-button datetime="termin-ukolu"></ion-datetime-button>
+
+      <ion-modal class="datum-modal" [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime
+            id="termin-ukolu"
+            presentation="date"
+            locale="cs-CZ"
+            [firstDayOfWeek]="1"
+            [value]="termin()"
+            [showDefaultButtons]="true"
+            doneText="Hotovo"
+            cancelText="Zrušit"
+            (ionChange)="onTerminChange($event)"
+          ></ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </section>
+
+    <section class="sekce">
+      <h2 class="sekce-nadpis">Strom <span class="nepovinne">nepovinné</span></h2>
+      <ion-select
+        aria-label="Strom"
+        fill="outline"
+        interface="action-sheet"
+        cancelText="Zrušit"
+        [(ngModel)]="vybranyStrom"
+        name="strom"
+      >
+        <ion-select-option value="">Celý sad</ion-select-option>
+        @for (s of stromy; track s.id) {
+          <ion-select-option [value]="s.id">{{ s.druh }} {{ s.odruda }}</ion-select-option>
+        }
+      </ion-select>
+    </section>
+
+    <section class="sekce">
+      <h2 class="sekce-nadpis">Poznámka <span class="nepovinne">nepovinné</span></h2>
+      <ion-textarea
+        aria-label="Poznámka"
+        fill="outline"
+        placeholder="Čím stříkat, kolik hnojiva…"
+        autocapitalize="sentences"
+        [autoGrow]="true"
+        [rows]="3"
+        [(ngModel)]="poznamka"
+        name="poznamka"
+      ></ion-textarea>
+    </section>
+  </form>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar class="paticka">
+    <ion-button expand="block" size="large" (click)="ulozit()">
+      <ion-icon slot="start" name="checkmark"></ion-icon>
+      {{ upravuji() ? 'Uložit změny' : 'Přidat úkol' }}
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

@@ -1,14 +1,19 @@
 import type { OnInit } from '@angular/core';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { IonButton, IonContent, IonIcon, ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { createOutline, trashOutline } from 'ionicons/icons';
+import { add, checkmarkCircle, createOutline, ellipseOutline, trashOutline } from 'ionicons/icons';
 import QRCode from 'qrcode';
 
 import type { Strom } from '../../models/strom';
 import { BARVY_DRUHU, BARVY_STAVU } from '../../models/strom';
+import type { Ukol } from '../../models/ukol';
+import { VZHLED_TYPU } from '../../models/ukol';
+import { UkolDialogyService } from '../../services/ukol-dialogy.service';
+import { UkolService } from '../../services/ukol.service';
 import { formatDate, popisStari } from '../../utils/datum';
 import { qrObsahStromu } from '../../utils/qr';
+import { popisTerminu } from '../../utils/terminy';
 
 export type AkceDetailu = 'upravit' | 'smazat';
 
@@ -20,6 +25,8 @@ export type AkceDetailu = 'upravit' | 'smazat';
 })
 export class StromDetailComponent implements OnInit {
   private readonly modalController = inject(ModalController);
+  private readonly ukolService = inject(UkolService);
+  private readonly ukolDialogy = inject(UkolDialogyService);
 
   /** Předává ModalController přes componentProps. */
   strom!: Strom;
@@ -27,12 +34,22 @@ export class StromDetailComponent implements OnInit {
   readonly barvyDruhu = BARVY_DRUHU;
   readonly barvyStavu = BARVY_STAVU;
   readonly qrObrazek = signal<string | null>(null);
+  readonly dnes = formatDate(new Date());
+
+  // nehotové úkoly tohoto stromu, nejbližší termín první
+  readonly otevreneUkoly = computed(() =>
+    this.ukolService
+      .ukoly()
+      .filter((ukol) => ukol.stromId === this.strom.id && !ukol.hotovo)
+      .sort((a, b) => a.termin.localeCompare(b.termin)),
+  );
 
   constructor() {
-    addIcons({ createOutline, trashOutline });
+    addIcons({ add, checkmarkCircle, createOutline, ellipseOutline, trashOutline });
   }
 
   async ngOnInit(): Promise<void> {
+    void this.ukolService.initialize();
     try {
       this.qrObrazek.set(await QRCode.toDataURL(qrObsahStromu(this.strom.id), { margin: 1, width: 240 }));
     } catch (error) {
@@ -56,6 +73,26 @@ export class StromDetailComponent implements OnInit {
   get umisteni(): string {
     const p = this.strom.pozice;
     return p ? `${p.x.toFixed(1).replace('.', ',')} m × ${p.y.toFixed(1).replace('.', ',')} m` : 'Zatím neumístěn';
+  }
+
+  ikonaUkolu(ukol: Ukol): string {
+    return VZHLED_TYPU[ukol.typ].ikona;
+  }
+
+  termin(ukol: Ukol): string {
+    return popisTerminu(ukol.termin, this.dnes);
+  }
+
+  pridatUkol(): Promise<Ukol | null> {
+    return this.ukolDialogy.pridat(this.strom.id);
+  }
+
+  upravitUkol(ukol: Ukol): Promise<Ukol | null> {
+    return this.ukolDialogy.upravit(ukol);
+  }
+
+  odskrtnout(ukol: Ukol): Promise<void> {
+    return this.ukolDialogy.prepnoutHotovo(ukol);
   }
 
   akce(akce: AkceDetailu): Promise<boolean> {

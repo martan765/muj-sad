@@ -1,0 +1,67 @@
+.formular {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 8px 16px 24px;
+}
+
+.sekce {
+  margin-top: 20px;
+}
+
+.sekce-nadpis {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ion-color-step-600, var(--ion-color-medium));
+}
+
+.nepovinne {
+  margin-left: 6px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ion-color-medium);
+}
+
+.typy {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+}
+
+.typ {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+
+  ion-icon {
+    flex: 0 0 auto;
+    font-size: 18px;
+  }
+}
+
+ion-datetime-button::part(native) {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 1rem;
+}
+
+.paticka {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 8px;
+  --padding-bottom: 8px;
+
+  ion-button {
+    max-width: 36rem;
+    margin: 0 auto;
+  }
+}

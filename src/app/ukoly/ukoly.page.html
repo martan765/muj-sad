@@ -1,17 +1,111 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <app-vyber-sadu></app-vyber-sadu>
+    </ion-buttons>
     <ion-title>Úkoly</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="zalozka()" (ionChange)="onZalozka($event)">
+      <ion-segment-button value="nadchazejici">
+        <ion-label>Nadcházející</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="hotove">
+        <ion-label>Hotové</ion-label>
+      </ion-segment-button>
+    </ion-segment>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Úkoly</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
-  <div class="placeholder">
-    <p>Tady budou úkoly a připomínky.</p>
+  @if (!ukolService.initialized()) {
+  <div class="stav">
+    <ion-spinner></ion-spinner>
   </div>
+  } @else if (zalozka() === 'nadchazejici') { @if (skupiny().length === 0) {
+  <div class="stav prazdno">
+    <ion-icon name="checkmark-done-outline" aria-hidden="true"></ion-icon>
+    <h2>Žádné nadcházející úkoly</h2>
+    <p>Řez, postřik nebo sklizeň - naplánujte si, co je v sadu potřeba udělat.</p>
+    <ion-button shape="round" (click)="pridat()">
+      <ion-icon slot="start" name="add"></ion-icon>
+      Přidat úkol
+    </ion-button>
+  </div>
+  } @else { @for (skupina of skupiny(); track skupina.skupina) {
+  <ion-list lines="full" class="seznam">
+    <ion-list-header [class.po-terminu]="skupina.skupina === 'poTerminu'">
+      <ion-label>{{ skupina.nazev }} ({{ skupina.ukoly.length }})</ion-label>
+    </ion-list-header>
+    @for (ukol of skupina.ukoly; track ukol.id) {
+    <ion-item-sliding #sliding>
+      <ion-item button [detail]="false" (click)="upravit(ukol)">
+        <ng-container *ngTemplateOutlet="polozka; context: { $implicit: ukol }"></ng-container>
+        <span slot="end" class="termin" [class.po-terminu]="skupina.skupina === 'poTerminu'"> {{ termin(ukol) }} </span>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option color="danger" expandable (click)="smazat(ukol, sliding)">
+          <ion-icon slot="top" name="trash"></ion-icon>
+          Smazat
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+    }
+  </ion-list>
+  }
+  <p class="napoveda">Úkol smažete přetažením doleva.</p>
+  } } @else { @if (hotove().length === 0) {
+  <div class="stav prazdno">
+    <ion-icon name="checkmark-done-outline" aria-hidden="true"></ion-icon>
+    <h2>Zatím nic hotového</h2>
+    <p>Odškrtnuté úkoly se objeví tady.</p>
+  </div>
+  } @else {
+  <ion-list lines="full" class="seznam">
+    @for (ukol of hotove(); track ukol.id) {
+    <ion-item-sliding #sliding>
+      <ion-item class="hotovy" button [detail]="false" (click)="upravit(ukol)">
+        <ng-container *ngTemplateOutlet="polozka; context: { $implicit: ukol }"></ng-container>
+        <span slot="end" class="termin">{{ hotovoDne(ukol) }}</span>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option color="danger" expandable (click)="smazat(ukol, sliding)">
+          <ion-icon slot="top" name="trash"></ion-icon>
+          Smazat
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+    }
+  </ion-list>
+  } }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button aria-label="Přidat úkol" (click)="pridat()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>
+
+<ng-template #polozka let-ukol>
+  <button
+    slot="start"
+    type="button"
+    class="odskrtnout"
+    role="checkbox"
+    [attr.aria-checked]="ukol.hotovo"
+    [attr.aria-label]="(ukol.hotovo ? 'Vrátit mezi nehotové: ' : 'Hotovo: ') + ukol.nazev"
+    (click)="prepnout($event, ukol)"
+  >
+    <ion-icon [name]="ukol.hotovo ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+  </button>
+  <div slot="start" class="ikona" [style.--barva]="vzhledTypu(ukol).barva" aria-hidden="true">
+    <ion-icon [name]="vzhledTypu(ukol).ikona"></ion-icon>
+  </div>
+  <ion-label>
+    <h2 class="nazev">{{ ukol.nazev }}</h2>
+    <p>{{ ukol.typ }} <span class="oddelovac">·</span> {{ nazevStromu(ukol) }}</p>
+    @if (ukol.poznamka) {
+    <p class="poznamka">{{ ukol.poznamka }}</p>
+    }
+  </ion-label>
+</ng-template>

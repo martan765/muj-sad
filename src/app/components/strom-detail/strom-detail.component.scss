@@ -83,6 +83,72 @@
   }
 }
 
+.ukoly {
+  margin-top: 24px;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  ul {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--ion-color-step-150, #ddd);
+  }
+
+  button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+}
+
+.ukoly-hlavicka {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.odskrtnout {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ion-color-medium);
+  font-size: 24px;
+}
+
+.ukol {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-align: left;
+}
+
+.nazev {
+  flex: 1;
+}
+
+.termin {
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  &.po-terminu {
+    color: var(--ion-color-danger);
+  }
+}
+
 .qr {
   display: flex;
   align-items: center;
