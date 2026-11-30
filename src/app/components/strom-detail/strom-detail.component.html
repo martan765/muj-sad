@@ -47,6 +47,41 @@
       </ion-button>
     </div>
 
+    <section class="ukoly">
+      <div class="ukoly-hlavicka">
+        <h2>Úkoly</h2>
+        <ion-button fill="clear" size="small" (click)="pridatUkol()">
+          <ion-icon slot="start" name="add"></ion-icon>
+          Přidat úkol
+        </ion-button>
+      </div>
+      @if (otevreneUkoly().length === 0) {
+        <p class="tlumene">Žádné otevřené úkoly.</p>
+      } @else {
+        <ul>
+          @for (ukol of otevreneUkoly(); track ukol.id) {
+            <li>
+              <button
+                type="button"
+                class="odskrtnout"
+                role="checkbox"
+                aria-checked="false"
+                [attr.aria-label]="'Hotovo: ' + ukol.nazev"
+                (click)="odskrtnout(ukol)"
+              >
+                <ion-icon name="ellipse-outline"></ion-icon>
+              </button>
+              <button type="button" class="ukol" (click)="upravitUkol(ukol)">
+                <ion-icon [name]="ikonaUkolu(ukol)" aria-hidden="true"></ion-icon>
+                <span class="nazev">{{ ukol.nazev }}</span>
+                <span class="termin" [class.po-terminu]="ukol.termin < dnes">{{ termin(ukol) }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
     @if (qrObrazek(); as qr) {
       <section class="qr">
         <img [src]="qr" width="120" height="120" alt="QR kód stromu {{ strom.odruda }}" />
