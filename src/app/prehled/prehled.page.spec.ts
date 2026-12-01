@@ -52,7 +52,12 @@ describe('PrehledPage', () => {
         },
         {
           provide: SadService,
-          useValue: { aktivniSad: signal(SAD), sady: signal([SAD]), initialize: () => Promise.resolve() },
+          useValue: {
+            aktivniSad: signal(SAD),
+            sady: signal([SAD]),
+            polohaAktivnihoSadu: signal(null),
+            initialize: () => Promise.resolve(),
+          },
         },
       ],
     });

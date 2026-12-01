@@ -1,0 +1,78 @@
+import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonSpinner } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  cloudOutline,
+  cloudyOutline,
+  partlySunnyOutline,
+  rainyOutline,
+  snowOutline,
+  sunnyOutline,
+  thunderstormOutline,
+} from 'ionicons/icons';
+
+import type { Predpoved } from '../../models/pocasi';
+import type { Poloha } from '../../models/sad';
+import { PocasiService } from '../../services/pocasi.service';
+import { formatDate } from '../../utils/datum';
+import { zkratkaDne } from '../../utils/pocasi';
+
+@Component({
+  selector: 'app-pocasi-karta',
+  templateUrl: './pocasi-karta.component.html',
+  styleUrls: ['./pocasi-karta.component.scss'],
+  imports: [IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonSpinner],
+})
+export class PocasiKartaComponent {
+  private readonly pocasiService = inject(PocasiService);
+
+  readonly poloha = input<Poloha | null>(null);
+
+  readonly predpoved = signal<Predpoved | null>(null);
+  readonly nacitam = signal(false);
+  readonly chyba = signal(false);
+  readonly dnes = formatDate(new Date());
+
+  constructor() {
+    addIcons({
+      cloudOutline,
+      cloudyOutline,
+      partlySunnyOutline,
+      rainyOutline,
+      snowOutline,
+      sunnyOutline,
+      thunderstormOutline,
+    });
+
+    // při změně polohy (jiný sad) načíst předpověď znovu
+    effect(() => {
+      const poloha = this.poloha();
+      untracked(() => void this.nacist(poloha));
+    });
+  }
+
+  den(datum: string): string {
+    return zkratkaDne(datum, this.dnes);
+  }
+
+  async nacist(poloha = this.poloha()): Promise<void> {
+    this.predpoved.set(null);
+    this.chyba.set(false);
+    if (!poloha) {
+      return;
+    }
+    this.nacitam.set(true);
+    try {
+      const predpoved = await this.pocasiService.predpoved(poloha);
+      // mezitím mohl uživatel přepnout sad
+      if (this.poloha() === poloha) {
+        this.predpoved.set(predpoved);
+      }
+    } catch (error) {
+      console.warn('Počasí se nepodařilo načíst.', error);
+      this.chyba.set(true);
+    } finally {
+      this.nacitam.set(false);
+    }
+  }
+}

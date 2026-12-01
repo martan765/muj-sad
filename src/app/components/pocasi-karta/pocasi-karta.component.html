@@ -1,0 +1,41 @@
+@if (poloha()) {
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Počasí</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      @if (nacitam()) {
+        <div class="stav"><ion-spinner name="crescent"></ion-spinner></div>
+      } @else if (chyba()) {
+        <p class="stav">Počasí se nepodařilo načíst.</p>
+      } @else if (predpoved(); as p) {
+        <div class="ted">
+          <ion-icon [name]="p.aktualni.ikona" aria-hidden="true"></ion-icon>
+          <div>
+            <strong class="teplota">{{ p.aktualni.teplota }} °C</strong>
+            <span>{{ p.aktualni.popis }}</span>
+            <small>Pocitově {{ p.aktualni.pocitova }} °C · vítr {{ p.aktualni.vitr }} km/h</small>
+          </div>
+        </div>
+
+        <ul class="dny" aria-label="Předpověď na 7 dní">
+          @for (d of p.dny; track d.datum) {
+            <li>
+              <span class="den">{{ den(d.datum) }}</span>
+              <ion-icon [name]="d.ikona" [attr.aria-label]="d.popis"></ion-icon>
+              <span class="max">{{ d.max }}°</span>
+              <span class="min">{{ d.min }}°</span>
+              @if (d.srazky > 0) {
+                <span class="srazky">{{ d.srazky }} mm</span>
+              }
+            </li>
+          }
+        </ul>
+
+        @if (p.vychodSlunce) {
+          <small class="slunce">Východ slunce {{ p.vychodSlunce }} · západ {{ p.zapadSlunce }}</small>
+        }
+      }
+    </ion-card-content>
+  </ion-card>
+}

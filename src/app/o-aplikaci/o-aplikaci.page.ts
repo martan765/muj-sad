@@ -38,7 +38,8 @@ export class OAplikaciPage {
 
   readonly technologie = [
     'Ionic 9 + Angular 22 (standalone komponenty, signály)',
-    'Capacitor 8 – Preferences, Haptics, Barcode Scanner',
+    'Capacitor 8 – Preferences, Haptics, Barcode Scanner, Geolocation',
+    'HttpClient + Open-Meteo API – předpověď počasí',
     'qrcode – generování QR štítků',
     'Vitest a Playwright – testy',
   ];

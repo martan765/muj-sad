@@ -34,6 +34,7 @@ import {
   waterOutline,
 } from 'ionicons/icons';
 
+import { PocasiKartaComponent } from '../components/pocasi-karta/pocasi-karta.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import { popisRozmeru } from '../models/sad';
 import type { Strom } from '../models/strom';
@@ -79,6 +80,7 @@ import { popisTerminu } from '../utils/terminy';
     IonSpinner,
     IonTitle,
     IonToolbar,
+    PocasiKartaComponent,
     RouterLink,
     VyberSaduComponent,
   ],

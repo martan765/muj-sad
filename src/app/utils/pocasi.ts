@@ -1,0 +1,52 @@
+import type { OpenMeteoOdpoved, Pocasi, Predpoved } from '../models/pocasi';
+
+// kódy počasí WMO, jak je vrací Open-Meteo
+export function popisPocasi(kod: number): Pocasi {
+  if (kod === 0) return { popis: 'Jasno', ikona: 'sunny-outline' };
+  if (kod === 1) return { popis: 'Skoro jasno', ikona: 'partly-sunny-outline' };
+  if (kod === 2) return { popis: 'Polojasno', ikona: 'partly-sunny-outline' };
+  if (kod === 3) return { popis: 'Zataženo', ikona: 'cloudy-outline' };
+  if (kod === 45 || kod === 48) return { popis: 'Mlha', ikona: 'cloud-outline' };
+  if (kod >= 51 && kod <= 55) return { popis: 'Mrholení', ikona: 'rainy-outline' };
+  if (kod === 56 || kod === 57) return { popis: 'Mrznoucí mrholení', ikona: 'rainy-outline' };
+  if (kod >= 61 && kod <= 65) return { popis: 'Déšť', ikona: 'rainy-outline' };
+  if (kod === 66 || kod === 67) return { popis: 'Mrznoucí déšť', ikona: 'rainy-outline' };
+  if (kod >= 71 && kod <= 77) return { popis: 'Sněžení', ikona: 'snow-outline' };
+  if (kod >= 80 && kod <= 82) return { popis: 'Přeháňky', ikona: 'rainy-outline' };
+  if (kod === 85 || kod === 86) return { popis: 'Sněhové přeháňky', ikona: 'snow-outline' };
+  if (kod === 95) return { popis: 'Bouřka', ikona: 'thunderstorm-outline' };
+  if (kod === 96 || kod === 99) return { popis: 'Bouřka s kroupami', ikona: 'thunderstorm-outline' };
+  return { popis: 'Neznámé počasí', ikona: 'cloudy-outline' };
+}
+
+// z odpovědi API udělá náš model; teploty zaokrouhlí na celé stupně
+export function prevestOdpoved(odpoved: OpenMeteoOdpoved): Predpoved {
+  const { current: c, daily: d } = odpoved;
+  return {
+    aktualni: {
+      teplota: Math.round(c.temperature_2m),
+      pocitova: Math.round(c.apparent_temperature),
+      vitr: Math.round(c.wind_speed_10m),
+      ...popisPocasi(c.weather_code),
+    },
+    dny: d.time.map((datum, i) => ({
+      datum,
+      max: Math.round(d.temperature_2m_max[i]),
+      min: Math.round(d.temperature_2m_min[i]),
+      srazky: Math.round(d.precipitation_sum[i] * 10) / 10,
+      pravdepodobnostSrazek: d.precipitation_probability_max[i] ?? null,
+      ...popisPocasi(d.weather_code[i]),
+    })),
+    vychodSlunce: d.sunrise[0]?.slice(11, 16) ?? '',
+    zapadSlunce: d.sunset[0]?.slice(11, 16) ?? '',
+  };
+}
+
+const DNY = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
+
+// „Dnes“, jinak zkratka dne v týdnu
+export function zkratkaDne(datum: string, dnes: string): string {
+  if (datum === dnes) return 'Dnes';
+  const [rok, mesic, den] = datum.split('-').map(Number);
+  return DNY[new Date(rok, mesic - 1, den).getDay()];
+}
