@@ -4,6 +4,28 @@
   padding: 12px 0;
 }
 
+// výrazný ledově modrý pruh nad předpovědí
+.mraz {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #1565c0;
+  color: #fff;
+
+  ion-icon {
+    flex: 0 0 auto;
+    font-size: 26px;
+  }
+}
+
+.pod-nulou {
+  color: #1565c0;
+  font-weight: 600;
+}
+
 .ted {
   display: flex;
   align-items: center;

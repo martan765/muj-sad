@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonSpinner } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -15,7 +15,7 @@ import type { Predpoved } from '../../models/pocasi';
 import type { Poloha } from '../../models/sad';
 import { PocasiService } from '../../services/pocasi.service';
 import { formatDate } from '../../utils/datum';
-import { zkratkaDne } from '../../utils/pocasi';
+import { kdy, najitMraz, stupne, zkratkaDne } from '../../utils/pocasi';
 
 @Component({
   selector: 'app-pocasi-karta',
@@ -32,6 +32,13 @@ export class PocasiKartaComponent {
   readonly nacitam = signal(false);
   readonly chyba = signal(false);
   readonly dnes = formatDate(new Date());
+  readonly stupne = stupne;
+
+  // „Mráz −3 °C ve čtvrtek – chraňte květy“
+  readonly varovani = computed(() => {
+    const mraz = najitMraz(this.predpoved()?.dny ?? []);
+    return mraz ? `Mráz ${stupne(mraz.teplota)} °C ${kdy(mraz.den.datum, this.dnes)} – chraňte květy` : null;
+  });
 
   constructor() {
     addIcons({

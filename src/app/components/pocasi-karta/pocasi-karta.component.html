@@ -9,12 +9,18 @@
       } @else if (chyba()) {
         <p class="stav">Počasí se nepodařilo načíst.</p>
       } @else if (predpoved(); as p) {
+        @if (varovani(); as text) {
+          <div class="mraz" role="alert">
+            <ion-icon name="snow-outline" aria-hidden="true"></ion-icon>
+            <strong>{{ text }}</strong>
+          </div>
+        }
         <div class="ted">
           <ion-icon [name]="p.aktualni.ikona" aria-hidden="true"></ion-icon>
           <div>
-            <strong class="teplota">{{ p.aktualni.teplota }} °C</strong>
+            <strong class="teplota">{{ stupne(p.aktualni.teplota) }} °C</strong>
             <span>{{ p.aktualni.popis }}</span>
-            <small>Pocitově {{ p.aktualni.pocitova }} °C · vítr {{ p.aktualni.vitr }} km/h</small>
+            <small>Pocitově {{ stupne(p.aktualni.pocitova) }} °C · vítr {{ p.aktualni.vitr }} km/h</small>
           </div>
         </div>
 
@@ -23,8 +29,8 @@
             <li>
               <span class="den">{{ den(d.datum) }}</span>
               <ion-icon [name]="d.ikona" [attr.aria-label]="d.popis"></ion-icon>
-              <span class="max">{{ d.max }}°</span>
-              <span class="min">{{ d.min }}°</span>
+              <span class="max">{{ stupne(d.max) }}°</span>
+              <span class="min" [class.pod-nulou]="d.min < 0">{{ stupne(d.min) }}°</span>
               @if (d.srazky > 0) {
                 <span class="srazky">{{ d.srazky }} mm</span>
               }

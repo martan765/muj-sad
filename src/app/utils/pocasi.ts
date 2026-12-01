@@ -1,4 +1,4 @@
-import type { OpenMeteoOdpoved, Pocasi, Predpoved } from '../models/pocasi';
+import type { DenPredpovedi, OpenMeteoOdpoved, Pocasi, Predpoved } from '../models/pocasi';
 
 // kódy počasí WMO, jak je vrací Open-Meteo
 export function popisPocasi(kod: number): Pocasi {
@@ -49,4 +49,36 @@ export function zkratkaDne(datum: string, dnes: string): string {
   if (datum === dnes) return 'Dnes';
   const [rok, mesic, den] = datum.split('-').map(Number);
   return DNY[new Date(rok, mesic - 1, den).getDay()];
+}
+
+const DNY_VE = ['v neděli', 'v pondělí', 'v úterý', 've středu', 've čtvrtek', 'v pátek', 'v sobotu'];
+
+// „dnes“, „zítra“, „ve čtvrtek“ – do věty o mrazu
+export function kdy(datum: string, dnes: string): string {
+  if (datum === dnes) return 'dnes';
+  const [rok, mesic, den] = datum.split('-').map(Number);
+  const d = new Date(rok, mesic - 1, den);
+  const zitra = new Date(Number(dnes.slice(0, 4)), Number(dnes.slice(5, 7)) - 1, Number(dnes.slice(8, 10)) + 1);
+  if (d.getTime() === zitra.getTime()) return 'zítra';
+  return DNY_VE[d.getDay()];
+}
+
+// typografické minus: -3 → „−3“
+export function stupne(teplota: number): string {
+  return String(teplota).replace('-', '−');
+}
+
+export interface Mraz {
+  den: DenPredpovedi;
+  teplota: number;
+}
+
+// nejsilnější mráz v předpovědi (minimum pod 0 °C), jinak null
+export function najitMraz(dny: DenPredpovedi[]): Mraz | null {
+  const mrazive = dny.filter((d) => d.min < 0);
+  if (!mrazive.length) {
+    return null;
+  }
+  const den = mrazive.reduce((nej, d) => (d.min < nej.min ? d : nej));
+  return { den, teplota: den.min };
 }
