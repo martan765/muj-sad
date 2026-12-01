@@ -1,16 +1,13 @@
-// This file can be replaced during build by using the `fileReplacements` array.
-// `ng build` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
-
+// Webová konfigurace Firebase identifikuje projekt a smí být v klientské aplikaci.
+// Přístup k datům chrání přihlášení a pravidla Firestore.
 export const environment = {
   production: false,
+  firebase: {
+    apiKey: 'AIzaSyCWrBWIiqOpi9Sz6DdRPo-_WI4Oi19dZB0',
+    authDomain: 'muj-sad.firebaseapp.com',
+    projectId: 'muj-sad',
+    storageBucket: 'muj-sad.firebasestorage.app',
+    messagingSenderId: '890409826917',
+    appId: '1:890409826917:web:9527f82bde6ef50d2fe48c',
+  },
 };
-
-/*
- * For easier debugging in development mode, you can import the following file
- * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
- *
- * This import should be commented out in production mode because it will have a negative impact
- * on performance if an error is thrown.
- */
-// import 'zone.js/plugins/zone-error';  // Included with Angular CLI.
