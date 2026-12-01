@@ -1,10 +1,11 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Preferences } from '@capacitor/preferences';
 
 import type { Ukol } from '../models/ukol';
 import { formatDate } from '../utils/datum';
+import { nacistStaraData, odNejnovejsiho, smazatStaraData } from '../utils/stara-data';
 import { pocetPoTerminu } from '../utils/terminy';
 
+import { CloudDataService } from './cloud-data.service';
 import { SadService } from './sad.service';
 
 @Injectable({
@@ -12,6 +13,7 @@ import { SadService } from './sad.service';
 })
 export class UkolService {
   private readonly sadService = inject(SadService);
+  private readonly cloud = inject(CloudDataService);
   private readonly storageKey = 'ukoly';
   private readonly ukolyState = signal<Ukol[]>([]);
   private readonly initializedState = signal(false);
@@ -39,36 +41,36 @@ export class UkolService {
     await this.initialize();
     const novy = ukol.sadId ? ukol : { ...ukol, sadId: this.sadService.aktivniSadId() ?? '' };
     this.ukolyState.update((ukoly) => [novy, ...ukoly]);
-    await this.persist();
+    await this.cloud.ulozit('ukoly', [novy]);
   }
 
   async update(ukol: Ukol): Promise<void> {
     await this.initialize();
     this.ukolyState.update((ukoly) => ukoly.map((u) => (u.id === ukol.id ? ukol : u)));
-    await this.persist();
+    await this.cloud.ulozit('ukoly', [ukol]);
   }
 
   async remove(id: string): Promise<void> {
     await this.initialize();
     this.ukolyState.update((ukoly) => ukoly.filter((ukol) => ukol.id !== id));
-    await this.persist();
+    await this.cloud.smazat('ukoly', [id]);
   }
 
   async prepnoutHotovo(id: string): Promise<void> {
     await this.initialize();
-    this.ukolyState.update((ukoly) =>
-      ukoly.map((ukol) => {
-        if (ukol.id !== id) {
-          return ukol;
-        }
-        if (ukol.hotovo) {
-          const { hotovoDne: _, ...zbytek } = ukol;
-          return { ...zbytek, hotovo: false };
-        }
-        return { ...ukol, hotovo: true, hotovoDne: formatDate(new Date()) };
-      }),
-    );
-    await this.persist();
+    const ukol = this.ukolyState().find((u) => u.id === id);
+    if (!ukol) {
+      return;
+    }
+
+    let upraveny: Ukol;
+    if (ukol.hotovo) {
+      const { hotovoDne: _, ...zbytek } = ukol;
+      upraveny = { ...zbytek, hotovo: false };
+    } else {
+      upraveny = { ...ukol, hotovo: true, hotovoDne: formatDate(new Date()) };
+    }
+    await this.update(upraveny);
   }
 
   // při mazání stromu – vrací smazané úkoly, aby šly vrátit
@@ -77,15 +79,21 @@ export class UkolService {
     const smazane = this.ukolyState().filter((ukol) => ukol.stromId === stromId);
     if (smazane.length) {
       this.ukolyState.update((ukoly) => ukoly.filter((ukol) => ukol.stromId !== stromId));
-      await this.persist();
+      await this.cloud.smazat(
+        'ukoly',
+        smazane.map((ukol) => ukol.id),
+      );
     }
     return smazane;
   }
 
   async removeSadu(sadId: string): Promise<void> {
     await this.initialize();
+    const ids = this.ukolyState()
+      .filter((ukol) => ukol.sadId === sadId)
+      .map((ukol) => ukol.id);
     this.ukolyState.update((ukoly) => ukoly.filter((ukol) => ukol.sadId !== sadId));
-    await this.persist();
+    await this.cloud.smazat('ukoly', ids);
   }
 
   // vrátí dřív smazané úkoly (tlačítko Vrátit)
@@ -96,38 +104,29 @@ export class UkolService {
     await this.initialize();
     const ids = new Set(ukoly.map((ukol) => ukol.id));
     this.ukolyState.update((stavajici) => [...ukoly, ...stavajici.filter((ukol) => !ids.has(ukol.id))]);
-    await this.persist();
+    await this.cloud.ulozit('ukoly', ukoly);
   }
 
   private async load(): Promise<void> {
     await this.sadService.initialize();
     try {
-      const { value } = await Preferences.get({ key: this.storageKey });
+      let ukoly = await this.cloud.nacist<Ukol>('ukoly');
 
-      if (value === null) {
-        this.ukolyState.set([]);
-        return;
+      // první spuštění s Firestore – úkoly z Preferences přesuneme do cloudu
+      if (!ukoly.length) {
+        ukoly = await nacistStaraData<Ukol>(this.storageKey);
+        if (ukoly.length) {
+          await this.cloud.ulozit('ukoly', ukoly);
+          await smazatStaraData(this.storageKey);
+        }
       }
 
-      const parsed: unknown = JSON.parse(value);
-
-      if (!Array.isArray(parsed)) {
-        throw new Error('Uložené úkoly nemají očekávaný formát pole.');
-      }
-
-      this.ukolyState.set(parsed as Ukol[]);
+      this.ukolyState.set(ukoly.sort(odNejnovejsiho));
     } catch (error) {
       console.error('Úkoly se nepodařilo načíst.', error);
       this.ukolyState.set([]);
     } finally {
       this.initializedState.set(true);
     }
-  }
-
-  private async persist(): Promise<void> {
-    await Preferences.set({
-      key: this.storageKey,
-      value: JSON.stringify(this.ukolyState()),
-    });
   }
 }
