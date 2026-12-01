@@ -23,6 +23,7 @@ import {
   add,
   alertCircleOutline,
   basketOutline,
+  createOutline,
   cutOutline,
   ellipsisHorizontalCircleOutline,
   flaskOutline,
@@ -34,10 +35,12 @@ import {
 } from 'ionicons/icons';
 
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
+import { popisRozmeru } from '../models/sad';
 import type { Strom } from '../models/strom';
 import { BARVY_DRUHU } from '../models/strom';
 import type { Ukol } from '../models/ukol';
 import { VZHLED_TYPU } from '../models/ukol';
+import { SadDialogyService } from '../services/sad-dialogy.service';
 import { SadService } from '../services/sad.service';
 import { StromDialogyService } from '../services/strom-dialogy.service';
 import { StromService } from '../services/strom.service';
@@ -85,6 +88,7 @@ export class PrehledPage implements OnInit {
   readonly stromService = inject(StromService);
   readonly ukolService = inject(UkolService);
   private readonly dialogy = inject(StromDialogyService);
+  private readonly sadDialogy = inject(SadDialogyService);
 
   readonly barvyDruhu = BARVY_DRUHU;
   readonly dnes = formatDate(new Date());
@@ -92,6 +96,10 @@ export class PrehledPage implements OnInit {
   readonly sad = this.sadService.aktivniSad;
   readonly stromy = this.stromService.stromyAktivnihoSadu;
 
+  readonly rozmery = computed(() => {
+    const sad = this.sad();
+    return sad ? popisRozmeru(sad) : '';
+  });
   readonly vymera = computed(() => {
     const sad = this.sad();
     return sad ? vymera(sad).toLocaleString('cs-CZ') : '';
@@ -111,6 +119,7 @@ export class PrehledPage implements OnInit {
       add,
       alertCircleOutline,
       basketOutline,
+      createOutline,
       cutOutline,
       ellipsisHorizontalCircleOutline,
       flaskOutline,
@@ -150,6 +159,13 @@ export class PrehledPage implements OnInit {
 
   otevritDetail(strom: Strom): Promise<void> {
     return this.dialogy.detail(strom);
+  }
+
+  async upravitSad(): Promise<void> {
+    const sad = this.sad();
+    if (sad) {
+      await this.sadDialogy.upravit(sad);
+    }
   }
 
   async pridatStrom(): Promise<void> {

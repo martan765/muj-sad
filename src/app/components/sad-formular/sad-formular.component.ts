@@ -15,7 +15,7 @@ import {
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { checkmark, close } from 'ionicons/icons';
+import { add, checkmark, close, remove } from 'ionicons/icons';
 
 import type { Sad } from '../../models/sad';
 import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, jePlatnyRozmer } from '../../models/sad';
@@ -57,7 +57,7 @@ export class SadFormularComponent implements OnInit {
   poznamka = '';
 
   constructor() {
-    addIcons({ checkmark, close });
+    addIcons({ add, checkmark, close, remove });
   }
 
   ngOnInit(): void {
@@ -69,6 +69,12 @@ export class SadFormularComponent implements OnInit {
     this.sirka = this.sad.sirka;
     this.vyska = this.sad.vyska;
     this.poznamka = this.sad.poznamka ?? '';
+  }
+
+  // tlačítka − a + u rozměru, po celých metrech
+  zmenit(pole: 'sirka' | 'vyska', krok: number): void {
+    const nove = Math.round(Number(this[pole] ?? 0) + krok);
+    this[pole] = Math.min(Math.max(nove, ROZMER_SADU.min), ROZMER_SADU.max);
   }
 
   zrusit(): Promise<boolean> {

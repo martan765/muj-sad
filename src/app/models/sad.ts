@@ -17,3 +17,9 @@ export function jePlatnyRozmer(hodnota: unknown): hodnota is number {
     typeof hodnota === 'number' && Number.isFinite(hodnota) && hodnota >= ROZMER_SADU.min && hodnota <= ROZMER_SADU.max
   );
 }
+
+// 48.5 × 30 → „48,5 × 30 m“
+export function popisRozmeru(rozmery: { sirka: number; vyska: number }): string {
+  const cislo = (n: number): string => n.toLocaleString('cs-CZ', { maximumFractionDigits: 1 });
+  return `${cislo(rozmery.sirka)} × ${cislo(rozmery.vyska)} m`;
+}

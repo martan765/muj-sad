@@ -26,19 +26,12 @@
 }
 
 .rozmery {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  display: grid;
+  gap: 12px;
 
   ion-input {
-    flex: 1 1 0;
+    text-align: center;
   }
-}
-
-.krat {
-  padding-top: 18px;
-  font-size: 1.25rem;
-  color: var(--ion-color-medium);
 }
 
 .napoveda {

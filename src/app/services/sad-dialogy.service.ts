@@ -5,6 +5,7 @@ import { alertCircle, checkmarkCircle } from 'ionicons/icons';
 
 import { SadFormularComponent } from '../components/sad-formular/sad-formular.component';
 import type { Sad } from '../models/sad';
+import { popisRozmeru } from '../models/sad';
 
 import { SadService } from './sad.service';
 import { StromService } from './strom.service';
@@ -37,7 +38,7 @@ export class SadDialogyService {
       header: 'Vyberte sad',
       buttons: [
         ...this.sadService.sady().map((sad) => ({
-          text: `${sad.id === aktivni?.id ? '✓ ' : ''}${sad.nazev} (${sad.sirka} × ${sad.vyska} m)`,
+          text: `${sad.id === aktivni?.id ? '✓ ' : ''}${sad.nazev} (${popisRozmeru(sad)})`,
           data: { akce: 'vybrat', id: sad.id } satisfies VolbaSadu,
         })),
         { text: '+ Nový sad', data: { akce: 'novy' } satisfies VolbaSadu },

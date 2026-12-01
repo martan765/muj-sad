@@ -1,5 +1,5 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
+  <ion-toolbar class="se-sadem">
     <ion-buttons slot="start">
       <app-vyber-sadu></app-vyber-sadu>
     </ion-buttons>
@@ -17,13 +17,19 @@
     @if (sad(); as sad) {
     <ion-card class="karta-sadu">
       <ion-card-header>
-        <ion-card-title>{{ sad.nazev }}</ion-card-title>
+        <div class="nadpis-sadu">
+          <ion-card-title>{{ sad.nazev }}</ion-card-title>
+          <ion-button fill="outline" size="small" (click)="upravitSad()">
+            <ion-icon slot="start" name="create-outline"></ion-icon>
+            Upravit
+          </ion-button>
+        </div>
       </ion-card-header>
       <ion-card-content>
         <dl class="cisla">
           <div>
             <dt>Rozměry</dt>
-            <dd>{{ sad.sirka }} × {{ sad.vyska }} m</dd>
+            <dd>{{ rozmery() }}</dd>
           </div>
           <div>
             <dt>Výměra</dt>
