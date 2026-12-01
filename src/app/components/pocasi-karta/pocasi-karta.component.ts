@@ -1,11 +1,14 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonSpinner } from '@ionic/angular';
+import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonSpinner } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   cloudOutline,
   cloudyOutline,
+  cloudOfflineOutline,
+  locationOutline,
   partlySunnyOutline,
   rainyOutline,
+  refreshOutline,
   snowOutline,
   sunnyOutline,
   thunderstormOutline,
@@ -13,7 +16,7 @@ import {
 
 import type { Predpoved } from '../../models/pocasi';
 import type { Poloha } from '../../models/sad';
-import { PocasiService } from '../../services/pocasi.service';
+import { ChybaPocasi, PocasiService } from '../../services/pocasi.service';
 import { formatDate } from '../../utils/datum';
 import { kdy, najitMraz, stupne, zkratkaDne } from '../../utils/pocasi';
 
@@ -21,16 +24,18 @@ import { kdy, najitMraz, stupne, zkratkaDne } from '../../utils/pocasi';
   selector: 'app-pocasi-karta',
   templateUrl: './pocasi-karta.component.html',
   styleUrls: ['./pocasi-karta.component.scss'],
-  imports: [IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonSpinner],
+  imports: [IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonSpinner],
 })
 export class PocasiKartaComponent {
   private readonly pocasiService = inject(PocasiService);
 
   readonly poloha = input<Poloha | null>(null);
+  // klik na „Nastavit polohu“ – otevře úpravu sadu
+  readonly nastavitPolohu = output();
 
   readonly predpoved = signal<Predpoved | null>(null);
   readonly nacitam = signal(false);
-  readonly chyba = signal(false);
+  readonly chyba = signal<string | null>(null);
   readonly dnes = formatDate(new Date());
   readonly stupne = stupne;
 
@@ -44,8 +49,11 @@ export class PocasiKartaComponent {
     addIcons({
       cloudOutline,
       cloudyOutline,
+      cloudOfflineOutline,
+      locationOutline,
       partlySunnyOutline,
       rainyOutline,
+      refreshOutline,
       snowOutline,
       sunnyOutline,
       thunderstormOutline,
@@ -64,7 +72,7 @@ export class PocasiKartaComponent {
 
   async nacist(poloha = this.poloha()): Promise<void> {
     this.predpoved.set(null);
-    this.chyba.set(false);
+    this.chyba.set(null);
     if (!poloha) {
       return;
     }
@@ -76,8 +84,7 @@ export class PocasiKartaComponent {
         this.predpoved.set(predpoved);
       }
     } catch (error) {
-      console.warn('Počasí se nepodařilo načíst.', error);
-      this.chyba.set(true);
+      this.chyba.set(error instanceof ChybaPocasi ? error.message : 'Počasí se nepodařilo načíst.');
     } finally {
       this.nacitam.set(false);
     }

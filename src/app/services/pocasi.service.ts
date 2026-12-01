@@ -1,6 +1,6 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom, timeout } from 'rxjs';
+import { TimeoutError, firstValueFrom, timeout } from 'rxjs';
 
 import type { OpenMeteoOdpoved, Predpoved } from '../models/pocasi';
 import type { Poloha } from '../models/sad';
@@ -9,6 +9,9 @@ import { prevestOdpoved } from '../utils/pocasi';
 export const OPEN_METEO_URL = 'https://api.open-meteo.com/v1/forecast';
 const CACHE_MS = 30 * 60 * 1000;
 const TIMEOUT_MS = 10000;
+
+// chyba se zprávou pro uživatele
+export class ChybaPocasi extends Error {}
 
 @Injectable({
   providedIn: 'root',
@@ -37,14 +40,33 @@ export class PocasiService {
       },
     });
 
-    const odpoved = await firstValueFrom(
-      this.http.get<OpenMeteoOdpoved>(OPEN_METEO_URL, { params }).pipe(timeout(TIMEOUT_MS)),
-    );
+    let odpoved: OpenMeteoOdpoved;
+    try {
+      odpoved = await firstValueFrom(
+        this.http.get<OpenMeteoOdpoved>(OPEN_METEO_URL, { params }).pipe(timeout(TIMEOUT_MS)),
+      );
+    } catch (error) {
+      console.warn('Počasí: Open-Meteo se nepodařilo načíst.', error);
+      throw new ChybaPocasi(zpravaChyby(error));
+    }
     // do cache jde jen úspěšná odpověď, po chybě se příště zkusí API znovu
     const predpoved = prevestOdpoved(odpoved);
     this.cache.set(klic, { nacteno: Date.now(), predpoved });
     return predpoved;
   }
+}
+
+function zpravaChyby(error: unknown): string {
+  if (error instanceof TimeoutError) {
+    return 'Server s počasím neodpovídá. Zkuste to za chvíli.';
+  }
+  if (error instanceof HttpErrorResponse && error.status === 0) {
+    return 'Jste bez připojení k internetu. Zkontrolujte síť.';
+  }
+  if (error instanceof HttpErrorResponse) {
+    return `Služba počasí teď nefunguje (chyba ${error.status}).`;
+  }
+  return 'Počasí se nepodařilo načíst.';
 }
 
 // na 3 desetinná místa (~100 m), sady vedle sebe tak sdílí jednu předpověď

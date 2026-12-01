@@ -26,6 +26,27 @@
   font-weight: 600;
 }
 
+.vyzva {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+
+  > ion-icon {
+    font-size: 36px;
+    color: var(--ion-color-medium);
+  }
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  &.chyba > ion-icon {
+    color: var(--ion-color-danger);
+  }
+}
+
 .ted {
   display: flex;
   align-items: center;
