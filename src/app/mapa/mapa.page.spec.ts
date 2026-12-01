@@ -32,6 +32,7 @@ describe('MapaPage', () => {
   const update = vi.fn().mockResolvedValue(undefined);
   const pridat = vi.fn().mockResolvedValue(null);
   const detail = vi.fn().mockResolvedValue(undefined);
+  const updateSadu = vi.fn().mockResolvedValue(undefined);
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -55,6 +56,7 @@ describe('MapaPage', () => {
           useValue: {
             aktivniSad,
             aktivniSadId: signal('sad-1'),
+            update: updateSadu,
             sady: signal([SAD]),
             initialize: () => Promise.resolve(),
           },
@@ -110,6 +112,56 @@ describe('MapaPage', () => {
     pointer('up', 900, 100);
     await Promise.resolve();
     expect(pridat).toHaveBeenCalledWith({ x: 45, y: 5 });
+  });
+
+  // tah za úchyt sadu (data-uchop), souřadnice v px = metry × 20
+  function tahUchytu(smer: string, z: [number, number], na: [number, number]): void {
+    const target = document.createElement('div');
+    target.dataset['uchop'] = smer;
+    page.onPointerDown({ pointerId: 1, clientX: z[0], clientY: z[1], target } as unknown as PointerEvent);
+    page.onPointerMove({ pointerId: 1, clientX: na[0], clientY: na[1], target } as unknown as PointerEvent);
+    page.onPointerUp({ pointerId: 1, clientX: na[0], clientY: na[1], target } as unknown as PointerEvent);
+  }
+
+  function rezimRozmeru(): void {
+    page.zacitZmenuRozmeru();
+    // v jsdom nemá plocha rozměr, vrátíme měřítko 1 bez posunu
+    page.meritko.set(1);
+    page.posun.set({ x: 0, y: 0 });
+  }
+
+  it('tažením za roh se změní šířka i výška a uloží se do sadu', async () => {
+    rezimRozmeru();
+    expect(page.uchyty().map((u) => u.smer)).toEqual(['x', 'y', 'xy']);
+
+    tahUchytu('xy', [800, 600], [1010, 705]);
+    expect(page.popisRozmeru()).toBe('50,5 × 35,5 m');
+
+    await page.ulozitRozmery();
+    expect(updateSadu).toHaveBeenCalledWith({ ...SAD, sirka: 50.5, vyska: 35.5 });
+  });
+
+  it('sad nejde zmenšit tak, aby strom zůstal venku', () => {
+    rezimRozmeru();
+
+    tahUchytu('x', [800, 300], [40, 300]);
+
+    // Idared stojí na x = 10 m
+    expect(page.rozmery()).toEqual({ sirka: 10, vyska: 30 });
+  });
+
+  it('zrušení rozměry vrátí a klepnutí v režimu rozměrů nic nepřidá', async () => {
+    rezimRozmeru();
+    tahUchytu('y', [400, 600], [400, 200]);
+    pointer('down', 300, 100);
+    pointer('up', 300, 100);
+    await Promise.resolve();
+
+    page.zrusitRezim();
+
+    expect(pridat).not.toHaveBeenCalled();
+    expect(page.rozmery()).toEqual(SAD);
+    expect(updateSadu).not.toHaveBeenCalled();
   });
 
   it('ťuknutí na strom otevře detail', async () => {

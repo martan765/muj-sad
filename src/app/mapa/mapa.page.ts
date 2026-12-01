@@ -13,10 +13,10 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, close, contractOutline, qrCodeOutline, remove } from 'ionicons/icons';
+import { add, checkmark, close, contractOutline, qrCodeOutline, remove, resizeOutline } from 'ionicons/icons';
 
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
-import { VYCHOZI_ROZMERY_SADU } from '../models/sad';
+import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, popisRozmeru } from '../models/sad';
 import type { Pozice, Strom } from '../models/strom';
 import { BARVY_DRUHU, BARVY_STAVU, DRUHY_STROMU, STAVY_STROMU } from '../models/strom';
 import { SadService } from '../services/sad.service';
@@ -38,7 +38,15 @@ const MAX_MERITKO = 8;
 
 type BarvitPodle = 'druh' | 'stav';
 
-type Rezim = { typ: 'normalni' } | { typ: 'pridani' } | { typ: 'umisteni'; strom: Strom };
+type Rezim = { typ: 'normalni' } | { typ: 'pridani' } | { typ: 'umisteni'; strom: Strom } | { typ: 'rozmery' };
+
+// za který úchyt se sad zvětšuje: pravý okraj, spodní okraj, roh
+type SmerUchytu = 'x' | 'y' | 'xy';
+
+interface Rozmery {
+  sirka: number;
+  vyska: number;
+}
 
 interface Bod {
   x: number;
@@ -50,7 +58,8 @@ type Gesto =
   | { typ: 'cekam'; start: Bod; posun: Bod; stromId: string | null }
   | { typ: 'posun'; start: Bod; posun: Bod }
   | { typ: 'zoom'; vzdalenost: number; meritko: number; stredSvet: Bod }
-  | { typ: 'presun'; stromId: string; uchop: Pozice };
+  | { typ: 'presun'; stromId: string; uchop: Pozice }
+  | { typ: 'rozmer'; smer: SmerUchytu };
 
 @Component({
   selector: 'app-mapa',
@@ -75,8 +84,13 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   private readonly dialogy = inject(StromDialogyService);
   private readonly viewport = viewChild.required<ElementRef<HTMLDivElement>>('viewport');
 
+  // rozměry při tažení za úchyty – uloží se až tlačítkem Uložit
+  readonly nahledRozmeru = signal<Rozmery | null>(null);
+
   // rozměry aktivního sadu v metrech a v pixelech světa
-  readonly rozmery = computed(() => this.sadService.aktivniSad() ?? VYCHOZI_ROZMERY_SADU);
+  readonly rozmery = computed<Rozmery>(
+    () => this.nahledRozmeru() ?? this.sadService.aktivniSad() ?? VYCHOZI_ROZMERY_SADU,
+  );
   readonly svet = computed(() => ({ w: this.rozmery().sirka * PX_NA_METR, h: this.rozmery().vyska * PX_NA_METR }));
   readonly meritko = signal(1);
   readonly posun = signal<Bod>({ x: 0, y: 0 });
@@ -96,6 +110,34 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   readonly umisteneStromy = computed(() => this.stromService.stromyAktivnihoSadu().filter((s) => s.pozice));
   readonly neumisteneStromy = computed(() => this.stromService.stromyAktivnihoSadu().filter((s) => !s.pozice));
 
+  // sad nejde zmenšit tak, aby stromy zůstaly venku
+  readonly minRozmery = computed<Rozmery>(() => {
+    const stromy = this.umisteneStromy();
+    const nahoru = (m: number): number => Math.max(ROZMER_SADU.min, Math.ceil(m * 2) / 2);
+    return {
+      sirka: nahoru(Math.max(0, ...stromy.map((s) => s.pozice!.x))),
+      vyska: nahoru(Math.max(0, ...stromy.map((s) => s.pozice!.y))),
+    };
+  });
+
+  // úchyty na pravém a spodním okraji a v rohu (v pixelech obrazovky)
+  readonly uchyty = computed(() => {
+    if (this.rezim().typ !== 'rozmery') {
+      return [];
+    }
+    const s = this.meritko();
+    const { x, y } = this.posun();
+    const w = this.svet().w * s;
+    const h = this.svet().h * s;
+    const uchyty: { smer: SmerUchytu; left: number; top: number; popis: string }[] = [
+      { smer: 'x', left: x + w, top: y + h / 2, popis: 'Táhnout pro změnu šířky' },
+      { smer: 'y', left: x + w / 2, top: y + h, popis: 'Táhnout pro změnu výšky' },
+      { smer: 'xy', left: x + w, top: y + h, popis: 'Táhnout pro změnu šířky i výšky' },
+    ];
+    return uchyty;
+  });
+
+  readonly popisRozmeru = computed(() => popisRozmeru(this.rozmery()));
   readonly transformSadu = computed(() => {
     const { x, y } = this.posun();
     return `translate(${x}px, ${y}px) scale(${this.meritko()})`;
@@ -160,14 +202,15 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   });
 
   constructor() {
-    addIcons({ add, close, contractOutline, qrCodeOutline, remove });
+    addIcons({ add, checkmark, close, contractOutline, qrCodeOutline, remove, resizeOutline });
 
-    // po přepnutí sadu zrušit rozdělanou akci a ukázat celý nový sad
+    // po přepnutí sadu nebo změně rozměrů zrušit rozdělanou akci a ukázat celý sad
     effect(() => {
-      this.sadService.aktivniSadId();
-      this.svet();
+      const sad = this.sadService.aktivniSad();
+      void [sad?.id, sad?.sirka, sad?.vyska];
       untracked(() => {
         this.rezim.set({ typ: 'normalni' });
+        this.nahledRozmeru.set(null);
         this.uzivatelHybal = false;
         if (this.viewHotovy) {
           this.prizpusobit();
@@ -211,6 +254,26 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
 
   zrusitRezim(): void {
     this.rezim.set({ typ: 'normalni' });
+    this.nahledRozmeru.set(null);
+  }
+
+  zacitZmenuRozmeru(): void {
+    const { sirka, vyska } = this.rozmery();
+    this.nahledRozmeru.set({ sirka, vyska });
+    this.rezim.set({ typ: 'rozmery' });
+    this.prizpusobit();
+  }
+
+  async ulozitRozmery(): Promise<void> {
+    const sad = this.sadService.aktivniSad();
+    const nahled = this.nahledRozmeru();
+    if (!sad || !nahled || (nahled.sirka === sad.sirka && nahled.vyska === sad.vyska)) {
+      this.zrusitRezim();
+      return;
+    }
+    // změna v sadu sama přepne režim zpět a mapu přizpůsobí (effect výše)
+    await this.sadService.update({ ...sad, ...nahled });
+    await vibrovat(ImpactStyle.Light);
   }
 
   skenovat(): Promise<void> {
@@ -232,12 +295,24 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     if (rect.width === 0 || rect.height === 0) {
       return;
     }
-    const okraj = 24;
+    // nahoře je přepínač (a případně lišta s nápovědou), vpravo tlačítka, dole legenda – sad dáme mezi ně
+    const meniRozmery = this.rezim().typ === 'rozmery';
+    const lista = this.napoveda() || this.neumisteneStromy().length || meniRozmery;
+    const nahore = Math.min(meniRozmery ? 150 : lista ? 124 : 72, rect.height / 3);
+    const okraj = { vlevo: 20, vpravo: 76, nahore, dole: 68 };
     const svet = this.svet();
-    const s = Math.min((rect.width - 2 * okraj) / svet.w, (rect.height - 2 * okraj) / svet.h);
-    this.minMeritko = s * 0.6;
+    const misto = {
+      w: rect.width - okraj.vlevo - okraj.vpravo,
+      h: Math.max(rect.height - okraj.nahore - okraj.dole, rect.height / 3),
+    };
+    // při změně rozměrů menší a v levém horním rohu, ať je kam táhnout
+    const s = Math.min(misto.w / svet.w, misto.h / svet.h) * (meniRozmery ? 0.7 : 1);
+    this.minMeritko = s * 0.5;
     this.meritko.set(s);
-    this.posun.set({ x: (rect.width - svet.w * s) / 2, y: (rect.height - svet.h * s) / 2 });
+    this.posun.set({
+      x: okraj.vlevo + (meniRozmery ? 12 : (misto.w - svet.w * s) / 2),
+      y: okraj.nahore + (meniRozmery ? 12 : (misto.h - svet.h * s) / 2),
+    });
   }
 
   // ---------- Gesta ----------
@@ -252,6 +327,11 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     this.prsty.set(e.pointerId, this.bodVeViewportu(e));
 
     if (this.prsty.size === 1) {
+      const uchop = (e.target as HTMLElement).closest<HTMLElement>('[data-uchop]')?.dataset['uchop'];
+      if (uchop) {
+        this.gesto = { typ: 'rozmer', smer: uchop as SmerUchytu };
+        return;
+      }
       const stromEl = (e.target as HTMLElement).closest<HTMLElement>('[data-strom-id]');
       const stromId = stromEl?.dataset['stromId'] ?? null;
       this.gesto = { typ: 'cekam', start: this.bodVeViewportu(e), posun: this.posun(), stromId };
@@ -299,6 +379,8 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     } else if (g.typ === 'posun') {
       this.uzivatelHybal = true;
       this.nastavitPosun({ x: g.posun.x + bod.x - g.start.x, y: g.posun.y + bod.y - g.start.y });
+    } else if (g.typ === 'rozmer') {
+      this.tahnoutRozmer(g.smer, this.naMetry(this.naSvet(bod)));
     } else if (g.typ === 'presun') {
       const svet = this.naMetry(this.naSvet(bod));
       this.presouvany.set({
@@ -343,6 +425,9 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
 
   private async tap(bod: Bod, stromId: string | null): Promise<void> {
     const rezim = this.rezim();
+    if (rezim.typ === 'rozmery') {
+      return; // při změně rozměrů se klepnutím nic nepřidává
+    }
 
     if (stromId && rezim.typ !== 'umisteni') {
       const strom = this.stromService.stromyAktivnihoSadu().find((s) => s.id === stromId);
@@ -366,6 +451,18 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     await this.dialogy.pridat(zaokrouhlena);
+  }
+
+  // nový rozměr podle prstu, po půl metru a ne menší, než kde stojí stromy
+  private tahnoutRozmer(smer: SmerUchytu, m: Pozice): void {
+    const min = this.minRozmery();
+    const puvodni = this.rozmery();
+    const novy = (hodnota: number, minimum: number): number =>
+      omezit(Math.round(hodnota * 2) / 2, minimum, ROZMER_SADU.max);
+    this.nahledRozmeru.set({
+      sirka: smer === 'y' ? puvodni.sirka : novy(m.x, min.sirka),
+      vyska: smer === 'x' ? puvodni.vyska : novy(m.y, min.vyska),
+    });
   }
 
   private zacitPresun(stromId: string): void {
