@@ -17,7 +17,7 @@ import { SadService } from '../../services/sad.service';
   `,
   styles: `
     .vyber-sadu {
-      max-width: 44vw;
+      max-width: min(62vw, 320px);
       text-transform: none;
       font-weight: 600;
     }
