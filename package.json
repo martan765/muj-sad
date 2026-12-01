@@ -29,6 +29,7 @@
     "@capacitor/app": "8.1.2",
     "@capacitor/barcode-scanner": "^3.1.4",
     "@capacitor/core": "8.6.0",
+    "@capacitor/geolocation": "^8.2.6",
     "@capacitor/haptics": "8.0.2",
     "@capacitor/keyboard": "8.0.6",
     "@capacitor/preferences": "^8.0.1",
