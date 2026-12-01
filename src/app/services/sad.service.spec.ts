@@ -133,6 +133,25 @@ describe('SadService', () => {
     expect(poRestartu.aktivniSadId()).toBe('u-chaty');
   });
 
+  it('propojený sad bere polohu z druhého sadu a po jeho smazání si ji nechá', async () => {
+    const poloha = { lat: 49.22654, lng: 17.66701 };
+    uloziste.set(
+      'sady',
+      JSON.stringify([
+        { ...ZA_DOMEM, poloha },
+        { ...U_CHATY, polohaZeSadu: 'za-domem' },
+      ]),
+    );
+    uloziste.set('aktivniSad', 'u-chaty');
+    const service = TestBed.inject(SadService);
+    await service.initialize();
+
+    expect(service.polohaAktivnihoSadu()).toEqual(poloha);
+
+    await service.remove('za-domem');
+    expect(service.aktivniSad()).toEqual({ ...U_CHATY, poloha });
+  });
+
   it('neexistující sad aktivní nenastaví', async () => {
     uloziste.set('sady', JSON.stringify([ZA_DOMEM]));
     const service = TestBed.inject(SadService);

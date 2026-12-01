@@ -1,0 +1,116 @@
+.stav {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+// výrazný ledově modrý pruh nad předpovědí
+.mraz {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #1565c0;
+  color: #fff;
+
+  ion-icon {
+    flex: 0 0 auto;
+    font-size: 26px;
+  }
+}
+
+.pod-nulou {
+  color: #1565c0;
+  font-weight: 600;
+}
+
+.vyzva {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+
+  > ion-icon {
+    font-size: 36px;
+    color: var(--ion-color-medium);
+  }
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  &.chyba > ion-icon {
+    color: var(--ion-color-danger);
+  }
+}
+
+.ted {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  > ion-icon {
+    font-size: 48px;
+    color: var(--ion-color-warning-shade, #e0ac08);
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.teplota {
+  font-size: 1.75rem;
+  color: var(--ion-text-color);
+}
+
+// vodorovně posuvná předpověď
+.dny {
+  display: flex;
+  gap: 8px;
+  margin: 16px -16px 0;
+  padding: 0 16px 4px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  li {
+    display: flex;
+    flex: 0 0 64px;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    background: var(--ion-color-light);
+    scroll-snap-align: start;
+  }
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+.den {
+  font-weight: 600;
+}
+
+.max {
+  font-weight: 700;
+  color: var(--ion-text-color);
+}
+
+.srazky {
+  font-size: 0.75rem;
+  color: var(--ion-color-tertiary);
+}
+
+.slunce {
+  display: block;
+  margin-top: 10px;
+}

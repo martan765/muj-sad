@@ -29,6 +29,10 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'o-aplikaci',
+    loadComponent: () => import('./o-aplikaci/o-aplikaci.page').then((m) => m.OAplikaciPage),
+  },
+  {
     path: '',
     redirectTo: 'tabs/mapa',
     pathMatch: 'full',

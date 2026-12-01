@@ -24,8 +24,7 @@
   border-radius: 4px;
   background-color: color-mix(in srgb, #7cb342 16%, var(--ion-background-color, #fff));
   background-image:
-    linear-gradient(to right, var(--cara) 1px, transparent 1px),
-    linear-gradient(var(--cara) 1px, transparent 1px),
+    linear-gradient(to right, var(--cara) 1px, transparent 1px), linear-gradient(var(--cara) 1px, transparent 1px),
     linear-gradient(to right, rgba(70, 110, 40, 0.1) 1px, transparent 1px),
     linear-gradient(rgba(70, 110, 40, 0.1) 1px, transparent 1px);
   background-size:
@@ -33,6 +32,29 @@
     100px 100px,
     20px 20px,
     20px 20px;
+}
+
+.sad.upravuje {
+  border: 2px dashed var(--ion-color-primary);
+}
+
+// kolečko pro tažení, kolem je větší neviditelná plocha pro prst
+.uchop {
+  position: absolute;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  cursor: move;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
 }
 
 .strom {
@@ -116,18 +138,18 @@
   border-radius: 20px;
 
   .volba {
-    min-height: 34px;
-    padding: 0 14px;
+    min-height: 40px;
+    padding: 0 16px;
     border: 0;
-    border-radius: 17px;
+    border-radius: 20px;
     font-size: 0.875rem;
   }
 }
 
 .napoveda {
-  top: 64px;
+  top: 66px;
   left: 12px;
-  right: 84px;
+  right: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -136,13 +158,17 @@
   font-size: 0.875rem;
 }
 
+.tlacitka {
+  display: flex;
+}
+
 .legenda {
   bottom: 12px;
   left: 12px;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  max-width: calc(100% - 92px);
+  max-width: calc(100% - 96px);
   margin: 0;
   padding: 8px 12px;
   list-style: none;
@@ -161,9 +187,10 @@
   border-radius: 3px;
 }
 
+// nad tlačítkem +, ať je všechno na dosah palce
 .zoom {
-  right: 12px;
-  bottom: 12px;
+  right: 16px;
+  bottom: 88px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -180,6 +207,11 @@
 
     & + button {
       border-top: 1px solid var(--ion-color-step-150, #ddd);
+    }
+
+    &.aktivni {
+      background: var(--ion-color-primary);
+      color: var(--ion-color-primary-contrast);
     }
   }
 }

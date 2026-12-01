@@ -2,7 +2,20 @@ import type { OnInit } from '@angular/core';
 import { Component, computed, inject, signal } from '@angular/core';
 import { IonButton, IonContent, IonIcon, ModalController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, checkmarkCircle, createOutline, ellipseOutline, trashOutline } from 'ionicons/icons';
+import {
+  add,
+  basketOutline,
+  checkmarkCircle,
+  createOutline,
+  cutOutline,
+  ellipseOutline,
+  ellipsisHorizontalCircleOutline,
+  flaskOutline,
+  flowerOutline,
+  medkitOutline,
+  trashOutline,
+  waterOutline,
+} from 'ionicons/icons';
 import QRCode from 'qrcode';
 
 import type { Strom } from '../../models/strom';
@@ -45,7 +58,21 @@ export class StromDetailComponent implements OnInit {
   );
 
   constructor() {
-    addIcons({ add, checkmarkCircle, createOutline, ellipseOutline, trashOutline });
+    // ikony typů úkolů do sekce Úkoly
+    addIcons({
+      add,
+      basketOutline,
+      checkmarkCircle,
+      createOutline,
+      cutOutline,
+      ellipseOutline,
+      ellipsisHorizontalCircleOutline,
+      flaskOutline,
+      flowerOutline,
+      medkitOutline,
+      trashOutline,
+      waterOutline,
+    });
   }
 
   async ngOnInit(): Promise<void> {
