@@ -13,12 +13,23 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, checkmark, close, contractOutline, qrCodeOutline, remove, resizeOutline } from 'ionicons/icons';
+import {
+  add,
+  checkmark,
+  close,
+  contractOutline,
+  location,
+  locationOutline,
+  qrCodeOutline,
+  remove,
+  resizeOutline,
+} from 'ionicons/icons';
 
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, popisRozmeru } from '../models/sad';
 import type { Pozice, Strom } from '../models/strom';
 import { BARVY_DRUHU, BARVY_STAVU, DRUHY_STROMU, STAVY_STROMU } from '../models/strom';
+import { SadDialogyService } from '../services/sad-dialogy.service';
 import { SadService } from '../services/sad.service';
 import { StromDialogyService } from '../services/strom-dialogy.service';
 import { StromService } from '../services/strom.service';
@@ -82,7 +93,11 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   readonly stromService = inject(StromService);
   private readonly sadService = inject(SadService);
   private readonly dialogy = inject(StromDialogyService);
+  private readonly sadDialogy = inject(SadDialogyService);
   private readonly viewport = viewChild.required<ElementRef<HTMLDivElement>>('viewport');
+
+  // plná ikona špendlíku, když už sad polohu má
+  readonly maPolohu = computed(() => this.sadService.polohaAktivnihoSadu() !== null);
 
   // rozměry při tažení za úchyty – uloží se až tlačítkem Uložit
   readonly nahledRozmeru = signal<Rozmery | null>(null);
@@ -202,7 +217,17 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   });
 
   constructor() {
-    addIcons({ add, checkmark, close, contractOutline, qrCodeOutline, remove, resizeOutline });
+    addIcons({
+      add,
+      checkmark,
+      close,
+      contractOutline,
+      location,
+      locationOutline,
+      qrCodeOutline,
+      remove,
+      resizeOutline,
+    });
 
     // po přepnutí sadu nebo změně rozměrů zrušit rozdělanou akci a ukázat celý sad
     effect(() => {
@@ -274,6 +299,10 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     // změna v sadu sama přepne režim zpět a mapu přizpůsobí (effect výše)
     await this.sadService.update({ ...sad, ...nahled });
     await vibrovat(ImpactStyle.Light);
+  }
+
+  ulozitPolohu(): Promise<boolean> {
+    return this.sadDialogy.ulozitAktualniPolohu();
   }
 
   skenovat(): Promise<void> {

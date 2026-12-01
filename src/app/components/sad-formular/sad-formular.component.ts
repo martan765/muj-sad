@@ -1,5 +1,5 @@
 import type { OnInit } from '@angular/core';
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import {
   IonButton,
@@ -9,16 +9,22 @@ import {
   IonHeader,
   IonIcon,
   IonInput,
+  IonSelect,
+  IonSelectOption,
   IonTextarea,
+  IonSpinner,
   IonTitle,
   IonToolbar,
   ModalController,
+  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, checkmark, close, remove } from 'ionicons/icons';
+import { add, checkmark, close, locateOutline, remove, trashOutline } from 'ionicons/icons';
 
-import type { Sad } from '../../models/sad';
-import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, jePlatnyRozmer } from '../../models/sad';
+import type { Poloha, Sad } from '../../models/sad';
+import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, jePlatnyRozmer, popisPolohy } from '../../models/sad';
+import { ChybaPolohy, PolohaService } from '../../services/poloha.service';
+import { SadService } from '../../services/sad.service';
 
 @Component({
   selector: 'app-sad-formular',
@@ -33,19 +39,40 @@ import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, jePlatnyRozmer } from '../../models/
     IonHeader,
     IonIcon,
     IonInput,
+    IonSelect,
+    IonSelectOption,
     IonTextarea,
+    IonSpinner,
     IonTitle,
     IonToolbar,
   ],
 })
 export class SadFormularComponent implements OnInit {
   private readonly modalController = inject(ModalController);
+  private readonly toastController = inject(ToastController);
+  private readonly polohaService = inject(PolohaService);
+  private readonly sadService = inject(SadService);
 
   // předává se přes componentProps, když se sad upravuje
   sad?: Sad;
 
   readonly rozmer = ROZMER_SADU;
   readonly upravuji = signal(false);
+  readonly poloha = signal<Poloha | null>(null);
+  readonly hledamPolohu = signal(false);
+  readonly popisPolohy = popisPolohy;
+  // id sadu, ze kterého se poloha bere; prázdné = vlastní poloha
+  readonly zdrojPolohy = signal('');
+
+  // propojit jde jen se sadem, který má vlastní polohu
+  readonly mozneZdroje = computed(() =>
+    this.sadService.sady().filter((s) => s.id !== this.sad?.id && s.poloha && !s.polohaZeSadu),
+  );
+  // když se na tenhle sad odkazují jiné, sám se propojit nemůže (žádné řetězy)
+  readonly jeZdrojemProJine = computed(() =>
+    this.sadService.sady().some((s) => this.sad && s.polohaZeSadu === this.sad.id),
+  );
+  readonly vybranyZdroj = computed(() => this.sadService.sady().find((s) => s.id === this.zdrojPolohy()) ?? null);
 
   private readonly nazevCtrl = viewChild.required('nazevCtrl', { read: NgModel });
   private readonly sirkaCtrl = viewChild.required('sirkaCtrl', { read: NgModel });
@@ -57,7 +84,7 @@ export class SadFormularComponent implements OnInit {
   poznamka = '';
 
   constructor() {
-    addIcons({ add, checkmark, close, remove });
+    addIcons({ add, checkmark, close, locateOutline, remove, trashOutline });
   }
 
   ngOnInit(): void {
@@ -69,12 +96,41 @@ export class SadFormularComponent implements OnInit {
     this.sirka = this.sad.sirka;
     this.vyska = this.sad.vyska;
     this.poznamka = this.sad.poznamka ?? '';
+    this.poloha.set(this.sad.poloha ?? null);
+    this.zdrojPolohy.set(this.sad.polohaZeSadu ?? '');
   }
 
   // tlačítka − a + u rozměru, po celých metrech
   zmenit(pole: 'sirka' | 'vyska', krok: number): void {
     const nove = Math.round(Number(this[pole] ?? 0) + krok);
     this[pole] = Math.min(Math.max(nove, ROZMER_SADU.min), ROZMER_SADU.max);
+  }
+
+  async pouzitAktualniPolohu(): Promise<void> {
+    this.hledamPolohu.set(true);
+    try {
+      this.poloha.set(await this.polohaService.aktualniPoloha());
+    } catch (error) {
+      const zprava = error instanceof ChybaPolohy ? error.message : 'Polohu se nepodařilo zjistit.';
+      const toast = await this.toastController.create({
+        message: zprava,
+        icon: 'locate-outline',
+        color: 'warning',
+        duration: 4000,
+        position: 'top',
+      });
+      await toast.present();
+    } finally {
+      this.hledamPolohu.set(false);
+    }
+  }
+
+  onZdrojPolohy(event: CustomEvent<{ value?: string | null }>): void {
+    this.zdrojPolohy.set(event.detail.value ?? '');
+  }
+
+  smazatPolohu(): void {
+    this.poloha.set(null);
   }
 
   zrusit(): Promise<boolean> {
@@ -108,12 +164,16 @@ export class SadFormularComponent implements OnInit {
     }
 
     const poznamka = this.poznamka.trim();
+    const zdroj = this.zdrojPolohy();
+    const poloha = zdroj ? null : this.poloha();
     const sad: Sad = {
       id: this.sad?.id ?? crypto.randomUUID(),
       nazev,
       sirka,
       vyska,
       ...(poznamka && { poznamka }),
+      ...(poloha && { poloha }),
+      ...(zdroj && { polohaZeSadu: zdroj }),
       createdAt: this.sad?.createdAt ?? new Date().toISOString(),
     };
 

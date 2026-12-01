@@ -1,7 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
 
-import type { Sad } from '../models/sad';
+import type { Poloha, Sad } from '../models/sad';
 import { VYCHOZI_ROZMERY_SADU } from '../models/sad';
 
 export const VYCHOZI_NAZEV_SADU = 'Můj sad';
@@ -28,6 +28,20 @@ export class SadService {
 
   readonly aktivniSadId = computed(() => this.aktivniSad()?.id ?? null);
 
+  readonly polohaAktivnihoSadu = computed(() => {
+    const sad = this.aktivniSad();
+    return sad ? this.polohaSadu(sad) : null;
+  });
+
+  // vlastní poloha, nebo poloha propojeného sadu
+  polohaSadu(sad: Sad): Poloha | null {
+    if (sad.polohaZeSadu) {
+      const zdroj = this.sadyState().find((s) => s.id === sad.polohaZeSadu);
+      return zdroj?.poloha ?? sad.poloha ?? null;
+    }
+    return sad.poloha ?? null;
+  }
+
   initialize(): Promise<void> {
     this.initializationPromise ??= this.load();
     return this.initializationPromise;
@@ -53,7 +67,17 @@ export class SadService {
       return false;
     }
 
-    const zbyle = sady.filter((sad) => sad.id !== id);
+    // sady propojené s mazaným sadem si jeho polohu nechají jako vlastní
+    const mazany = sady.find((sad) => sad.id === id)!;
+    const zbyle = sady
+      .filter((sad) => sad.id !== id)
+      .map((sad) => {
+        if (sad.polohaZeSadu !== id) {
+          return sad;
+        }
+        const { polohaZeSadu: _, ...bezPropojeni } = sad;
+        return mazany.poloha ? { ...bezPropojeni, poloha: mazany.poloha } : bezPropojeni;
+      });
     this.sadyState.set(zbyle);
     await this.persist();
 

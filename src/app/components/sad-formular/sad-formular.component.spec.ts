@@ -1,16 +1,37 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ModalController, provideIonicAngular } from '@ionic/angular';
+import { ModalController, ToastController, provideIonicAngular } from '@ionic/angular';
 import { vi } from 'vitest';
+
+import type { Sad } from '../../models/sad';
+import { ChybaPolohy, PolohaService } from '../../services/poloha.service';
+import { SadService } from '../../services/sad.service';
 
 import { SadFormularComponent } from './sad-formular.component';
 
 describe('SadFormularComponent', () => {
   const dismiss = vi.fn().mockResolvedValue(true);
+  const aktualniPoloha = vi.fn();
+  const toastCreate = vi.fn().mockResolvedValue({ present: () => Promise.resolve() });
+  const SOUSED: Sad = {
+    id: 'soused',
+    nazev: 'Za domem',
+    sirka: 20,
+    vyska: 20,
+    poloha: { lat: 49.2, lng: 17.6 },
+    createdAt: '2026-11-01',
+  };
 
   function vytvorit(): SadFormularComponent {
-    dismiss.mockClear();
+    vi.clearAllMocks();
     TestBed.configureTestingModule({
-      providers: [provideIonicAngular(), { provide: ModalController, useValue: { dismiss } }],
+      providers: [
+        provideIonicAngular(),
+        { provide: ModalController, useValue: { dismiss } },
+        { provide: ToastController, useValue: { create: toastCreate } },
+        { provide: PolohaService, useValue: { aktualniPoloha } },
+        { provide: SadService, useValue: { sady: signal([SOUSED]) } },
+      ],
     });
     const fixture = TestBed.createComponent(SadFormularComponent);
     fixture.detectChanges();
@@ -46,6 +67,45 @@ describe('SadFormularComponent', () => {
       expect.objectContaining({ nazev: 'Za domem', sirka: 25, vyska: 30 }),
       'confirm',
     );
+  });
+
+  it('aktuální poloha se uloží se sadem a jde smazat', async () => {
+    const component = vytvorit();
+    aktualniPoloha.mockResolvedValue({ lat: 49.22654, lng: 17.66701 });
+    component.nazev = 'Za domem';
+
+    await component.pouzitAktualniPolohu();
+    expect(component.popisPolohy(component.poloha()!)).toBe('49,22654° s. š., 17,66701° v. d.');
+
+    component.ulozit();
+    expect(dismiss.mock.calls[0][0]).toMatchObject({ poloha: { lat: 49.22654, lng: 17.66701 } });
+
+    component.smazatPolohu();
+    component.ulozit();
+    expect(dismiss.mock.calls[1][0]).not.toHaveProperty('poloha');
+  });
+
+  it('odmítnutí oprávnění vysvětlí v hlášce', async () => {
+    const component = vytvorit();
+    aktualniPoloha.mockRejectedValue(new ChybaPolohy('Přístup k poloze byl odmítnut.'));
+
+    await component.pouzitAktualniPolohu();
+
+    expect(component.poloha()).toBeNull();
+    expect(component.hledamPolohu()).toBe(false);
+    expect(toastCreate).toHaveBeenCalledWith(expect.objectContaining({ message: 'Přístup k poloze byl odmítnut.' }));
+  });
+
+  it('poloha jde převzít ze sousedního sadu', () => {
+    const component = vytvorit();
+    component.nazev = 'U chaty';
+    expect(component.mozneZdroje().map((s) => s.id)).toEqual(['soused']);
+
+    component.onZdrojPolohy(new CustomEvent('ionChange', { detail: { value: 'soused' } }));
+    component.ulozit();
+
+    expect(dismiss.mock.calls[0][0]).toMatchObject({ polohaZeSadu: 'soused' });
+    expect(dismiss.mock.calls[0][0]).not.toHaveProperty('poloha');
   });
 
   it('při úpravě zachová id sadu', () => {
