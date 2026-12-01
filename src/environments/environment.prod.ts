@@ -1,3 +1,13 @@
+// Webová konfigurace Firebase identifikuje projekt a smí být v klientské aplikaci.
+// Přístup k datům chrání přihlášení a pravidla Firestore.
 export const environment = {
   production: true,
+  firebase: {
+    apiKey: 'AIzaSyCWrBWIiqOpi9Sz6DdRPo-_WI4Oi19dZB0',
+    authDomain: 'muj-sad.firebaseapp.com',
+    projectId: 'muj-sad',
+    storageBucket: 'muj-sad.firebasestorage.app',
+    messagingSenderId: '890409826917',
+    appId: '1:890409826917:web:9527f82bde6ef50d2fe48c',
+  },
 };
