@@ -1,8 +1,11 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
 
 import type { Poloha, Sad } from '../models/sad';
 import { VYCHOZI_ROZMERY_SADU } from '../models/sad';
+import { nacistStaraData, odNejstarsiho, smazatStaraData } from '../utils/stara-data';
+
+import { CloudDataService } from './cloud-data.service';
 
 export const VYCHOZI_NAZEV_SADU = 'Můj sad';
 
@@ -10,7 +13,9 @@ export const VYCHOZI_NAZEV_SADU = 'Můj sad';
   providedIn: 'root',
 })
 export class SadService {
+  private readonly cloud = inject(CloudDataService);
   private readonly storageKey = 'sady';
+  // vybraný sad je nastavení zařízení, ne data, takže zůstává v Preferences
   private readonly aktivniKey = 'aktivniSad';
   private readonly sadyState = signal<Sad[]>([]);
   private readonly aktivniIdState = signal<string | null>(null);
@@ -50,13 +55,13 @@ export class SadService {
   async add(sad: Sad): Promise<void> {
     await this.initialize();
     this.sadyState.update((sady) => [...sady, sad]);
-    await this.persist();
+    await this.cloud.ulozit('sady', [sad]);
   }
 
   async update(sad: Sad): Promise<void> {
     await this.initialize();
     this.sadyState.update((sady) => sady.map((s) => (s.id === sad.id ? sad : s)));
-    await this.persist();
+    await this.cloud.ulozit('sady', [sad]);
   }
 
   // poslední sad smazat nejde, stromy maže volající
@@ -79,7 +84,7 @@ export class SadService {
         return mazany.poloha ? { ...bezPropojeni, poloha: mazany.poloha } : bezPropojeni;
       });
     this.sadyState.set(zbyle);
-    await this.persist();
+    await this.cloud.smazat('sady', [id]);
 
     if (this.aktivniIdState() === id) {
       await this.nastavitAktivni(zbyle[0].id);
@@ -96,27 +101,33 @@ export class SadService {
     await Preferences.set({ key: this.aktivniKey, value: id });
   }
 
+  // Prázdný cloud může znamenat dvě věci: buď appka běžela dřív jen s Preferences
+  // (pak sady převezmeme), nebo je to úplně nový uživatel (pak založíme Můj sad).
   private async load(): Promise<void> {
     try {
-      const [{ value }, { value: aktivniId }] = await Promise.all([
-        Preferences.get({ key: this.storageKey }),
+      const [sady, { value: aktivniId }] = await Promise.all([
+        this.cloud.nacist<Sad>('sady'),
         Preferences.get({ key: this.aktivniKey }),
       ]);
-
-      const parsed: unknown = value === null ? [] : JSON.parse(value);
-      if (!Array.isArray(parsed)) {
-        throw new Error('Uložené sady nemají očekávaný formát pole.');
-      }
-
-      this.sadyState.set(parsed as Sad[]);
       this.aktivniIdState.set(aktivniId);
 
-      if (parsed.length === 0) {
+      if (sady.length) {
+        this.sadyState.set(sady.sort(odNejstarsiho));
+        return;
+      }
+
+      const stare = await nacistStaraData<Sad>(this.storageKey);
+      if (stare.length) {
+        this.sadyState.set(stare);
+        await this.cloud.ulozit('sady', stare);
+        await smazatStaraData(this.storageKey);
+      } else {
         await this.zalozitVychoziSad();
       }
     } catch (error) {
+      // do cloudu tu radši nic nezapisujeme, jen ať appka nezůstane úplně prázdná
       console.error('Sady se nepodařilo načíst.', error);
-      await this.zalozitVychoziSad().catch(() => undefined);
+      this.sadyState.set([this.novySad()]);
     } finally {
       this.initializedState.set(true);
     }
@@ -124,21 +135,18 @@ export class SadService {
 
   // první spuštění – založí Můj sad 40 × 30 m
   private async zalozitVychoziSad(): Promise<void> {
-    const sad: Sad = {
+    const sad = this.novySad();
+    this.sadyState.set([sad]);
+    this.aktivniIdState.set(sad.id);
+    await Promise.all([this.cloud.ulozit('sady', [sad]), Preferences.set({ key: this.aktivniKey, value: sad.id })]);
+  }
+
+  private novySad(): Sad {
+    return {
       id: crypto.randomUUID(),
       nazev: VYCHOZI_NAZEV_SADU,
       ...VYCHOZI_ROZMERY_SADU,
       createdAt: new Date().toISOString(),
     };
-    this.sadyState.set([sad]);
-    this.aktivniIdState.set(sad.id);
-    await Promise.all([this.persist(), Preferences.set({ key: this.aktivniKey, value: sad.id })]);
-  }
-
-  private async persist(): Promise<void> {
-    await Preferences.set({
-      key: this.storageKey,
-      value: JSON.stringify(this.sadyState()),
-    });
   }
 }

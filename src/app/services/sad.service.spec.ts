@@ -2,7 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import type { Sad } from '../models/sad';
+import type { Strom } from '../models/strom';
 
+import { CloudDataService } from './cloud-data.service';
+import { FakeCloudData } from './cloud-data.service.fake';
 import { SadService } from './sad.service';
 import { StromService } from './strom.service';
 
@@ -14,6 +17,10 @@ vi.mock('@capacitor/preferences', () => ({
     get: vi.fn(({ key }: { key: string }) => Promise.resolve({ value: uloziste.get(key) ?? null })),
     set: vi.fn(({ key, value }: { key: string; value: string }) => {
       uloziste.set(key, value);
+      return Promise.resolve();
+    }),
+    remove: vi.fn(({ key }: { key: string }) => {
+      uloziste.delete(key);
       return Promise.resolve();
     }),
   },
@@ -29,29 +36,28 @@ const ZA_DOMEM: Sad = {
 const U_CHATY: Sad = { id: 'u-chaty', nazev: 'U chaty', sirka: 60, vyska: 40, createdAt: '2026-11-21T10:00:00.000Z' };
 
 describe('SadService', () => {
+  const cloud = new FakeCloudData();
+
+  // nová instance služeb, jako by se aplikace spustila znovu
+  function restart(): void {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: CloudDataService, useValue: cloud }] });
+  }
+
   beforeEach(() => {
     uloziste.clear();
-    TestBed.resetTestingModule();
+    cloud.vymazat();
+    restart();
   });
 
-  function ulozeno<T>(key: string): T {
-    return JSON.parse(uloziste.get(key) ?? 'null') as T;
-  }
-
-  // nová instance služby, jako by se aplikace spustila znovu
-  function restart(): SadService {
-    TestBed.resetTestingModule();
-    return TestBed.inject(SadService);
-  }
-
-  it('při prvním spuštění založí Můj sad 40 × 30 m', async () => {
+  it('při prvním spuštění založí Můj sad 40 × 30 m a uloží ho do cloudu', async () => {
     const service = TestBed.inject(SadService);
 
     await service.initialize();
 
     expect(service.sady()).toHaveLength(1);
     expect(service.aktivniSad()).toMatchObject({ nazev: 'Můj sad', sirka: 40, vyska: 30 });
-    expect(ulozeno<Sad[]>('sady')).toHaveLength(1);
+    expect(cloud.obsah<Sad>('sady')).toEqual(service.sady());
   });
 
   it('přidá sad a uloží ho', async () => {
@@ -60,10 +66,42 @@ describe('SadService', () => {
     await service.add(ZA_DOMEM);
 
     expect(service.sady().map((s) => s.nazev)).toEqual(['Můj sad', 'Za domem']);
-    expect(ulozeno<Sad[]>('sady')[1]).toEqual(ZA_DOMEM);
+    expect(cloud.obsah<Sad>('sady')).toContainEqual(ZA_DOMEM);
   });
 
-  it('převede staré stromy bez sadId do Můj sad', async () => {
+  it('sady z cloudu načte seřazené od nejstaršího', async () => {
+    await cloud.ulozit('sady', [U_CHATY, ZA_DOMEM]);
+    const service = TestBed.inject(SadService);
+
+    await service.initialize();
+
+    expect(service.sady()).toEqual([ZA_DOMEM, U_CHATY]);
+  });
+
+  it('sady z Preferences přesune do cloudu a z Preferences je smaže', async () => {
+    uloziste.set('sady', JSON.stringify([ZA_DOMEM, U_CHATY]));
+    const service = TestBed.inject(SadService);
+
+    await service.initialize();
+
+    expect(service.sady()).toEqual([ZA_DOMEM, U_CHATY]);
+    expect(cloud.obsah<Sad>('sady')).toHaveLength(2);
+    expect(uloziste.has('sady')).toBe(false);
+  });
+
+  it('když cloud nejde načíst, appka nespadne a nic do cloudu nezapíše', async () => {
+    cloud.selhat = true;
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const service = TestBed.inject(SadService);
+
+    await service.initialize();
+
+    expect(service.initialized()).toBe(true);
+    expect(service.sady()).toHaveLength(1);
+    expect(cloud.obsah('sady')).toEqual([]);
+  });
+
+  it('převede staré stromy z Preferences do cloudu a dá je do Můj sad', async () => {
     uloziste.set(
       'stromy',
       JSON.stringify([
@@ -78,17 +116,16 @@ describe('SadService', () => {
 
     const mujSad = sady.aktivniSad()!;
     expect(mujSad.nazev).toBe('Můj sad');
-    expect(stromy.stromy().every((s) => s.sadId === mujSad.id)).toBe(true);
     expect(stromy.stromyAktivnihoSadu()).toHaveLength(2);
-    expect(ulozeno<{ sadId: string }[]>('stromy').map((s) => s.sadId)).toEqual([mujSad.id, mujSad.id]);
+    expect(cloud.obsah<Strom>('stromy').map((s) => s.sadId)).toEqual([mujSad.id, mujSad.id]);
+    expect(uloziste.has('stromy')).toBe(false);
   });
 
   it('stromy, které už sad mají, nechá být', async () => {
-    uloziste.set('sady', JSON.stringify([ZA_DOMEM, U_CHATY]));
-    uloziste.set(
-      'stromy',
-      JSON.stringify([{ id: 's1', sadId: 'u-chaty', druh: 'Jabloň', odruda: 'Idared', datumVysadby: '2020-04-01' }]),
-    );
+    await cloud.ulozit('sady', [ZA_DOMEM, U_CHATY]);
+    await cloud.ulozit('stromy', [
+      { id: 's1', sadId: 'u-chaty', druh: 'Jabloň', odruda: 'Idared', datumVysadby: '2020-04-01' },
+    ]);
     const stromy = TestBed.inject(StromService);
 
     await stromy.initialize();
@@ -108,19 +145,20 @@ describe('SadService', () => {
   });
 
   it('smazání aktivního sadu přepne na jiný', async () => {
-    uloziste.set('sady', JSON.stringify([ZA_DOMEM, U_CHATY]));
+    await cloud.ulozit('sady', [ZA_DOMEM, U_CHATY]);
     uloziste.set('aktivniSad', 'u-chaty');
     const service = TestBed.inject(SadService);
 
     expect(await service.remove('u-chaty')).toBe(true);
 
     expect(service.sady()).toEqual([ZA_DOMEM]);
+    expect(cloud.obsah('sady')).toEqual([ZA_DOMEM]);
     expect(service.aktivniSadId()).toBe('za-domem');
     expect(uloziste.get('aktivniSad')).toBe('za-domem');
   });
 
   it('přepne aktivní sad a pamatuje si ho i po restartu', async () => {
-    uloziste.set('sady', JSON.stringify([ZA_DOMEM, U_CHATY]));
+    await cloud.ulozit('sady', [ZA_DOMEM, U_CHATY]);
     const service = TestBed.inject(SadService);
     await service.initialize();
     expect(service.aktivniSadId()).toBe('za-domem');
@@ -128,7 +166,8 @@ describe('SadService', () => {
     await service.nastavitAktivni('u-chaty');
     expect(service.aktivniSad()).toEqual(U_CHATY);
 
-    const poRestartu = restart();
+    restart();
+    const poRestartu = TestBed.inject(SadService);
     await poRestartu.initialize();
     expect(poRestartu.aktivniSadId()).toBe('u-chaty');
   });
@@ -153,7 +192,7 @@ describe('SadService', () => {
   });
 
   it('neexistující sad aktivní nenastaví', async () => {
-    uloziste.set('sady', JSON.stringify([ZA_DOMEM]));
+    await cloud.ulozit('sady', [ZA_DOMEM]);
     const service = TestBed.inject(SadService);
 
     await service.nastavitAktivni('neexistuje');
@@ -163,7 +202,7 @@ describe('SadService', () => {
   });
 
   it('nový strom dostane aktivní sad a seznam ukazuje jen stromy aktivního sadu', async () => {
-    uloziste.set('sady', JSON.stringify([ZA_DOMEM, U_CHATY]));
+    await cloud.ulozit('sady', [ZA_DOMEM, U_CHATY]);
     const sady = TestBed.inject(SadService);
     const stromy = TestBed.inject(StromService);
     const novy = {
@@ -177,11 +216,13 @@ describe('SadService', () => {
 
     await stromy.add({ ...novy });
     expect(stromy.stromy()[0].sadId).toBe('za-domem');
+    expect(cloud.obsah<Strom>('stromy')[0].sadId).toBe('za-domem');
 
     await sady.nastavitAktivni('u-chaty');
     expect(stromy.stromyAktivnihoSadu()).toEqual([]);
 
     await stromy.removeVSadu('za-domem');
     expect(stromy.stromy()).toEqual([]);
+    expect(cloud.obsah('stromy')).toEqual([]);
   });
 });

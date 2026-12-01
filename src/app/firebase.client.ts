@@ -1,16 +1,20 @@
 import { initializeApp } from 'firebase/app';
 import { browserLocalPersistence, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
 
 import { environment } from '../environments/environment';
 
-// initializeApp() se volá jen tady, ostatní soubory importují hotové instance
 const app = initializeApp(environment.firebase);
 
-// initializeAuth místo getAuth – v Android WebView (Capacitor) getAuth umí zamrznout,
-// IndexedDB persistence funguje na webu i v APK a relace přežije restart aplikace
+// initializeAuth místo getAuth – v Android WebView getAuth umí zamrznout,
+// takhle se relace uloží do IndexedDB a přežije i restart appky
 export const firebaseAuth = initializeAuth(app, {
   persistence: [indexedDBLocalPersistence, browserLocalPersistence],
 });
 
-export const firestore = getFirestore(app);
+// persistentLocalCache = offline režim, data se drží v zařízení a synchronizují se samy
+// ignoreUndefinedProperties – nepovinná pole (poznámka, podnož…) můžou být undefined, jinak by Firestore zápis odmítl
+export const firestore = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  ignoreUndefinedProperties: true,
+});

@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Vložit ve Firebase konzoli: Firestore Database → Rules → Publish.
+// Každý přihlášený uživatel (i anonymní) smí číst a zapisovat jen pod svým users/{uid}.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

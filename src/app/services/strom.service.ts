@@ -1,8 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Preferences } from '@capacitor/preferences';
 
 import type { Strom } from '../models/strom';
+import { nacistStaraData, odNejnovejsiho, smazatStaraData } from '../utils/stara-data';
 
+import { CloudDataService } from './cloud-data.service';
 import { SadService } from './sad.service';
 
 @Injectable({
@@ -10,6 +11,7 @@ import { SadService } from './sad.service';
 })
 export class StromService {
   private readonly sadService = inject(SadService);
+  private readonly cloud = inject(CloudDataService);
   private readonly storageKey = 'stromy';
   private readonly stromyState = signal<Strom[]>([]);
   private readonly initializedState = signal(false);
@@ -34,46 +36,47 @@ export class StromService {
     await this.initialize();
     const novy = strom.sadId ? strom : { ...strom, sadId: this.sadService.aktivniSadId() ?? '' };
     this.stromyState.update((stromy) => [novy, ...stromy]);
-    await this.persist();
+    await this.cloud.ulozit('stromy', [novy]);
   }
 
   async update(strom: Strom): Promise<void> {
     await this.initialize();
     this.stromyState.update((stromy) => stromy.map((s) => (s.id === strom.id ? strom : s)));
-    await this.persist();
+    await this.cloud.ulozit('stromy', [strom]);
   }
 
   async remove(id: string): Promise<void> {
     await this.initialize();
     this.stromyState.update((stromy) => stromy.filter((strom) => strom.id !== id));
-    await this.persist();
+    await this.cloud.smazat('stromy', [id]);
   }
 
   async removeVSadu(sadId: string): Promise<void> {
     await this.initialize();
+    const ids = this.stromyState()
+      .filter((strom) => strom.sadId === sadId)
+      .map((strom) => strom.id);
     this.stromyState.update((stromy) => stromy.filter((strom) => strom.sadId !== sadId));
-    await this.persist();
+    await this.cloud.smazat('stromy', ids);
   }
 
   private async load(): Promise<void> {
     // nejdřív sady, jinak nevíme, který je aktivní
     await this.sadService.initialize();
     try {
-      const { value } = await Preferences.get({ key: this.storageKey });
+      let stromy = await this.cloud.nacist<Strom>('stromy');
 
-      if (value === null) {
-        this.stromyState.set([]);
-        return;
+      // první spuštění s Firestore – stromy z Preferences přesuneme do cloudu
+      if (!stromy.length) {
+        stromy = await nacistStaraData<Strom>(this.storageKey);
+        if (stromy.length) {
+          await this.cloud.ulozit('stromy', stromy);
+          await smazatStaraData(this.storageKey);
+        }
       }
 
-      const parsed: unknown = JSON.parse(value);
-
-      if (!Array.isArray(parsed)) {
-        throw new Error('Uložené stromy nemají očekávaný formát pole.');
-      }
-
-      this.stromyState.set(parsed as Strom[]);
-      await this.prevestStareStromy().catch((error) => console.error('Převod starých stromů se nepodařil.', error));
+      this.stromyState.set(stromy.sort(odNejnovejsiho));
+      await this.prevestStareStromy();
     } catch (error) {
       console.error('Stromy se nepodařilo načíst.', error);
       this.stromyState.set([]);
@@ -84,21 +87,13 @@ export class StromService {
 
   // staré stromy bez sadId dáme do prvního sadu (Můj sad)
   private async prevestStareStromy(): Promise<void> {
-    if (this.stromyState().every((strom) => strom.sadId)) {
-      return;
-    }
     const sadId = this.sadService.sady()[0]?.id;
-    if (!sadId) {
+    const bezSadu = this.stromyState().filter((strom) => !strom.sadId);
+    if (!sadId || !bezSadu.length) {
       return;
     }
+    const prevedene = bezSadu.map((strom) => ({ ...strom, sadId }));
     this.stromyState.update((stromy) => stromy.map((strom) => (strom.sadId ? strom : { ...strom, sadId })));
-    await this.persist();
-  }
-
-  private async persist(): Promise<void> {
-    await Preferences.set({
-      key: this.storageKey,
-      value: JSON.stringify(this.stromyState()),
-    });
+    await this.cloud.ulozit('stromy', prevedene);
   }
 }

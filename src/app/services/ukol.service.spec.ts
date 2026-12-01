@@ -5,6 +5,8 @@ import type { Sad } from '../models/sad';
 import type { Ukol } from '../models/ukol';
 import { formatDate, pridatDny } from '../utils/datum';
 
+import { CloudDataService } from './cloud-data.service';
+import { FakeCloudData } from './cloud-data.service.fake';
 import { SadService } from './sad.service';
 import { UkolService } from './ukol.service';
 
@@ -16,6 +18,10 @@ vi.mock('@capacitor/preferences', () => ({
     get: vi.fn(({ key }: { key: string }) => Promise.resolve({ value: uloziste.get(key) ?? null })),
     set: vi.fn(({ key, value }: { key: string; value: string }) => {
       uloziste.set(key, value);
+      return Promise.resolve();
+    }),
+    remove: vi.fn(({ key }: { key: string }) => {
+      uloziste.delete(key);
       return Promise.resolve();
     }),
   },
@@ -39,17 +45,24 @@ function ukol(id: string, data: Partial<Ukol> = {}): Ukol {
 }
 
 describe('UkolService', () => {
+  const cloud = new FakeCloudData();
   let service: UkolService;
 
-  beforeEach(() => {
-    uloziste.clear();
-    uloziste.set('sady', JSON.stringify([ZA_DOMEM, U_CHATY]));
+  function spustit(): UkolService {
     TestBed.resetTestingModule();
-    service = TestBed.inject(UkolService);
+    TestBed.configureTestingModule({ providers: [{ provide: CloudDataService, useValue: cloud }] });
+    return TestBed.inject(UkolService);
+  }
+
+  beforeEach(async () => {
+    uloziste.clear();
+    cloud.vymazat();
+    await cloud.ulozit('sady', [ZA_DOMEM, U_CHATY]);
+    service = spustit();
   });
 
   function ulozene(): Ukol[] {
-    return JSON.parse(uloziste.get('ukoly') ?? '[]') as Ukol[];
+    return cloud.obsah<Ukol>('ukoly');
   }
 
   it('přidá úkol do aktivního sadu a uloží ho', async () => {
@@ -74,11 +87,12 @@ describe('UkolService', () => {
 
     await service.prepnoutHotovo('a');
     expect(service.ukoly()[0]).toMatchObject({ hotovo: true, hotovoDne: dnes });
+    expect(ulozene()[0]).toMatchObject({ hotovo: true, hotovoDne: dnes });
 
     await service.prepnoutHotovo('a');
     expect(service.ukoly()[0].hotovo).toBe(false);
     expect(service.ukoly()[0]).not.toHaveProperty('hotovoDne');
-    expect(ulozene()[0].hotovo).toBe(false);
+    expect(ulozene()[0]).not.toHaveProperty('hotovoDne');
   });
 
   it('se stromem se smažou jen jeho úkoly a jdou vrátit', async () => {
@@ -90,8 +104,7 @@ describe('UkolService', () => {
 
     expect(smazane.map((u) => u.id)).toEqual(['s1']);
     expect(
-      service
-        .ukoly()
+      ulozene()
         .map((u) => u.id)
         .sort(),
     ).toEqual(['s2', 'sad']);
@@ -103,6 +116,7 @@ describe('UkolService', () => {
         .map((u) => u.id)
         .sort(),
     ).toEqual(['s1', 's2', 'sad']);
+    expect(ulozene()).toHaveLength(3);
   });
 
   it('se sadem se smažou všechny jeho úkoly', async () => {
@@ -123,12 +137,34 @@ describe('UkolService', () => {
     expect(service.pocetPoTerminu()).toBe(1);
   });
 
-  it('poškozená data v úložišti nespadnou, jen začne prázdný seznam', async () => {
+  it('po restartu načte úkoly z cloudu od nejnovějšího', async () => {
+    await cloud.ulozit('ukoly', [
+      ukol('stary', { createdAt: '2026-10-01' }),
+      ukol('novy', { createdAt: '2026-11-30' }),
+    ]);
+
+    const poRestartu = spustit();
+    await poRestartu.initialize();
+
+    expect(poRestartu.ukoly().map((u) => u.id)).toEqual(['novy', 'stary']);
+  });
+
+  it('úkoly z Preferences přesune do cloudu', async () => {
+    uloziste.set('ukoly', JSON.stringify([ukol('a'), ukol('b')]));
+
+    const novy = spustit();
+    await novy.initialize();
+
+    expect(novy.ukoly()).toHaveLength(2);
+    expect(ulozene()).toHaveLength(2);
+    expect(uloziste.has('ukoly')).toBe(false);
+  });
+
+  it('poškozená stará data nespadnou, jen začne prázdný seznam', async () => {
     uloziste.set('ukoly', '{nesmysl');
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    TestBed.resetTestingModule();
-    const novy = TestBed.inject(UkolService);
 
+    const novy = spustit();
     await novy.initialize();
 
     expect(novy.ukoly()).toEqual([]);
