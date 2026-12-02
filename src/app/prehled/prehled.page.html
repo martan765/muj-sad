@@ -14,7 +14,9 @@
 
 <ion-content [fullscreen]="true">
   <div class="obsah">
-    @if (sad(); as sad) {
+    @if (sadService.bezSadu()) {
+    <app-bez-sadu></app-bez-sadu>
+    } @else { @if (sad(); as sad) {
     <ion-card class="karta-sadu">
       <ion-card-header>
         <div class="nadpis-sadu">
@@ -183,6 +185,6 @@
         </dl>
       </ion-card-content>
     </ion-card>
-    }
+    } }
   </div>
 </ion-content>

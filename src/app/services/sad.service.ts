@@ -35,6 +35,9 @@ export class SadService {
 
   readonly aktivniSadId = computed(() => this.aktivniSad()?.id ?? null);
 
+  // načteno a opravdu žádný sad (uživatel všechny smazal)
+  readonly bezSadu = computed(() => this.initializedState() && this.sadyState().length === 0);
+
   readonly polohaAktivnihoSadu = computed(() => {
     const sad = this.aktivniSad();
     return sad ? this.polohaSadu(sad) : null;

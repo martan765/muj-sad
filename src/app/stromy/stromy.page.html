@@ -16,6 +16,8 @@
 
   @if (!stromService.initialized()) {
   <app-kostra-seznamu></app-kostra-seznamu>
+  } @else if (sadService.bezSadu()) {
+  <app-bez-sadu></app-bez-sadu>
   } @else if (stromService.stromyAktivnihoSadu().length === 0) {
   <app-prazdny-stav
     ilustrace="stromy"

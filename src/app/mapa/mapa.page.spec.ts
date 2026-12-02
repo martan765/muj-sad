@@ -56,6 +56,7 @@ describe('MapaPage', () => {
           useValue: {
             aktivniSad,
             aktivniSadId: signal('sad-1'),
+            bezSadu: signal(false),
             polohaAktivnihoSadu: signal(null),
             update: updateSadu,
             sady: signal([SAD]),

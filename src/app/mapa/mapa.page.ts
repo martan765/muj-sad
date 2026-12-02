@@ -27,6 +27,7 @@ import {
   resizeOutline,
 } from 'ionicons/icons';
 
+import { BezSaduComponent } from '../components/bez-sadu/bez-sadu.component';
 import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, popisRozmeru } from '../models/sad';
@@ -85,6 +86,7 @@ type Gesto =
   templateUrl: 'mapa.page.html',
   styleUrls: ['mapa.page.scss'],
   imports: [
+    BezSaduComponent,
     IonButton,
     IonButtons,
     IonContent,
@@ -107,6 +109,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
 
   // plná ikona špendlíku, když už sad polohu má
   readonly maPolohu = computed(() => this.sadService.polohaAktivnihoSadu() !== null);
+  readonly bezSadu = computed(() => this.sadService.bezSadu());
 
   // rozměry při tažení za úchyty – uloží se až tlačítkem Uložit
   readonly nahledRozmeru = signal<Rozmery | null>(null);

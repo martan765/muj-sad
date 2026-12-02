@@ -5,6 +5,8 @@
     </ion-buttons>
     <ion-title>Úkoly</ion-title>
   </ion-toolbar>
+  <!-- bez sadu nemá přepínání smysl -->
+  @if (!sadService.bezSadu()) {
   <ion-toolbar>
     <ion-segment [value]="zalozka()" aria-label="Zobrazit úkoly" (ionChange)="onZalozka($event)">
       <ion-segment-button value="nadchazejici">
@@ -15,11 +17,14 @@
       </ion-segment-button>
     </ion-segment>
   </ion-toolbar>
+  }
 </ion-header>
 
 <ion-content [fullscreen]="true">
   @if (!ukolService.initialized()) {
   <app-kostra-seznamu [pocet]="4"></app-kostra-seznamu>
+  } @else if (sadService.bezSadu()) {
+  <app-bez-sadu></app-bez-sadu>
   } @else if (zalozka() === 'nadchazejici') { @if (skupiny().length === 0) {
   <app-prazdny-stav
     animate.enter="prolnuti"
@@ -80,13 +85,13 @@
     </ion-item-sliding>
     }
   </ion-list>
-  } }
-
+  } } @if (!sadService.bezSadu()) {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button aria-label="Přidat úkol" (click)="pridat()">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>
+  }
 </ion-content>
 
 <ng-template #polozka let-ukol>

@@ -36,11 +36,13 @@ import {
   waterOutline,
 } from 'ionicons/icons';
 
+import { BezSaduComponent } from '../components/bez-sadu/bez-sadu.component';
 import { KostraSeznamuComponent } from '../components/kostra-seznamu/kostra-seznamu.component';
 import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import type { Ukol } from '../models/ukol';
 import { VZHLED_TYPU } from '../models/ukol';
+import { SadService } from '../services/sad.service';
 import { StromService } from '../services/strom.service';
 import { UkolDialogyService } from '../services/ukol-dialogy.service';
 import { UkolService } from '../services/ukol.service';
@@ -54,6 +56,7 @@ type Zalozka = 'nadchazejici' | 'hotove';
   templateUrl: 'ukoly.page.html',
   styleUrls: ['ukoly.page.scss'],
   imports: [
+    BezSaduComponent,
     NgTemplateOutlet,
     IonButton,
     IonButtons,
@@ -80,6 +83,7 @@ type Zalozka = 'nadchazejici' | 'hotove';
 })
 export class UkolyPage implements OnInit {
   readonly ukolService = inject(UkolService);
+  readonly sadService = inject(SadService);
   private readonly stromService = inject(StromService);
   private readonly dialogy = inject(UkolDialogyService);
 

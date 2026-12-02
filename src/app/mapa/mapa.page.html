@@ -5,12 +5,14 @@
     </ion-buttons>
     <ion-title>Mapa</ion-title>
     <ion-buttons slot="end">
+      @if (!bezSadu()) {
       <ion-button
         [attr.aria-label]="maPolohu() ? 'Poloha sadu je uložená, aktualizovat z GPS' : 'Uložit polohu sadu z GPS'"
         (click)="ulozitPolohu()"
       >
         <ion-icon slot="icon-only" [name]="maPolohu() ? 'location' : 'location-outline'"></ion-icon>
       </ion-button>
+      }
       <ion-button aria-label="Naskenovat QR štítek stromu" (click)="skenovat()">
         <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
       </ion-button>
@@ -19,7 +21,12 @@
 </ion-header>
 
 <ion-content [scrollY]="false">
-  <div slot="fixed" class="mapa">
+  @if (bezSadu()) {
+  <app-bez-sadu></app-bez-sadu>
+  }
+
+  <!-- jen skrytá, ne odebraná – plochu mapy potřebuje ResizeObserver a gesta -->
+  <div slot="fixed" class="mapa" [hidden]="bezSadu()">
     <div
       #viewport
       class="viewport"
@@ -190,6 +197,7 @@
     </div>
   </div>
 
+  @if (!bezSadu()) {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button
       [color]="rezim().typ === 'pridani' ? 'medium' : 'primary'"
@@ -199,4 +207,5 @@
       <ion-icon [name]="rezim().typ === 'pridani' ? 'close' : 'add'"></ion-icon>
     </ion-fab-button>
   </ion-fab>
+  }
 </ion-content>

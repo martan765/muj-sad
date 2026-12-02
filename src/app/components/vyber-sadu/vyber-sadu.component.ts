@@ -10,7 +10,7 @@ import { SadService } from '../../services/sad.service';
 @Component({
   selector: 'app-vyber-sadu',
   template: `
-    <ion-button class="vyber-sadu" [attr.aria-label]="'Sad: ' + nazev() + ', změnit'" (click)="vybrat()">
+    <ion-button class="vyber-sadu" [attr.aria-label]="popis()" (click)="vybrat()">
       <span class="nazev">{{ nazev() }}</span>
       <ion-icon slot="end" name="chevron-down"></ion-icon>
     </ion-button>
@@ -34,7 +34,12 @@ export class VyberSaduComponent {
   private readonly sadService = inject(SadService);
   private readonly dialogy = inject(SadDialogyService);
 
-  readonly nazev = computed(() => this.sadService.aktivniSad()?.nazev ?? 'Sad');
+  readonly nazev = computed(
+    () => this.sadService.aktivniSad()?.nazev ?? (this.sadService.bezSadu() ? 'Žádný sad' : 'Sad'),
+  );
+  readonly popis = computed(() =>
+    this.sadService.bezSadu() ? 'Žádný sad, založit nový' : `Sad: ${this.nazev()}, změnit`,
+  );
 
   constructor() {
     addIcons({ chevronDown });
