@@ -32,7 +32,12 @@ describe('UkolyPage', () => {
         { provide: StromService, useValue: { stromy: signal([]), initialize: () => Promise.resolve() } },
         {
           provide: SadService,
-          useValue: { aktivniSad: signal(null), sady: signal([]), initialize: () => Promise.resolve() },
+          useValue: {
+            aktivniSad: signal(null),
+            sady: signal([]),
+            bezSadu: signal(false),
+            initialize: () => Promise.resolve(),
+          },
         },
       ],
     });

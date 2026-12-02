@@ -33,6 +33,7 @@ import {
   waterOutline,
 } from 'ionicons/icons';
 
+import { BezSaduComponent } from '../components/bez-sadu/bez-sadu.component';
 import { PocasiKartaComponent } from '../components/pocasi-karta/pocasi-karta.component';
 import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
@@ -65,6 +66,7 @@ import { popisTerminu } from '../utils/terminy';
   templateUrl: 'prehled.page.html',
   styleUrls: ['prehled.page.scss'],
   imports: [
+    BezSaduComponent,
     IonButton,
     IonButtons,
     IonCard,

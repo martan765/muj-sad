@@ -17,6 +17,8 @@ export class SadService {
   private readonly storageKey = 'sady';
   // vybraný sad je nastavení zařízení, ne data, takže zůstává v Preferences
   private readonly aktivniKey = 'aktivniSad';
+  // jakmile tu někdy sad byl, prázdný cloud už znamená „uživatel všechno smazal“, ne nový uživatel
+  private readonly zalozenoKey = 'sadZalozen';
   private readonly sadyState = signal<Sad[]>([]);
   private readonly aktivniIdState = signal<string | null>(null);
   private readonly initializedState = signal(false);
@@ -32,6 +34,9 @@ export class SadService {
   });
 
   readonly aktivniSadId = computed(() => this.aktivniSad()?.id ?? null);
+
+  // načteno a opravdu žádný sad (uživatel všechny smazal)
+  readonly bezSadu = computed(() => this.initializedState() && this.sadyState().length === 0);
 
   readonly polohaAktivnihoSadu = computed(() => {
     const sad = this.aktivniSad();
@@ -64,11 +69,11 @@ export class SadService {
     await this.cloud.ulozit('sady', [sad]);
   }
 
-  // poslední sad smazat nejde, stromy maže volající
+  // smazat jde i poslední sad, stromy a úkoly maže volající
   async remove(id: string): Promise<boolean> {
     await this.initialize();
     const sady = this.sadyState();
-    if (sady.length <= 1 || !sady.some((sad) => sad.id === id)) {
+    if (!sady.some((sad) => sad.id === id)) {
       return false;
     }
 
@@ -86,7 +91,10 @@ export class SadService {
     this.sadyState.set(zbyle);
     await this.cloud.smazat('sady', [id]);
 
-    if (this.aktivniIdState() === id) {
+    if (zbyle.length === 0) {
+      this.aktivniIdState.set(null);
+      await Preferences.remove({ key: this.aktivniKey });
+    } else if (this.aktivniIdState() === id) {
       await this.nastavitAktivni(zbyle[0].id);
     }
     return true;
@@ -101,18 +109,22 @@ export class SadService {
     await Preferences.set({ key: this.aktivniKey, value: id });
   }
 
-  // Prázdný cloud může znamenat dvě věci: buď appka běžela dřív jen s Preferences
-  // (pak sady převezmeme), nebo je to úplně nový uživatel (pak založíme Můj sad).
+  // Prázdný cloud může znamenat tři věci: appka běžela dřív jen s Preferences (sady převezmeme),
+  // uživatel všechny sady smazal (necháme prázdné), nebo je úplně nový (založíme Můj sad).
   private async load(): Promise<void> {
     try {
-      const [sady, { value: aktivniId }] = await Promise.all([
+      const [sady, { value: aktivniId }, { value: zalozeno }] = await Promise.all([
         this.cloud.nacist<Sad>('sady'),
         Preferences.get({ key: this.aktivniKey }),
+        Preferences.get({ key: this.zalozenoKey }),
       ]);
       this.aktivniIdState.set(aktivniId);
 
       if (sady.length) {
         this.sadyState.set(sady.sort(odNejstarsiho));
+        if (!zalozeno) {
+          await this.oznacitZalozeno();
+        }
         return;
       }
 
@@ -121,7 +133,8 @@ export class SadService {
         this.sadyState.set(stare);
         await this.cloud.ulozit('sady', stare);
         await smazatStaraData(this.storageKey);
-      } else {
+        await this.oznacitZalozeno();
+      } else if (!zalozeno) {
         await this.zalozitVychoziSad();
       }
     } catch (error) {
@@ -138,7 +151,15 @@ export class SadService {
     const sad = this.novySad();
     this.sadyState.set([sad]);
     this.aktivniIdState.set(sad.id);
-    await Promise.all([this.cloud.ulozit('sady', [sad]), Preferences.set({ key: this.aktivniKey, value: sad.id })]);
+    await Promise.all([
+      this.cloud.ulozit('sady', [sad]),
+      Preferences.set({ key: this.aktivniKey, value: sad.id }),
+      this.oznacitZalozeno(),
+    ]);
+  }
+
+  private oznacitZalozeno(): Promise<void> {
+    return Preferences.set({ key: this.zalozenoKey, value: '1' });
   }
 
   private novySad(): Sad {

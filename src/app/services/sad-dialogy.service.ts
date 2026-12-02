@@ -52,7 +52,7 @@ export class SadDialogyService {
         })),
         { text: '+ Nový sad', data: { akce: 'novy' } satisfies VolbaSadu },
         ...(aktivni ? [{ text: `Upravit „${aktivni.nazev}“`, data: { akce: 'upravit' } satisfies VolbaSadu }] : []),
-        ...(aktivni && this.sadService.sady().length > 1
+        ...(aktivni
           ? [{ text: `Smazat „${aktivni.nazev}“`, role: 'destructive', data: { akce: 'smazat' } satisfies VolbaSadu }]
           : []),
         { text: 'Zrušit', role: 'cancel' },
@@ -100,16 +100,14 @@ export class SadDialogyService {
 
   // sad se maže i se stromy, proto se nejdřív ptáme
   async smazat(sad: Sad): Promise<boolean> {
-    if (this.sadService.sady().length <= 1) {
-      await this.toast('Poslední sad smazat nejde.', 'warning');
-      return false;
-    }
-
     await this.stromService.initialize();
     const pocet = this.stromService.stromy().filter((strom) => strom.sadId === sad.id).length;
+    const posledni = this.sadService.sady().length <= 1;
     const alert = await this.alertController.create({
-      header: 'Smazat sad?',
-      message: `Sad „${sad.nazev}“ ${pocet ? `i ${pocetStromu(pocet)} v něm ` : ''}se smaže natrvalo.`,
+      header: posledni ? 'Smazat poslední sad?' : 'Smazat sad?',
+      message:
+        `Sad „${sad.nazev}“ ${pocet ? `i ${pocetStromu(pocet)} v něm ` : ''}se smaže natrvalo i s úkoly.` +
+        (posledni ? ' Nezůstane vám žádný sad, nový můžete kdykoli založit.' : ''),
       buttons: [
         { text: 'Zrušit', role: 'cancel' },
         { text: 'Smazat', role: 'destructive' },

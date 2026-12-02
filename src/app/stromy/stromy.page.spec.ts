@@ -38,7 +38,7 @@ const STROMY: Strom[] = [
 ];
 
 describe('StromyPage', () => {
-  function vytvorit(stromy: Strom[] = STROMY): StromyPage {
+  function vytvorit(stromy: Strom[] = STROMY, bezSadu = false): { page: StromyPage; html: HTMLElement } {
     TestBed.configureTestingModule({
       providers: [
         provideIonicAngular(),
@@ -53,23 +53,36 @@ describe('StromyPage', () => {
         },
         {
           provide: SadService,
-          useValue: { aktivniSad: signal(null), sady: signal([]), initialize: () => Promise.resolve() },
+          useValue: {
+            aktivniSad: signal(null),
+            sady: signal([]),
+            bezSadu: signal(bezSadu),
+            initialize: () => Promise.resolve(),
+          },
         },
       ],
     });
     const fixture = TestBed.createComponent(StromyPage);
     fixture.detectChanges();
-    return fixture.componentInstance;
+    return { page: fixture.componentInstance, html: fixture.nativeElement as HTMLElement };
   }
 
+  it('bez sadu místo seznamu nabídne založení sadu', () => {
+    const { html } = vytvorit([], true);
+
+    expect(html.querySelector('app-bez-sadu')).not.toBeNull();
+    expect(html.textContent).toContain('Založit sad');
+    expect(html.querySelector('ion-searchbar')).toBeNull();
+  });
+
   it('vypíše stromy od nejnověji vysazeného', () => {
-    const page = vytvorit();
+    const { page } = vytvorit();
 
     expect(page.viditelneStromy().map((s) => s.odruda)).toEqual(['Konference', 'Idared', 'Golden Delicious']);
   });
 
   it('nabídne filtr jen pro druhy, které v sadu jsou', () => {
-    const page = vytvorit();
+    const { page } = vytvorit();
 
     expect(page.filtry()).toEqual([
       { druh: null, pocet: 3 },
@@ -79,7 +92,7 @@ describe('StromyPage', () => {
   });
 
   it('filtruje podle druhu a opětovné ťuknutí filtr zruší', () => {
-    const page = vytvorit();
+    const { page } = vytvorit();
 
     page.vybratDruh('Jabloň');
     expect(page.viditelneStromy().map((s) => s.id)).toEqual(['3', '1']);
@@ -89,7 +102,7 @@ describe('StromyPage', () => {
   });
 
   it('hledá bez ohledu na velikost písmen a diakritiku', () => {
-    const page = vytvorit();
+    const { page } = vytvorit();
 
     page.hledat.set('hrusen');
     expect(page.viditelneStromy().map((s) => s.id)).toEqual(['2']);
@@ -102,7 +115,7 @@ describe('StromyPage', () => {
   });
 
   it('zobrazí datum výsadby česky', () => {
-    const page = vytvorit();
+    const { page } = vytvorit();
 
     expect(page.datumVysadby(STROMY[0])).toBe('10. 4. 2020');
   });

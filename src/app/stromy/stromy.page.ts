@@ -19,11 +19,13 @@ import {
 import { addIcons } from 'ionicons';
 import { add, trash } from 'ionicons/icons';
 
+import { BezSaduComponent } from '../components/bez-sadu/bez-sadu.component';
 import { KostraSeznamuComponent } from '../components/kostra-seznamu/kostra-seznamu.component';
 import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import type { DruhStromu, Strom } from '../models/strom';
 import { BARVY_DRUHU, DRUHY_STROMU } from '../models/strom';
+import { SadService } from '../services/sad.service';
 import { StromDialogyService } from '../services/strom-dialogy.service';
 import { StromService } from '../services/strom.service';
 import { formatDate, popisStari } from '../utils/datum';
@@ -38,6 +40,7 @@ interface FiltrDruhu {
   templateUrl: 'stromy.page.html',
   styleUrls: ['stromy.page.scss'],
   imports: [
+    BezSaduComponent,
     IonButton,
     IonButtons,
     IonContent,
@@ -59,6 +62,7 @@ interface FiltrDruhu {
 })
 export class StromyPage implements OnInit {
   readonly stromService = inject(StromService);
+  readonly sadService = inject(SadService);
   private readonly dialogy = inject(StromDialogyService);
 
   readonly barvy = BARVY_DRUHU;
