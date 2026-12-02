@@ -32,14 +32,9 @@
   padding-top: 0;
 }
 
-ion-list-header {
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-
-  &.po-terminu {
-    color: var(--ion-color-danger);
-  }
+// velikost a styl nadpisu je v global.scss
+ion-list-header.po-terminu {
+  color: var(--ion-color-danger);
 }
 
 ion-item {

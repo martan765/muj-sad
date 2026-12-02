@@ -4,10 +4,6 @@
   padding-bottom: 16px;
 }
 
-ion-card-title {
-  font-size: 1.0625rem;
-}
-
 .nadpis-sadu {
   display: flex;
   align-items: center;
@@ -88,7 +84,7 @@ ion-card-title {
   display: flex;
   flex-direction: column;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: calc(var(--app-zaobleni) - 4px);
   background: color-mix(in srgb, var(--barva) 14%, transparent);
   color: var(--barva);
 

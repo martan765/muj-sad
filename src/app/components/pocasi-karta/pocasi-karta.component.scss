@@ -4,7 +4,7 @@
   padding: 12px 0;
 }
 
-// výrazný ledově modrý pruh nad předpovědí
+// výrazný modrý pruh nad předpovědí (barva je v variables.scss)
 .mraz {
   display: flex;
   align-items: center;
@@ -12,7 +12,7 @@
   margin-bottom: 14px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #1565c0;
+  background: var(--app-mraz);
   color: #fff;
 
   ion-icon {
@@ -22,7 +22,7 @@
 }
 
 .pod-nulou {
-  color: #1565c0;
+  color: var(--app-mraz);
   font-weight: 600;
 }
 

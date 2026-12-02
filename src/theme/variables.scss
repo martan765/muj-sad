@@ -1,2 +1,54 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+// Barvy a vzhled aplikace Můj sad.
+// Primární zelená = sad, sekundární teplá oranžová = ovoce, terciární třešňová.
+// Návod: https://ionicframework.com/docs/theming/
+
+:root {
+  --ion-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --ion-color-primary: #3a7d2c;
+  --ion-color-primary-rgb: 58, 125, 44;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #336e27;
+  --ion-color-primary-tint: #4e8a41;
+
+  --ion-color-secondary: #c0581b;
+  --ion-color-secondary-rgb: 192, 88, 27;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #a94d18;
+  --ion-color-secondary-tint: #c66932;
+
+  --ion-color-tertiary: #9c2f45;
+  --ion-color-tertiary-rgb: 156, 47, 69;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #89293d;
+  --ion-color-tertiary-tint: #a64458;
+
+  --ion-color-success: #2e7d32;
+  --ion-color-success-rgb: 46, 125, 50;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #286e2c;
+  --ion-color-success-tint: #438a47;
+
+  --ion-color-warning: #e9a514;
+  --ion-color-warning-rgb: 233, 165, 20;
+  --ion-color-warning-contrast: #000000;
+  --ion-color-warning-contrast-rgb: 0, 0, 0;
+  --ion-color-warning-shade: #cd9112;
+  --ion-color-warning-tint: #ebae2c;
+
+  --ion-color-danger: #c62828;
+  --ion-color-danger-rgb: 198, 40, 40;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #ae2323;
+  --ion-color-danger-tint: #cc3e3e;
+
+  // vlastní proměnné aplikace
+  --app-zaobleni: 14px;
+  --app-stin: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.07);
+  --app-mraz: #1565c0;
+}

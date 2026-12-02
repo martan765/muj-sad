@@ -25,7 +25,7 @@ export const BEZNE_PODNOZE: Record<DruhStromu, readonly string[]> = {
   Jiný: [],
 };
 
-/** Barva druhu pro avatar v seznamu stromů. */
+// barva druhu – avatar v seznamu, obdélníček na mapě a graf v přehledu
 export const BARVY_DRUHU: Record<DruhStromu, string> = {
   Jabloň: '#c62828',
   Hrušeň: '#6d8a17',

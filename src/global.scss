@@ -89,3 +89,26 @@ body ion-modal.datum-modal.modal-default.show-modal {
     outline-offset: 2px;
   }
 }
+
+// Karty – jednotné zaoblení a jemný stín v celé aplikaci
+ion-card {
+  border-radius: var(--app-zaobleni);
+  box-shadow: var(--app-stin);
+}
+
+ion-card-title {
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+// Nadpisy skupin v seznamech (Úkoly, O aplikaci)
+ion-list-header {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+ion-fab-button {
+  --box-shadow: 0 4px 12px rgba(var(--ion-color-primary-rgb), 0.35);
+}
