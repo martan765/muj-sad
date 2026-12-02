@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ModalController, ToastController, provideIonicAngular } from '@ionic/angular';
 import { vi } from 'vitest';
 
+import { LIMITY } from '../../models/limity';
 import type { Sad } from '../../models/sad';
 import { ChybaPolohy, PolohaService } from '../../services/poloha.service';
 import { SadService } from '../../services/sad.service';
@@ -67,6 +68,33 @@ describe('SadFormularComponent', () => {
       expect.objectContaining({ nazev: 'Na kopci', sirka: 25, vyska: 30 }),
       'confirm',
     );
+  });
+
+  it('neuloží druhý sad se stejným názvem, vlastní název při úpravě ano', () => {
+    const component = vytvorit();
+    component.nazev = ' za DOMEM';
+
+    component.ulozit();
+    expect(dismiss).not.toHaveBeenCalled();
+    expect(component.chybaNazvu()).toBe('Sad s tímto názvem už máte.');
+
+    // úprava sadu „Za domem“ – stejný název je jeho vlastní
+    component.sad = SOUSED;
+    component.ulozit();
+    expect(dismiss).toHaveBeenCalledWith(expect.objectContaining({ id: 'soused', nazev: 'za DOMEM' }), 'confirm');
+  });
+
+  it('název a poznámka mají limit délky s počítadlem', () => {
+    vytvorit();
+    const fixture = TestBed.createComponent(SadFormularComponent);
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+    const nazev = html.querySelector('ion-input[name="nazev"]') as HTMLIonInputElement;
+    const poznamka = html.querySelector('ion-textarea[name="poznamka"]') as HTMLIonTextareaElement;
+
+    expect(nazev.maxlength).toBe(LIMITY.nazevSadu);
+    expect(nazev.counter).toBe(true);
+    expect(poznamka.maxlength).toBe(LIMITY.poznamka);
   });
 
   it('aktuální poloha se uloží se sadem a jde smazat', async () => {
