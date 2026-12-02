@@ -13,6 +13,7 @@ import { SadFormularComponent } from '../components/sad-formular/sad-formular.co
 import type { Poloha, Sad } from '../models/sad';
 import { popisPolohy, popisRozmeru } from '../models/sad';
 
+import { MapyCzService } from './mapy-cz.service';
 import { ChybaPolohy, PolohaService } from './poloha.service';
 import { SadService } from './sad.service';
 import { StromService } from './strom.service';
@@ -34,6 +35,7 @@ export class SadDialogyService {
   private readonly toastController = inject(ToastController);
   private readonly loadingController = inject(LoadingController);
   private readonly polohaService = inject(PolohaService);
+  private readonly mapyCz = inject(MapyCzService);
 
   constructor() {
     addIcons({ alertCircle, checkmarkCircle });
@@ -139,8 +141,10 @@ export class SadDialogyService {
     const nacitani = await this.loadingController.create({ message: 'Zjišťuji polohu…' });
     await nacitani.present();
     let poloha: Poloha;
+    let adresa: string | null;
     try {
       poloha = await this.polohaService.aktualniPoloha();
+      adresa = await this.mapyCz.adresaZPolohy(poloha);
     } catch (error) {
       await this.toast(error instanceof ChybaPolohy ? error.message : 'Polohu se nepodařilo zjistit.', 'warning');
       return false;
@@ -157,7 +161,7 @@ export class SadDialogyService {
     }
     const alert = await this.alertController.create({
       header: `Uložit polohu sadu „${sad.nazev}“?`,
-      message: popisPolohy(poloha) + poznamka,
+      message: (adresa ? `${adresa} (${popisPolohy(poloha)}).` : popisPolohy(poloha)) + poznamka,
       buttons: [
         { text: 'Zrušit', role: 'cancel' },
         { text: 'Uložit', role: 'confirm' },
@@ -169,8 +173,9 @@ export class SadDialogyService {
       return false;
     }
 
-    const { polohaZeSadu: _, ...bezPropojeni } = sad;
-    await this.sadService.update({ ...bezPropojeni, poloha });
+    // stará adresa k nové poloze nepatří
+    const { polohaZeSadu: _, adresa: __, ...bezPropojeni } = sad;
+    await this.sadService.update({ ...bezPropojeni, poloha, ...(adresa && { adresa }) });
     await this.toast('Poloha sadu uložena');
     return true;
   }

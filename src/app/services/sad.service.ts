@@ -98,7 +98,9 @@ export class SadService {
           return sad;
         }
         const { polohaZeSadu: _, ...bezPropojeni } = sad;
-        return mazany.poloha ? { ...bezPropojeni, poloha: mazany.poloha } : bezPropojeni;
+        return mazany.poloha
+          ? { ...bezPropojeni, poloha: mazany.poloha, ...(mazany.adresa && { adresa: mazany.adresa }) }
+          : bezPropojeni;
       });
     this.sadyState.set(zbyle);
     // sady, které o propojení přišly, musí do cloudu taky, jinak by se poloha po restartu ztratila

@@ -39,7 +39,12 @@
             <dd>{{ stromy().length }}</dd>
           </div>
         </dl>
-        @if (sad.poznamka) {
+        @if (sad.adresa) {
+        <p class="adresa">
+          <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+          {{ sad.adresa }}
+        </p>
+        } @if (sad.poznamka) {
         <p class="poznamka">{{ sad.poznamka }}</p>
         }
       </ion-card-content>

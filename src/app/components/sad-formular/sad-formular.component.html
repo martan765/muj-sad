@@ -108,7 +108,12 @@
       } @else {
         @if (poloha(); as p) {
           <div class="poloha">
-            <span>{{ popisPolohy(p) }}</span>
+            <span>
+              @if (adresa(); as a) {
+                <strong class="adresa">{{ a }}</strong>
+              }
+              {{ popisPolohy(p) }}
+            </span>
             <ion-button fill="clear" color="danger" aria-label="Smazat polohu" (click)="smazatPolohu()">
               <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
             </ion-button>

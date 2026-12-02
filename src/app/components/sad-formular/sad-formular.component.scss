@@ -46,6 +46,17 @@
   padding-left: 12px;
   border-radius: 8px;
   background: var(--ion-color-light);
+
+  // adresa nad souřadnicemi, souřadnice menším písmem
+  > span {
+    padding-block: 8px;
+    font-size: 0.875rem;
+  }
+}
+
+.adresa {
+  display: block;
+  font-size: 1rem;
 }
 
 .napoveda {

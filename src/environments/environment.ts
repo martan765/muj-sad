@@ -2,6 +2,11 @@
 // Přístup k datům chrání přihlášení a pravidla Firestore.
 export const environment = {
   production: false,
+  // klíč z developer.mapy.com - je vidět v aplikaci, proto ho v konzoli omezte na své domény
+  // bez klíče se adresy a výběr na mapě jen schovají
+  mapyCz: {
+    apiKey: '',
+  },
   firebase: {
     apiKey: 'AIzaSyCWrBWIiqOpi9Sz6DdRPo-_WI4Oi19dZB0',
     authDomain: 'muj-sad.firebaseapp.com',

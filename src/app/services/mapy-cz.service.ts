@@ -1,0 +1,52 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { firstValueFrom, timeout } from 'rxjs';
+
+import { environment } from '../../environments/environment';
+import type { MapyCzOdpoved } from '../models/mapy-cz';
+import type { Poloha } from '../models/sad';
+import { textAdresy } from '../utils/adresa';
+
+export const MAPY_CZ_URL = 'https://api.mapy.cz/v1';
+const TIMEOUT_MS = 8000;
+
+@Injectable({
+  providedIn: 'root',
+})
+export class MapyCzService {
+  private readonly http = inject(HttpClient);
+  private readonly apiKey = environment.mapyCz.apiKey;
+  // stejné souřadnice se při úpravách sadu ptají opakovaně
+  private readonly adresy = new Map<string, string | null>();
+
+  // bez klíče se funkce s mapou a adresami jen schovají
+  readonly maKlic = this.apiKey.length > 0;
+
+  // GPS → „Nad Ovčírnou 3685, Zlín“; null, když adresa není nebo API nejde
+  async adresaZPolohy(poloha: Poloha): Promise<string | null> {
+    if (!this.maKlic) {
+      return null;
+    }
+    const klic = `${poloha.lat},${poloha.lng}`;
+    if (this.adresy.has(klic)) {
+      return this.adresy.get(klic)!;
+    }
+
+    const params = new HttpParams({
+      fromObject: { lat: poloha.lat, lon: poloha.lng, lang: 'cs', apikey: this.apiKey },
+    });
+    try {
+      const odpoved = await firstValueFrom(
+        this.http.get<MapyCzOdpoved>(`${MAPY_CZ_URL}/rgeocode`, { params }).pipe(timeout(TIMEOUT_MS)),
+      );
+      const polozka = odpoved.items[0];
+      const adresa = polozka ? textAdresy(polozka) : null;
+      this.adresy.set(klic, adresa);
+      return adresa;
+    } catch (error) {
+      // adresa je jen doplněk - bez ní se poloha uloží i tak
+      console.warn('Mapy.cz: adresu se nepodařilo zjistit.', error);
+      return null;
+    }
+  }
+}

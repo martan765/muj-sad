@@ -24,6 +24,7 @@ import { add, checkmark, close, locateOutline, remove, trashOutline } from 'ioni
 import { LIMITY, stejnyNazev } from '../../models/limity';
 import type { Poloha, Sad } from '../../models/sad';
 import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, jePlatnyRozmer, popisPolohy } from '../../models/sad';
+import { MapyCzService } from '../../services/mapy-cz.service';
 import { ChybaPolohy, PolohaService } from '../../services/poloha.service';
 import { SadService } from '../../services/sad.service';
 
@@ -52,6 +53,7 @@ export class SadFormularComponent implements OnInit {
   private readonly modalController = inject(ModalController);
   private readonly toastController = inject(ToastController);
   private readonly polohaService = inject(PolohaService);
+  private readonly mapyCz = inject(MapyCzService);
   private readonly sadService = inject(SadService);
 
   // předává se přes componentProps, když se sad upravuje
@@ -62,6 +64,7 @@ export class SadFormularComponent implements OnInit {
   readonly chybaNazvu = signal('Vyplňte prosím název sadu.');
   readonly upravuji = signal(false);
   readonly poloha = signal<Poloha | null>(null);
+  readonly adresa = signal<string | null>(null);
   readonly hledamPolohu = signal(false);
   readonly popisPolohy = popisPolohy;
   // id sadu, ze kterého se poloha bere; prázdné = vlastní poloha
@@ -100,6 +103,7 @@ export class SadFormularComponent implements OnInit {
     this.vyska = this.sad.vyska;
     this.poznamka = this.sad.poznamka ?? '';
     this.poloha.set(this.sad.poloha ?? null);
+    this.adresa.set(this.sad.adresa ?? null);
     this.zdrojPolohy.set(this.sad.polohaZeSadu ?? '');
   }
 
@@ -112,7 +116,11 @@ export class SadFormularComponent implements OnInit {
   async pouzitAktualniPolohu(): Promise<void> {
     this.hledamPolohu.set(true);
     try {
-      this.poloha.set(await this.polohaService.aktualniPoloha());
+      const poloha = await this.polohaService.aktualniPoloha();
+      this.poloha.set(poloha);
+      // adresa doběhne za chvilku, souřadnice jsou vidět hned
+      this.adresa.set(null);
+      this.adresa.set(await this.mapyCz.adresaZPolohy(poloha));
     } catch (error) {
       const zprava = error instanceof ChybaPolohy ? error.message : 'Polohu se nepodařilo zjistit.';
       const toast = await this.toastController.create({
@@ -134,6 +142,7 @@ export class SadFormularComponent implements OnInit {
 
   smazatPolohu(): void {
     this.poloha.set(null);
+    this.adresa.set(null);
   }
 
   zrusit(): Promise<boolean> {
@@ -176,6 +185,7 @@ export class SadFormularComponent implements OnInit {
     const poznamka = this.poznamka.trim();
     const zdroj = this.zdrojPolohy();
     const poloha = zdroj ? null : this.poloha();
+    const adresa = poloha ? this.adresa() : null;
     const sad: Sad = {
       id: this.sad?.id ?? crypto.randomUUID(),
       nazev,
@@ -183,6 +193,7 @@ export class SadFormularComponent implements OnInit {
       vyska,
       ...(poznamka && { poznamka }),
       ...(poloha && { poloha }),
+      ...(adresa && { adresa }),
       ...(zdroj && { polohaZeSadu: zdroj }),
       createdAt: this.sad?.createdAt ?? new Date().toISOString(),
     };
