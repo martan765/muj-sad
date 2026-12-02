@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 import { vi } from 'vitest';
@@ -59,6 +59,8 @@ describe('MapaPage', () => {
             aktivniSad,
             aktivniSadId: signal('sad-1'),
             bezSadu,
+            maSad: computed(() => !bezSadu()),
+            initialized: signal(true),
             polohaAktivnihoSadu: signal(null),
             update: updateSadu,
             sady: signal([SAD]),

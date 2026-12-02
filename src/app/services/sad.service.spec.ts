@@ -161,6 +161,18 @@ describe('SadService', () => {
     expect(cloud.obsah('sady')).toEqual([]);
   });
 
+  it('během načítání neplatí ani „bez sadu“, ani „má sad“', async () => {
+    await cloud.ulozit('sady', [ZA_DOMEM]);
+    const service = TestBed.inject(SadService);
+
+    const nacitani = service.initialize();
+    expect(service.bezSadu()).toBe(false);
+    expect(service.maSad()).toBe(false);
+
+    await nacitani;
+    expect(service.maSad()).toBe(true);
+  });
+
   it('stávající uživatel se sady si zapamatuje, že sad už měl', async () => {
     // sady z doby před touto verzí – značka v Preferences ještě není
     await cloud.ulozit('sady', [ZA_DOMEM]);

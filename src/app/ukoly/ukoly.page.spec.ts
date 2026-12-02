@@ -36,6 +36,8 @@ describe('UkolyPage', () => {
             aktivniSad: signal(null),
             sady: signal([]),
             bezSadu: signal(false),
+            maSad: signal(true),
+            initialized: signal(true),
             initialize: () => Promise.resolve(),
           },
         },

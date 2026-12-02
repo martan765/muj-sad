@@ -13,7 +13,6 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonSkeletonText,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -32,6 +31,7 @@ import {
 
 import { BezSaduComponent } from '../components/bez-sadu/bez-sadu.component';
 import { HlavickaComponent } from '../components/hlavicka/hlavicka.component';
+import { KostraKaretComponent } from '../components/kostra-karet/kostra-karet.component';
 import { PocasiKartaComponent } from '../components/pocasi-karta/pocasi-karta.component';
 import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
 import { popisRozmeru } from '../models/sad';
@@ -65,6 +65,7 @@ import { popisTerminu } from '../utils/terminy';
   imports: [
     BezSaduComponent,
     HlavickaComponent,
+    KostraKaretComponent,
     IonButton,
     IonCard,
     IonCardContent,
@@ -76,7 +77,6 @@ import { popisTerminu } from '../utils/terminy';
     IonItem,
     IonLabel,
     IonList,
-    IonSkeletonText,
     PocasiKartaComponent,
     PrazdnyStavComponent,
     RouterLink,

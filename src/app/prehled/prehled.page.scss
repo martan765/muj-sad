@@ -138,16 +138,3 @@
   font-weight: 400;
   color: var(--ion-color-medium);
 }
-
-// obrys karet při načítání
-.kostra {
-  .nadpis {
-    width: 40%;
-    height: 20px;
-  }
-
-  ion-card-content ion-skeleton-text {
-    height: 14px;
-    margin-bottom: 10px;
-  }
-}

@@ -1,7 +1,7 @@
 import type { AfterViewInit, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
-import { IonButton, IonContent, IonFab, IonFabButton, IonHeader, IonIcon } from '@ionic/angular';
+import { IonButton, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonSkeletonText } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   add,
@@ -84,6 +84,7 @@ type Gesto =
     IonFabButton,
     IonHeader,
     IonIcon,
+    IonSkeletonText,
     PrazdnyStavComponent,
   ],
 })
@@ -97,6 +98,8 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   // plná ikona špendlíku, když už sad polohu má
   readonly maPolohu = computed(() => this.sadService.polohaAktivnihoSadu() !== null);
   readonly bezSadu = computed(() => this.sadService.bezSadu());
+  // při načítání po startu ještě nevíme, jestli sad je – mapu neukazovat ani výzvu
+  readonly maSad = computed(() => this.sadService.maSad());
 
   // rozměry při tažení za úchyty – uloží se až tlačítkem Uložit
   readonly nahledRozmeru = signal<Rozmery | null>(null);

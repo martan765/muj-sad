@@ -1,3 +1,13 @@
+// místo mapy, než se načtou sady
+.kostra-mapy {
+  position: absolute;
+  inset: 12px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: var(--app-zaobleni);
+}
+
 .mapa,
 .viewport {
   position: absolute;

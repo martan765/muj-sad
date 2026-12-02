@@ -57,6 +57,8 @@ describe('StromyPage', () => {
             aktivniSad: signal(null),
             sady: signal([]),
             bezSadu: signal(bezSadu),
+            maSad: signal(!bezSadu),
+            initialized: signal(true),
             initialize: () => Promise.resolve(),
           },
         },

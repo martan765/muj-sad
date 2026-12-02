@@ -37,6 +37,8 @@ export class SadService {
 
   // načteno a opravdu žádný sad (uživatel všechny smazal)
   readonly bezSadu = computed(() => this.initializedState() && this.sadyState().length === 0);
+  // načteno a aspoň jeden sad je – teprve pak má smysl ukazovat mapu, tlačítka přidání apod.
+  readonly maSad = computed(() => this.initializedState() && this.sadyState().length > 0);
 
   readonly polohaAktivnihoSadu = computed(() => {
     const sad = this.aktivniSad();

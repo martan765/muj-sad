@@ -1,7 +1,7 @@
 <ion-header>
   <app-hlavicka nazev="Úkoly">
     <!-- bez sadu nemá přepínání smysl -->
-    @if (!sadService.bezSadu()) {
+    @if (sadService.maSad()) {
     <ion-toolbar pod-hlavickou>
       <ion-segment [value]="zalozka()" aria-label="Zobrazit úkoly" (ionChange)="onZalozka($event)">
         <ion-segment-button value="nadchazejici">
@@ -81,7 +81,7 @@
     </ion-item-sliding>
     }
   </ion-list>
-  } } @if (!sadService.bezSadu()) {
+  } } @if (sadService.maSad()) {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button aria-label="Přidat úkol" (click)="pridat()">
       <ion-icon name="add"></ion-icon>

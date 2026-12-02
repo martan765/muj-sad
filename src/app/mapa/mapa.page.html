@@ -1,6 +1,6 @@
 <ion-header>
   <app-hlavicka nazev="Mapa">
-    @if (!bezSadu()) {
+    @if (maSad()) {
     <ion-button
       [attr.aria-label]="maPolohu() ? 'Poloha sadu je uložená, aktualizovat z GPS' : 'Uložit polohu sadu z GPS'"
       (click)="ulozitPolohu()"
@@ -17,10 +17,12 @@
 <ion-content [scrollY]="false">
   @if (bezSadu()) {
   <app-bez-sadu></app-bez-sadu>
+  } @else if (!maSad()) {
+  <ion-skeleton-text class="kostra-mapy" [animated]="true" aria-label="Načítám mapu…"></ion-skeleton-text>
   }
 
   <!-- jen skrytá, ne odebraná – plochu mapy potřebuje ResizeObserver a gesta -->
-  <div slot="fixed" class="mapa" [hidden]="bezSadu()">
+  <div slot="fixed" class="mapa" [hidden]="!maSad()">
     <div
       #viewport
       class="viewport"
@@ -191,7 +193,7 @@
     </div>
   </div>
 
-  @if (!bezSadu()) {
+  @if (maSad()) {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button
       [color]="rezim().typ === 'pridani' ? 'medium' : 'primary'"
