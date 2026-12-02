@@ -29,14 +29,17 @@ describe('MapaPage', () => {
   let page: MapaPage;
   let stromy: ReturnType<typeof signal<Strom[]>>;
   let aktivniSad: ReturnType<typeof signal<Sad | null>>;
+  let bezSadu: ReturnType<typeof signal<boolean>>;
   const update = vi.fn().mockResolvedValue(undefined);
   const pridat = vi.fn().mockResolvedValue(null);
   const detail = vi.fn().mockResolvedValue(undefined);
+  const updateSadu = vi.fn().mockResolvedValue(undefined);
 
   beforeEach(() => {
     vi.clearAllMocks();
     stromy = signal([IDARED, BEZ_MISTA]);
     aktivniSad = signal<Sad | null>(SAD);
+    bezSadu = signal(false);
     TestBed.configureTestingModule({
       providers: [
         provideIonicAngular(),
@@ -55,6 +58,9 @@ describe('MapaPage', () => {
           useValue: {
             aktivniSad,
             aktivniSadId: signal('sad-1'),
+            bezSadu,
+            polohaAktivnihoSadu: signal(null),
+            update: updateSadu,
             sady: signal([SAD]),
             initialize: () => Promise.resolve(),
           },
@@ -110,6 +116,56 @@ describe('MapaPage', () => {
     pointer('up', 900, 100);
     await Promise.resolve();
     expect(pridat).toHaveBeenCalledWith({ x: 45, y: 5 });
+  });
+
+  // tah za úchyt sadu (data-uchop), souřadnice v px = metry × 20
+  function tahUchytu(smer: string, z: [number, number], na: [number, number]): void {
+    const target = document.createElement('div');
+    target.dataset['uchop'] = smer;
+    page.onPointerDown({ pointerId: 1, clientX: z[0], clientY: z[1], target } as unknown as PointerEvent);
+    page.onPointerMove({ pointerId: 1, clientX: na[0], clientY: na[1], target } as unknown as PointerEvent);
+    page.onPointerUp({ pointerId: 1, clientX: na[0], clientY: na[1], target } as unknown as PointerEvent);
+  }
+
+  function rezimRozmeru(): void {
+    page.zacitZmenuRozmeru();
+    // v jsdom nemá plocha rozměr, vrátíme měřítko 1 bez posunu
+    page.meritko.set(1);
+    page.posun.set({ x: 0, y: 0 });
+  }
+
+  it('tažením za roh se změní šířka i výška a uloží se do sadu', async () => {
+    rezimRozmeru();
+    expect(page.uchyty().map((u) => u.smer)).toEqual(['x', 'y', 'xy']);
+
+    tahUchytu('xy', [800, 600], [1010, 705]);
+    expect(page.popisRozmeru()).toBe('50,5 × 35,5 m');
+
+    await page.ulozitRozmery();
+    expect(updateSadu).toHaveBeenCalledWith({ ...SAD, sirka: 50.5, vyska: 35.5 });
+  });
+
+  it('sad nejde zmenšit tak, aby strom zůstal venku', () => {
+    rezimRozmeru();
+
+    tahUchytu('x', [800, 300], [40, 300]);
+
+    // Idared stojí na x = 10 m
+    expect(page.rozmery()).toEqual({ sirka: 10, vyska: 30 });
+  });
+
+  it('zrušení rozměry vrátí a klepnutí v režimu rozměrů nic nepřidá', async () => {
+    rezimRozmeru();
+    tahUchytu('y', [400, 600], [400, 200]);
+    pointer('down', 300, 100);
+    pointer('up', 300, 100);
+    await Promise.resolve();
+
+    page.zrusitRezim();
+
+    expect(pridat).not.toHaveBeenCalled();
+    expect(page.rozmery()).toEqual(SAD);
+    expect(updateSadu).not.toHaveBeenCalled();
   });
 
   it('ťuknutí na strom otevře detail', async () => {
@@ -175,5 +231,67 @@ describe('MapaPage', () => {
     expect(page.zobrazeneStromy()[0].barva).toBe('#c62828');
     page.barvitPodle.set('stav');
     expect(page.zobrazeneStromy()[0].barva).toBe('#2e7d32');
+  });
+
+  it('popisky metrů jsou po 5 m, při oddálení řidčeji', () => {
+    // sad 40 × 30 m, okraje (0 a 40) se nepopisují
+    expect(page.popiskyMrizky().x.map((p) => p.m)).toEqual([5, 10, 15, 20, 25, 30, 35]);
+    expect(page.popiskyMrizky().y.map((p) => p.m)).toEqual([5, 10, 15, 20, 25]);
+    expect(page.popiskyMrizky().x[0].left).toBe(100);
+
+    // 4 px na metr – po 5 m by byly jen 20 px od sebe
+    page.meritko.set(0.2);
+    expect(page.popiskyMrizky().x.map((p) => p.m)).toEqual([10, 20, 30]);
+  });
+
+  it('měřítko vybere délku, která se vejde do 100 px', () => {
+    expect(page.meritkoMapy()).toEqual({ metru: 5, px: 100 });
+
+    page.meritko.set(0.3);
+    expect(page.meritkoMapy()).toEqual({ metru: 10, px: 60 });
+  });
+
+  it('strom s otevřeným detailem je zvýrazněný, po zavření už ne', async () => {
+    let zavrit!: () => void;
+    detail.mockReturnValueOnce(new Promise<void>((resolve) => (zavrit = resolve)));
+
+    const otevreno = page.otevritDetail(IDARED);
+    expect(page.zobrazeneStromy()[0].vybrany).toBe(true);
+
+    zavrit();
+    await otevreno;
+    expect(page.zobrazeneStromy()[0].vybrany).toBe(false);
+  });
+
+  it('každé tlačítko na mapě má popis pro čtečku obrazovky', () => {
+    const fixture = TestBed.createComponent(MapaPage);
+    fixture.detectChanges();
+    const tlacitka = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button, ion-button, ion-fab-button')];
+
+    expect(tlacitka.length).toBeGreaterThan(5);
+    for (const t of tlacitka) {
+      const popis = t.getAttribute('aria-label') ?? t.textContent?.trim();
+      expect(popis, t.outerHTML.slice(0, 80)).toBeTruthy();
+    }
+  });
+
+  it('bez sadu schová mapu, GPS i tlačítko + a nabídne založení sadu', () => {
+    bezSadu.set(true);
+    const fixture = TestBed.createComponent(MapaPage);
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+
+    expect(html.querySelector('app-bez-sadu')).not.toBeNull();
+    expect(html.querySelector<HTMLElement>('.mapa')?.hidden).toBe(true);
+    expect(html.querySelector('ion-fab')).toBeNull();
+    expect(html.querySelector('[aria-label*="GPS"]')).toBeNull();
+  });
+
+  it('legendu jde sbalit a znovu rozbalit', () => {
+    expect(page.legendaOtevrena()).toBe(true);
+    page.prepnoutLegendu();
+    expect(page.legendaOtevrena()).toBe(false);
+    page.prepnoutLegendu();
+    expect(page.legendaOtevrena()).toBe(true);
   });
 });

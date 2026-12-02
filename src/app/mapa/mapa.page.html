@@ -1,10 +1,18 @@
 <ion-header>
-  <ion-toolbar>
+  <ion-toolbar class="se-sadem">
     <ion-buttons slot="start">
       <app-vyber-sadu></app-vyber-sadu>
     </ion-buttons>
     <ion-title>Mapa</ion-title>
     <ion-buttons slot="end">
+      @if (!bezSadu()) {
+      <ion-button
+        [attr.aria-label]="maPolohu() ? 'Poloha sadu je uložená, aktualizovat z GPS' : 'Uložit polohu sadu z GPS'"
+        (click)="ulozitPolohu()"
+      >
+        <ion-icon slot="icon-only" [name]="maPolohu() ? 'location' : 'location-outline'"></ion-icon>
+      </ion-button>
+      }
       <ion-button aria-label="Naskenovat QR štítek stromu" (click)="skenovat()">
         <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
       </ion-button>
@@ -14,10 +22,17 @@
 </ion-header>
 
 <ion-content [scrollY]="false">
-  <div slot="fixed" class="mapa">
+  @if (bezSadu()) {
+  <app-bez-sadu></app-bez-sadu>
+  }
+
+  <!-- jen skrytá, ne odebraná – plochu mapy potřebuje ResizeObserver a gesta -->
+  <div slot="fixed" class="mapa" [hidden]="bezSadu()">
     <div
       #viewport
       class="viewport"
+      role="region"
+      aria-label="Mapa sadu – posun tažením, přiblížení dvěma prsty"
       [class.miri]="rezim().typ !== 'normalni'"
       (pointerdown)="onPointerDown($event)"
       (pointermove)="onPointerMove($event)"
@@ -28,12 +43,17 @@
     >
       <div
         class="sad"
+        [class.upravuje]="rezim().typ === 'rozmery'"
         [style.width.px]="svet().w"
         [style.height.px]="svet().h"
         [style.transform]="transformSadu()"
       ></div>
 
-      @for (t of zobrazeneStromy(); track t.strom.id) {
+      @for (p of popiskyMrizky().x; track p.m) {
+      <span class="metr metr-x" aria-hidden="true" [style.left.px]="p.left" [style.top.px]="p.top">{{ p.m }}</span>
+      } @for (p of popiskyMrizky().y; track p.m) {
+      <span class="metr metr-y" aria-hidden="true" [style.left.px]="p.left" [style.top.px]="p.top">{{ p.m }}</span>
+      } @for (t of zobrazeneStromy(); track t.strom.id) {
       <div
         class="strom"
         role="button"
@@ -41,6 +61,7 @@
         [attr.data-strom-id]="t.strom.id"
         [attr.aria-label]="t.strom.druh + ' ' + t.strom.odruda"
         [class.presouva]="t.presouva"
+        [class.vybrany]="t.vybrany"
         [style.left.px]="t.left"
         [style.top.px]="t.top"
         [style.width.px]="t.w"
@@ -57,10 +78,33 @@
       <span class="stitek" aria-hidden="true" [style.left.px]="t.left + t.w / 2" [style.top.px]="t.top + t.h + 2"
         >{{ t.stitek }}</span
       >
-      } } @if (stromService.initialized() && umisteneStromy().length === 0 && rezim().typ === 'normalni') {
-      <p class="prazdny-sad">Klepněte kamkoli do sadu a přidejte první strom</p>
+      } } @for (u of uchyty(); track u.smer) {
+      <div
+        class="uchop"
+        [class.roh]="u.smer === 'xy'"
+        [attr.data-uchop]="u.smer"
+        [attr.aria-label]="u.popis"
+        [style.left.px]="u.left"
+        [style.top.px]="u.top"
+      ></div>
       }
     </div>
+
+    <!-- mimo viewport, aby klepnutí na tlačítko nepřidávalo strom do mapy -->
+    @if (prazdnySad()) {
+    <app-prazdny-stav
+      class="prazdny-sad"
+      ilustrace="sad"
+      nadpis="Sad je zatím prázdný"
+      text="Klepněte kamkoli do sadu a přidejte první strom."
+      kompaktni
+    >
+      <ion-button size="small" shape="round" (click)="prepnoutPridani()">
+        <ion-icon slot="start" name="add"></ion-icon>
+        Přidat strom
+      </ion-button>
+    </app-prazdny-stav>
+    }
 
     <div class="prepinac" role="group" aria-label="Barvit stromy podle">
       <button
@@ -83,7 +127,18 @@
       </button>
     </div>
 
-    @if (napoveda(); as text) {
+    @if (rezim().typ === 'rozmery') {
+    <div class="napoveda" role="status">
+      <span><strong>{{ popisRozmeru() }}</strong><br /><small>Táhněte za kolečka na okraji sadu</small></span>
+      <span class="tlacitka">
+        <ion-button fill="clear" size="small" color="medium" (click)="zrusitRezim()">Zrušit</ion-button>
+        <ion-button size="small" (click)="ulozitRozmery()">
+          <ion-icon slot="start" name="checkmark"></ion-icon>
+          Uložit
+        </ion-button>
+      </span>
+    </div>
+    } @else if (napoveda(); as text) {
     <div class="napoveda" role="status">
       <span>{{ text }}</span>
       @if (!presouvany()) {
@@ -96,12 +151,31 @@
       <ion-button fill="clear" size="small" (click)="umistitDalsi()">Umístit</ion-button>
     </div>
     } @if (legenda().length > 0) {
-    <ul class="legenda" aria-label="Legenda">
-      @for (l of legenda(); track l.nazev) {
-      <li><span class="vzorek" [style.background]="l.barva"></span>{{ l.nazev }}</li>
+    <div class="legenda" [class.zavrena]="!legendaOtevrena()">
+      <button
+        type="button"
+        class="legenda-hlavicka"
+        [attr.aria-expanded]="legendaOtevrena()"
+        aria-controls="legenda-seznam"
+        (click)="prepnoutLegendu()"
+      >
+        Legenda
+        <ion-icon [name]="legendaOtevrena() ? 'chevron-down' : 'chevron-up'" aria-hidden="true"></ion-icon>
+      </button>
+      @if (legendaOtevrena()) {
+      <ul id="legenda-seznam">
+        @for (l of legenda(); track l.nazev) {
+        <li><span class="vzorek" [style.background]="l.barva"></span>{{ l.nazev }}</li>
+        }
+      </ul>
       }
-    </ul>
+    </div>
     }
+
+    <div class="meritko" role="img" [attr.aria-label]="'Měřítko: ' + meritkoMapy().metru + ' m'">
+      <span class="usecka" [style.width.px]="meritkoMapy().px"></span>
+      <span>{{ meritkoMapy().metru }} m</span>
+    </div>
 
     <div class="zoom">
       <button type="button" aria-label="Přiblížit" (click)="priblizit(1.4)">
@@ -113,10 +187,19 @@
       <button type="button" aria-label="Zobrazit celý sad" (click)="prizpusobit()">
         <ion-icon name="contract-outline"></ion-icon>
       </button>
+      <button
+        type="button"
+        aria-label="Změnit rozměry sadu"
+        [class.aktivni]="rezim().typ === 'rozmery'"
+        (click)="rezim().typ === 'rozmery' ? zrusitRezim() : zacitZmenuRozmeru()"
+      >
+        <ion-icon name="resize-outline"></ion-icon>
+      </button>
     </div>
   </div>
 
-  <ion-fab slot="fixed" vertical="top" horizontal="end">
+  @if (!bezSadu()) {
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button
       [color]="rezim().typ === 'pridani' ? 'medium' : 'primary'"
       [attr.aria-label]="rezim().typ === 'pridani' ? 'Zrušit přidávání' : 'Přidat strom'"
@@ -125,4 +208,5 @@
       <ion-icon [name]="rezim().typ === 'pridani' ? 'close' : 'add'"></ion-icon>
     </ion-fab-button>
   </ion-fab>
+  }
 </ion-content>

@@ -134,14 +134,52 @@ describe('SadService', () => {
     expect(TestBed.inject(SadService).sady()).toHaveLength(2);
   });
 
-  it('poslední sad smazat nejde', async () => {
+  it('smaže i poslední sad a nezůstane žádný aktivní', async () => {
     const service = TestBed.inject(SadService);
     await service.initialize();
 
     const smazano = await service.remove(service.aktivniSadId()!);
 
-    expect(smazano).toBe(false);
-    expect(service.sady()).toHaveLength(1);
+    expect(smazano).toBe(true);
+    expect(service.sady()).toEqual([]);
+    expect(service.aktivniSad()).toBeNull();
+    expect(service.bezSadu()).toBe(true);
+    expect(uloziste.has('aktivniSad')).toBe(false);
+  });
+
+  it('po smazání všech sadů a restartu nezaloží znovu Můj sad', async () => {
+    const prvni = TestBed.inject(SadService);
+    await prvni.initialize();
+    await prvni.remove(prvni.aktivniSadId()!);
+
+    restart();
+    const service = TestBed.inject(SadService);
+    await service.initialize();
+
+    expect(service.sady()).toEqual([]);
+    expect(service.bezSadu()).toBe(true);
+    expect(cloud.obsah('sady')).toEqual([]);
+  });
+
+  it('stávající uživatel se sady si zapamatuje, že sad už měl', async () => {
+    // sady z doby před touto verzí – značka v Preferences ještě není
+    await cloud.ulozit('sady', [ZA_DOMEM]);
+    const service = TestBed.inject(SadService);
+    await service.initialize();
+
+    expect(uloziste.get('sadZalozen')).toBe('1');
+  });
+
+  it('bez sadu nový sad přidá a hned ho nastaví', async () => {
+    const prvni = TestBed.inject(SadService);
+    await prvni.initialize();
+    await prvni.remove(prvni.aktivniSadId()!);
+
+    await prvni.add(U_CHATY);
+    await prvni.nastavitAktivni(U_CHATY.id);
+
+    expect(prvni.bezSadu()).toBe(false);
+    expect(prvni.aktivniSad()).toEqual(U_CHATY);
   });
 
   it('smazání aktivního sadu přepne na jiný', async () => {
@@ -170,6 +208,25 @@ describe('SadService', () => {
     const poRestartu = TestBed.inject(SadService);
     await poRestartu.initialize();
     expect(poRestartu.aktivniSadId()).toBe('u-chaty');
+  });
+
+  it('propojený sad bere polohu z druhého sadu a po jeho smazání si ji nechá', async () => {
+    const poloha = { lat: 49.22654, lng: 17.66701 };
+    uloziste.set(
+      'sady',
+      JSON.stringify([
+        { ...ZA_DOMEM, poloha },
+        { ...U_CHATY, polohaZeSadu: 'za-domem' },
+      ]),
+    );
+    uloziste.set('aktivniSad', 'u-chaty');
+    const service = TestBed.inject(SadService);
+    await service.initialize();
+
+    expect(service.polohaAktivnihoSadu()).toEqual(poloha);
+
+    await service.remove('za-domem');
+    expect(service.aktivniSad()).toEqual({ ...U_CHATY, poloha });
   });
 
   it('neexistující sad aktivní nenastaví', async () => {

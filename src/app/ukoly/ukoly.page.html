@@ -1,5 +1,5 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
+  <ion-toolbar class="se-sadem">
     <ion-buttons slot="start">
       <app-vyber-sadu></app-vyber-sadu>
     </ion-buttons>
@@ -8,8 +8,10 @@
       <app-ucet-tlacitko></app-ucet-tlacitko>
     </ion-buttons>
   </ion-toolbar>
+  <!-- bez sadu nemá přepínání smysl -->
+  @if (!sadService.bezSadu()) {
   <ion-toolbar>
-    <ion-segment [value]="zalozka()" (ionChange)="onZalozka($event)">
+    <ion-segment [value]="zalozka()" aria-label="Zobrazit úkoly" (ionChange)="onZalozka($event)">
       <ion-segment-button value="nadchazejici">
         <ion-label>Nadcházející</ion-label>
       </ion-segment-button>
@@ -18,30 +20,33 @@
       </ion-segment-button>
     </ion-segment>
   </ion-toolbar>
+  }
 </ion-header>
 
 <ion-content [fullscreen]="true">
   @if (!ukolService.initialized()) {
-  <div class="stav">
-    <ion-spinner></ion-spinner>
-  </div>
+  <app-kostra-seznamu [pocet]="4"></app-kostra-seznamu>
+  } @else if (sadService.bezSadu()) {
+  <app-bez-sadu></app-bez-sadu>
   } @else if (zalozka() === 'nadchazejici') { @if (skupiny().length === 0) {
-  <div class="stav prazdno">
-    <ion-icon name="checkmark-done-outline" aria-hidden="true"></ion-icon>
-    <h2>Žádné nadcházející úkoly</h2>
-    <p>Řez, postřik nebo sklizeň - naplánujte si, co je v sadu potřeba udělat.</p>
+  <app-prazdny-stav
+    animate.enter="prolnuti"
+    ilustrace="ukoly"
+    nadpis="Žádné nadcházející úkoly"
+    text="Řez, postřik nebo sklizeň – naplánujte si, co je v sadu potřeba udělat."
+  >
     <ion-button shape="round" (click)="pridat()">
       <ion-icon slot="start" name="add"></ion-icon>
       Přidat úkol
     </ion-button>
-  </div>
+  </app-prazdny-stav>
   } @else { @for (skupina of skupiny(); track skupina.skupina) {
-  <ion-list lines="full" class="seznam">
+  <ion-list lines="full" class="seznam" animate.enter="prolnuti">
     <ion-list-header [class.po-terminu]="skupina.skupina === 'poTerminu'">
       <ion-label>{{ skupina.nazev }} ({{ skupina.ukoly.length }})</ion-label>
     </ion-list-header>
     @for (ukol of skupina.ukoly; track ukol.id) {
-    <ion-item-sliding #sliding>
+    <ion-item-sliding #sliding animate.enter="objevit" animate.leave="zmizet">
       <ion-item button [detail]="false" (click)="upravit(ukol)">
         <ng-container *ngTemplateOutlet="polozka; context: { $implicit: ukol }"></ng-container>
         <span slot="end" class="termin" [class.po-terminu]="skupina.skupina === 'poTerminu'"> {{ termin(ukol) }} </span>
@@ -58,15 +63,18 @@
   }
   <p class="napoveda">Úkol smažete přetažením doleva.</p>
   } } @else { @if (hotove().length === 0) {
-  <div class="stav prazdno">
-    <ion-icon name="checkmark-done-outline" aria-hidden="true"></ion-icon>
-    <h2>Zatím nic hotového</h2>
-    <p>Odškrtnuté úkoly se objeví tady.</p>
-  </div>
+  <app-prazdny-stav
+    animate.enter="prolnuti"
+    ilustrace="hotovo"
+    nadpis="Zatím nic hotového"
+    text="Odškrtněte úkol v Nadcházejících a přesune se sem."
+  >
+    <ion-button fill="outline" shape="round" (click)="zalozka.set('nadchazejici')">Nadcházející úkoly</ion-button>
+  </app-prazdny-stav>
   } @else {
-  <ion-list lines="full" class="seznam">
+  <ion-list lines="full" class="seznam" animate.enter="prolnuti">
     @for (ukol of hotove(); track ukol.id) {
-    <ion-item-sliding #sliding>
+    <ion-item-sliding #sliding animate.enter="objevit" animate.leave="zmizet">
       <ion-item class="hotovy" button [detail]="false" (click)="upravit(ukol)">
         <ng-container *ngTemplateOutlet="polozka; context: { $implicit: ukol }"></ng-container>
         <span slot="end" class="termin">{{ hotovoDne(ukol) }}</span>
@@ -80,13 +88,13 @@
     </ion-item-sliding>
     }
   </ion-list>
-  } }
-
+  } } @if (!sadService.bezSadu()) {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button aria-label="Přidat úkol" (click)="pridat()">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>
+  }
 </ion-content>
 
 <ng-template #polozka let-ukol>

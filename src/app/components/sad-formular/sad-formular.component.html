@@ -43,8 +43,14 @@
           #sirkaCtrl="ngModel"
           name="sirka"
           required
-        ></ion-input>
-        <span class="krat" aria-hidden="true">×</span>
+        >
+          <ion-button slot="start" fill="clear" aria-label="Šířka o metr méně" (click)="zmenit('sirka', -1)">
+            <ion-icon slot="icon-only" name="remove"></ion-icon>
+          </ion-button>
+          <ion-button slot="end" fill="clear" aria-label="Šířka o metr více" (click)="zmenit('sirka', 1)">
+            <ion-icon slot="icon-only" name="add"></ion-icon>
+          </ion-button>
+        </ion-input>
         <ion-input
           type="number"
           inputmode="decimal"
@@ -58,9 +64,65 @@
           #vyskaCtrl="ngModel"
           name="vyska"
           required
-        ></ion-input>
+        >
+          <ion-button slot="start" fill="clear" aria-label="Výška o metr méně" (click)="zmenit('vyska', -1)">
+            <ion-icon slot="icon-only" name="remove"></ion-icon>
+          </ion-button>
+          <ion-button slot="end" fill="clear" aria-label="Výška o metr více" (click)="zmenit('vyska', 1)">
+            <ion-icon slot="icon-only" name="add"></ion-icon>
+          </ion-button>
+        </ion-input>
       </div>
-      <p class="napoveda">Šířka je vodorovně na mapě, výška svisle.</p>
+      <p class="napoveda">Šířka je vodorovně na mapě, výška svisle. Rozměry jde měnit i tažením přímo na mapě.</p>
+    </section>
+
+    <section class="sekce">
+      <h2 class="sekce-nadpis">Poloha <span class="nepovinne">pro předpověď počasí</span></h2>
+      @if (mozneZdroje().length && !jeZdrojemProJine()) {
+        <ion-select
+          class="zdroj"
+          label="Odkud vzít polohu"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="action-sheet"
+          cancelText="Zrušit"
+          [value]="zdrojPolohy()"
+          (ionChange)="onZdrojPolohy($event)"
+        >
+          <ion-select-option value="">Vlastní poloha</ion-select-option>
+          @for (s of mozneZdroje(); track s.id) {
+            <ion-select-option [value]="s.id">Stejná jako {{ s.nazev }}</ion-select-option>
+          }
+        </ion-select>
+      }
+      @if (vybranyZdroj(); as zdroj) {
+        <p class="napoveda">
+          Sad leží vedle sadu „{{ zdroj.nazev }}“ a bere jeho polohu
+          @if (zdroj.poloha) {
+            ({{ popisPolohy(zdroj.poloha) }})
+          }
+          – počasí se pro oba načte jen jednou.
+        </p>
+      } @else {
+        @if (poloha(); as p) {
+          <div class="poloha">
+            <span>{{ popisPolohy(p) }}</span>
+            <ion-button fill="clear" color="danger" aria-label="Smazat polohu" (click)="smazatPolohu()">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </div>
+        }
+        <ion-button expand="block" fill="outline" [disabled]="hledamPolohu()" (click)="pouzitAktualniPolohu()">
+          @if (hledamPolohu()) {
+            <ion-spinner slot="start" name="crescent"></ion-spinner>
+            Zjišťuji polohu…
+          } @else {
+            <ion-icon slot="start" name="locate-outline"></ion-icon>
+            {{ poloha() ? 'Aktualizovat polohu' : 'Použít aktuální polohu' }}
+          }
+        </ion-button>
+        <p class="napoveda">Stůjte přímo v sadu, poloha se vezme z telefonu.</p>
+      }
     </section>
 
     <section class="sekce">

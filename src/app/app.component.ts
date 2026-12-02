@@ -4,6 +4,7 @@ import { IonApp, IonRouterOutlet, ModalController } from '@ionic/angular';
 
 import { UcetComponent } from './components/ucet/ucet.component';
 import { FirebaseAuthService } from './services/firebase-auth.service';
+import { VzhledService } from './services/vzhled.service';
 
 export const UVITANI_KEY = 'uvitaniZobrazeno';
 
@@ -15,11 +16,15 @@ export const UVITANI_KEY = 'uvitaniZobrazeno';
 export class AppComponent {
   private readonly auth = inject(FirebaseAuthService);
   private readonly modalController = inject(ModalController);
+  private readonly vzhled = inject(VzhledService);
 
   // hotovo, až doběhne přihlášení i případné uvítání (hodí se v testech)
   readonly spusteno: Promise<void>;
 
   constructor() {
+    // světlý/tmavý režim co nejdřív, ať aplikace při startu neproblikne
+    void this.vzhled.initialize();
+
     // přihlášení se rozběhne hned při startu, služby s daty pak čekají na stejný Promise
     this.spusteno = this.spustit();
   }

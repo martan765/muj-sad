@@ -6,7 +6,7 @@
 
 .viewport {
   overflow: hidden;
-  background: var(--ion-color-step-50, #f2f2f2);
+  background: var(--ion-background-color-step-50, #f2f2f2);
   touch-action: none;
   user-select: none;
 
@@ -15,19 +15,19 @@
   }
 }
 
-/* Plocha sadu: mřížka po 1 m a výraznější po 5 m. */
+// Plocha sadu: mřížka po 1 m a výraznější po 5 m, barvy podle režimu v variables.scss
 .sad {
-  --cara: rgba(70, 110, 40, 0.28);
+  --cara: var(--app-mrizka);
+  --cara-jemna: var(--app-mrizka-jemna);
   position: absolute;
   transform-origin: 0 0;
-  border: 2px solid #8aa86b;
+  border: 2px solid var(--app-plot);
   border-radius: 4px;
-  background-color: color-mix(in srgb, #7cb342 16%, var(--ion-background-color, #fff));
+  background-color: var(--app-travnik);
   background-image:
-    linear-gradient(to right, var(--cara) 1px, transparent 1px),
-    linear-gradient(var(--cara) 1px, transparent 1px),
-    linear-gradient(to right, rgba(70, 110, 40, 0.1) 1px, transparent 1px),
-    linear-gradient(rgba(70, 110, 40, 0.1) 1px, transparent 1px);
+    linear-gradient(to right, var(--cara) 1px, transparent 1px), linear-gradient(var(--cara) 1px, transparent 1px),
+    linear-gradient(to right, var(--cara-jemna) 1px, transparent 1px),
+    linear-gradient(var(--cara-jemna) 1px, transparent 1px);
   background-size:
     100px 100px,
     100px 100px,
@@ -35,25 +35,87 @@
     20px 20px;
 }
 
+.sad.upravuje {
+  border: 2px dashed var(--ion-color-primary);
+}
+
+// kolečko pro tažení, kolem je větší neviditelná plocha pro prst
+.uchop {
+  position: absolute;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  cursor: move;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+}
+
+// čísla metrů podél okraje sadu
+.metr {
+  position: absolute;
+  z-index: 1;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ion-color-medium);
+  pointer-events: none;
+}
+
+.metr-x {
+  transform: translate(-50%, 4px);
+}
+
+.metr-y {
+  transform: translate(4px, -50%);
+}
+
 .strom {
   position: absolute;
   padding: 0 4px;
   border: 2px solid rgba(255, 255, 255, 0.9);
-  border-radius: 6px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  border-radius: 8px;
+  // jemný přechod shora dolů, ať obdélníček nevypadá jako plochá dlaždice
+  background-image: linear-gradient(rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.08));
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 3px 8px rgba(0, 0, 0, 0.15);
   color: #fff;
   font-weight: 600;
   text-align: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
   cursor: pointer;
   transition:
     transform 0.12s ease,
     box-shadow 0.12s ease;
 
-  /* Větší plocha pro prst, než je samotný obdélníček. */
+  // větší plocha pro prst, než je samotný obdélníček
   &::after {
     content: '';
     position: absolute;
     inset: -8px;
+  }
+
+  // strom vybraný klávesnicí (Tab) – Enter otevře detail
+  &:focus-visible {
+    outline: 3px solid var(--ion-color-primary);
+    outline-offset: 2px;
+  }
+
+  // strom s otevřeným detailem
+  &.vybrany {
+    z-index: 2;
+    transform: scale(1.1);
+    box-shadow:
+      0 0 0 3px var(--ion-color-primary),
+      0 6px 16px rgba(0, 0, 0, 0.3);
   }
 
   &.presouva {
@@ -84,16 +146,16 @@
   pointer-events: none;
 }
 
+// karta s výzvou dole vlevo, vpravo nechává místo pro tlačítka zoomu
 .prazdny-sad {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 70%;
-  margin: 0;
-  transform: translate(-50%, -50%);
-  color: var(--ion-color-medium);
-  text-align: center;
-  pointer-events: none;
+  z-index: 3;
+  bottom: 12px;
+  left: 12px;
+  width: min(300px, calc(100% - 84px));
+  border-radius: var(--app-zaobleni);
+  background: color-mix(in srgb, var(--ion-background-color, #fff) 92%, transparent);
+  box-shadow: var(--app-stin);
 }
 
 /* --- Překryvné ovládání --- */
@@ -116,42 +178,96 @@
   border-radius: 20px;
 
   .volba {
-    min-height: 34px;
-    padding: 0 14px;
+    min-height: 44px;
+    padding: 0 16px;
     border: 0;
-    border-radius: 17px;
+    border-radius: 20px;
     font-size: 0.875rem;
   }
 }
 
 .napoveda {
-  top: 64px;
+  // pod přepínačem Druh/Stav (12 + 50 px)
+  top: 70px;
   left: 12px;
-  right: 84px;
+  right: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 6px 4px 6px 14px;
   font-size: 0.875rem;
+
+  // malá tlačítka, ale plocha pro prst pořád 44 px
+  ion-button {
+    height: 44px;
+  }
 }
 
+.tlacitka {
+  display: flex;
+}
+
+// rozbalovací karta, zavřená zabírá jen řádek s nadpisem
 .legenda {
   bottom: 12px;
   left: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  max-width: calc(100% - 92px);
-  margin: 0;
-  padding: 8px 12px;
-  list-style: none;
+  max-width: calc(100% - 96px);
   font-size: 0.75rem;
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 0;
+    padding: 0 12px 10px;
+    list-style: none;
+  }
 
   li {
     display: flex;
     align-items: center;
     gap: 6px;
+  }
+}
+
+.legenda-hlavicka {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--ion-color-medium);
+  font: inherit;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+// úsečka měřítka vpravo nahoře
+.meritko {
+  position: absolute;
+  z-index: 3;
+  top: 18px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--ion-text-color, #000);
+  text-shadow: 0 0 3px var(--ion-background-color, #fff);
+  pointer-events: none;
+
+  .usecka {
+    height: 6px;
+    border: 2px solid var(--ion-text-color, #000);
+    border-top: 0;
   }
 }
 
@@ -161,9 +277,10 @@
   border-radius: 3px;
 }
 
+// nad tlačítkem +, ať je všechno na dosah palce
 .zoom {
-  right: 12px;
-  bottom: 12px;
+  right: 16px;
+  bottom: 88px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -179,7 +296,12 @@
     font-size: 22px;
 
     & + button {
-      border-top: 1px solid var(--ion-color-step-150, #ddd);
+      border-top: 1px solid var(--ion-background-color-step-150, #ddd);
+    }
+
+    &.aktivni {
+      background: var(--ion-color-primary);
+      color: var(--ion-color-primary-contrast);
     }
   }
 }

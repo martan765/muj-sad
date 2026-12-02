@@ -10,31 +10,24 @@
  */
 
 /* Core CSS required for Ionic components to work properly */
-@import "@ionic/angular/css/core.css";
+@import '@ionic/angular/css/core.css';
 
 /* Basic CSS for apps built with Ionic */
-@import "@ionic/angular/css/normalize.css";
-@import "@ionic/angular/css/structure.css";
-@import "@ionic/angular/css/typography.css";
-@import "@ionic/angular/css/display.css";
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
 
 /* Optional CSS utils that can be commented out */
-@import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
-@import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
-@import "@ionic/angular/css/flex-utils.css";
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
-
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+// Tmavý režim – třídu .ion-palette-dark na <html> přepíná VzhledService
+// (Světlý / Tmavý / Systém na stránce O aplikaci), vlastní barvy jsou v variables.scss
+@import '@ionic/angular/css/palettes/dark.class.css';
 
 /**
  * Vyskakovací výběr data (ion-datetime-button) otevíraný z jiného modalu.
@@ -54,6 +47,13 @@ body ion-modal.datum-modal.modal-default.show-modal {
   }
 }
 
+// Na úzkém telefonu se nadpis vedle výběru sadu nevejde – stránku ukazuje spodní lišta.
+@media (max-width: 419px) {
+  ion-toolbar.se-sadem ion-title {
+    display: none;
+  }
+}
+
 /**
  * Volba na ťuknutí (dlaždice druhu, návrh podnože, filtr v seznamu).
  * Velikost a tvar si určuje každá komponenta sama.
@@ -61,7 +61,7 @@ body ion-modal.datum-modal.modal-default.show-modal {
 .volba {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--ion-color-step-250, #c8c8c8);
+  border: 1px solid var(--ion-background-color-step-250, #c8c8c8);
   background: var(--ion-background-color, #fff);
   color: var(--ion-text-color, #000);
   font: inherit;
@@ -76,9 +76,77 @@ body ion-modal.datum-modal.modal-default.show-modal {
     background: var(--ion-color-primary);
     color: var(--ion-color-primary-contrast);
   }
+}
 
-  &:focus-visible {
-    outline: 2px solid var(--ion-color-primary);
-    outline-offset: 2px;
+// Karty – jednotné zaoblení a jemný stín v celé aplikaci
+ion-card {
+  border-radius: var(--app-zaobleni);
+  box-shadow: var(--app-stin);
+}
+
+ion-card-title {
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+// Nadpisy skupin v seznamech (Úkoly, O aplikaci)
+ion-list-header {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+ion-fab-button {
+  --box-shadow: 0 4px 12px rgba(var(--ion-color-primary-rgb), 0.35);
+}
+
+// Jemné animace – třídy se přidávají přes animate.enter / animate.leave v šablonách
+.objevit {
+  animation: objevit 0.25s ease-out;
+}
+
+.zmizet {
+  animation: zmizet 0.2s ease-in forwards;
+}
+
+.prolnuti {
+  animation: prolnuti 0.2s ease-out;
+}
+
+@keyframes objevit {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes zmizet {
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes prolnuti {
+  from {
+    opacity: 0;
+  }
+}
+
+// Viditelný rámeček při ovládání klávesnicí u vlastních tlačítek (ion-* to mají samy)
+button:focus-visible {
+  outline: 2px solid var(--ion-color-primary);
+  outline-offset: 2px;
+}
+
+// Kdo má v systému vypnuté animace, nedostane je ani tady
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

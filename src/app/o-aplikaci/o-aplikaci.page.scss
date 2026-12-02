@@ -1,0 +1,26 @@
+.obsah {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding-bottom: 24px;
+}
+
+.hlavicka {
+  padding: 24px 16px 8px;
+  text-align: center;
+
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--ion-color-primary);
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--ion-color-medium);
+  }
+}
+
+.popis {
+  margin-top: 12px !important;
+}
