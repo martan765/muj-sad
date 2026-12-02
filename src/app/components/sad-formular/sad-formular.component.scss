@@ -76,3 +76,20 @@
     margin: 0 auto;
   }
 }
+
+// našeptávač adres pod vyhledávacím polem
+.hledat-adresu {
+  padding: 0 0 8px;
+}
+
+.nalezeno {
+  margin: -4px 0 12px;
+  border: 1px solid var(--ion-background-color-step-150, #ddd);
+  border-radius: 8px;
+  padding: 0;
+
+  h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+}

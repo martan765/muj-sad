@@ -39,7 +39,7 @@ describe('SadFormularComponent', () => {
     return fixture.componentInstance;
   }
 
-  it('tlačítka − a + mění rozměr po metru a drží ho v rozsahu 1–500', () => {
+  it('tlačítka − a + mění rozměr po metru a drží ho v rozsahu 1-500', () => {
     const component = vytvorit();
 
     component.zmenit('sirka', 1);
@@ -78,7 +78,7 @@ describe('SadFormularComponent', () => {
     expect(dismiss).not.toHaveBeenCalled();
     expect(component.chybaNazvu()).toBe('Sad s tímto názvem už máte.');
 
-    // úprava sadu „Za domem“ – stejný název je jeho vlastní
+    // úprava sadu „Za domem“ - stejný název je jeho vlastní
     component.sad = SOUSED;
     component.ulozit();
     expect(dismiss).toHaveBeenCalledWith(expect.objectContaining({ id: 'soused', nazev: 'za DOMEM' }), 'confirm');

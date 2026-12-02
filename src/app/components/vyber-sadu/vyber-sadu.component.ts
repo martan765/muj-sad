@@ -14,7 +14,7 @@ import { SadService } from '../../services/sad.service';
       @if (nacteno()) {
         <span class="nazev">{{ nazev() }}</span>
       } @else {
-        <!-- ještě nevíme, jaký sad – ne „Sad“, který by vzápětí přeskočil na skutečný název -->
+        <!-- ještě nevíme, jaký sad - ne „Sad“, který by vzápětí přeskočil na skutečný název -->
         <ion-skeleton-text class="nazev nacitani" [animated]="true"></ion-skeleton-text>
       }
       <ion-icon slot="end" name="chevron-down"></ion-icon>

@@ -38,7 +38,7 @@ export class AppComponent {
     }
   }
 
-  // Uvítání s nabídkou účtu jen jednou – při první instalaci, nebo po aktualizaci na verzi s účty.
+  // Uvítání s nabídkou účtu jen jednou - při první instalaci, nebo po aktualizaci na verzi s účty.
   // Kdo je už přihlášený e-mailem, ho nepotřebuje.
   private async ukazatUvitani(): Promise<void> {
     if (!this.auth.jeAnonymni()) {

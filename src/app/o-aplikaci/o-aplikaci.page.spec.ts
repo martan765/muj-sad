@@ -13,7 +13,8 @@ describe('OAplikaciPage', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Můj sad');
     expect(text).toContain(`Verze ${fixture.componentInstance.verze}`);
-    expect(text).toContain('martan765');
+    expect(text).toContain('Martin Hábl');
+    expect(text).toContain('Lukáš Šmach');
     expect(text).toContain('AP5PM');
   });
 

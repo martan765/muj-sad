@@ -21,13 +21,13 @@
   <ion-skeleton-text class="kostra-mapy" [animated]="true" aria-label="Načítám mapu…"></ion-skeleton-text>
   }
 
-  <!-- jen skrytá, ne odebraná – plochu mapy potřebuje ResizeObserver a gesta -->
+  <!-- jen skrytá, ne odebraná - plochu mapy potřebuje ResizeObserver a gesta -->
   <div slot="fixed" class="mapa" [hidden]="!maSad()">
     <div
       #viewport
       class="viewport"
       role="region"
-      aria-label="Mapa sadu – posun tažením, přiblížení dvěma prsty"
+      aria-label="Mapa sadu - posun tažením, přiblížení dvěma prsty"
       [class.miri]="rezim().typ !== 'normalni'"
       (pointerdown)="onPointerDown($event)"
       (pointermove)="onPointerMove($event)"

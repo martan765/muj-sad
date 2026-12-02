@@ -155,7 +155,7 @@ export class SadDialogyService {
     const zdroj = sad.polohaZeSadu ? this.sadService.sady().find((s) => s.id === sad.polohaZeSadu) : undefined;
     let poznamka = '';
     if (zdroj) {
-      poznamka = ` Sad teď bere polohu ze sadu „${zdroj.nazev}“ – propojení se zruší.`;
+      poznamka = ` Sad teď bere polohu ze sadu „${zdroj.nazev}“ - propojení se zruší.`;
     } else if (sad.poloha) {
       poznamka = ' Původní poloha se přepíše.';
     }

@@ -33,7 +33,7 @@ export class PolohaService {
   }
 }
 
-// na 5 desetinných míst (asi metr) – víc pro sad není potřeba
+// na 5 desetinných míst (asi metr) - víc pro sad není potřeba
 function zaokrouhlit(stupne: number): number {
   return Math.round(stupne * 100000) / 100000;
 }

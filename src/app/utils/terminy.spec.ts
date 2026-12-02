@@ -2,7 +2,7 @@ import type { Ukol } from '../models/ukol';
 
 import { konecTydne, pocetPoTerminu, popisTerminu, rozdelitPodleTerminu, skupinaTerminu } from './terminy';
 
-// středa 2. 12. 2026 – týden končí v neděli 6. 12.
+// středa 2. 12. 2026 - týden končí v neděli 6. 12.
 const DNES = '2026-12-02';
 
 function ukol(id: string, termin: string, hotovo = false): Ukol {

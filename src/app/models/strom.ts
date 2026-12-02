@@ -12,7 +12,7 @@ export const DRUHY_STROMU = [
 
 export type DruhStromu = (typeof DRUHY_STROMU)[number];
 
-/** Nejběžnější podnože pro jednotlivé druhy – nabízí se jako rychlá volba ve formuláři. */
+/** Nejběžnější podnože pro jednotlivé druhy - nabízí se jako rychlá volba ve formuláři. */
 export const BEZNE_PODNOZE: Record<DruhStromu, readonly string[]> = {
   Jabloň: ['M9', 'M26', 'MM106', 'A2', 'Semenáč'],
   Hrušeň: ['Kdoule MA', 'Kdoule MC', 'Pyrodwarf', 'Semenáč'],
@@ -25,7 +25,7 @@ export const BEZNE_PODNOZE: Record<DruhStromu, readonly string[]> = {
   Jiný: [],
 };
 
-// barva druhu – avatar v seznamu, obdélníček na mapě a graf v přehledu
+// barva druhu - avatar v seznamu, obdélníček na mapě a graf v přehledu
 // dost tmavé, aby bílé písmeno na mapě mělo kontrast aspoň 4,5 : 1
 export const BARVY_DRUHU: Record<DruhStromu, string> = {
   Jabloň: '#c62828',
@@ -43,7 +43,7 @@ export const STAVY_STROMU = ['Zdravý', 'Vyžaduje péči', 'Nemocný', 'Uschlý
 
 export type StavStromu = (typeof STAVY_STROMU)[number];
 
-/** Barva stavu – na mapě, když se barví podle stavu. */
+/** Barva stavu - na mapě, když se barví podle stavu. */
 export const BARVY_STAVU: Record<StavStromu, string> = {
   Zdravý: '#2e7d32',
   'Vyžaduje péči': '#b35a00',
@@ -67,7 +67,7 @@ export interface Strom {
   datumVysadby: string;
   podnoz?: string;
   poznamka?: string;
-  /** Chybí u starších záznamů – pak se bere jako „Zdravý“. */
+  /** Chybí u starších záznamů - pak se bere jako „Zdravý“. */
   stav?: StavStromu;
   /** Chybí, dokud strom někdo neumístí na mapu. */
   pozice?: Pozice;

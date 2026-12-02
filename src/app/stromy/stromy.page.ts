@@ -69,7 +69,7 @@ export class StromyPage implements OnInit {
     return druh && this.stromService.stromyAktivnihoSadu().some((s) => s.druh === druh) ? druh : null;
   });
 
-  /** Čipy pro filtr – jen druhy, které v sadu opravdu jsou, v pořadí ze seznamu druhů. */
+  /** Čipy pro filtr - jen druhy, které v sadu opravdu jsou, v pořadí ze seznamu druhů. */
   readonly filtry = computed<FiltrDruhu[]>(() => {
     const stromy = this.stromService.stromyAktivnihoSadu();
     const druhy = DRUHY_STROMU.map((druh) => ({

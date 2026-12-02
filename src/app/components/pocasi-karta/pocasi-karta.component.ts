@@ -38,7 +38,7 @@ export class PocasiKartaComponent {
   private readonly pocasiService = inject(PocasiService);
 
   readonly poloha = input<Poloha | null>(null);
-  // klik na „Nastavit polohu“ – otevře úpravu sadu
+  // klik na „Nastavit polohu“ - otevře úpravu sadu
   readonly nastavitPolohu = output();
 
   readonly predpoved = signal<Predpoved | null>(null);
@@ -47,10 +47,10 @@ export class PocasiKartaComponent {
   readonly dnes = formatDate(new Date());
   readonly stupne = stupne;
 
-  // „Mráz −3 °C ve čtvrtek – chraňte květy“
+  // „Mráz −3 °C ve čtvrtek - chraňte květy“
   readonly varovani = computed(() => {
     const mraz = najitMraz(this.predpoved()?.dny ?? []);
-    return mraz ? `Mráz ${stupne(mraz.teplota)} °C ${kdy(mraz.den.datum, this.dnes)} – chraňte květy` : null;
+    return mraz ? `Mráz ${stupne(mraz.teplota)} °C ${kdy(mraz.den.datum, this.dnes)} - chraňte květy` : null;
   });
 
   constructor() {

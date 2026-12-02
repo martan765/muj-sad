@@ -38,7 +38,7 @@ export class SadService {
 
   // načteno a opravdu žádný sad (uživatel všechny smazal)
   readonly bezSadu = computed(() => this.initializedState() && this.sadyState().length === 0);
-  // načteno a aspoň jeden sad je – teprve pak má smysl ukazovat mapu, tlačítka přidání apod.
+  // načteno a aspoň jeden sad je - teprve pak má smysl ukazovat mapu, tlačítka přidání apod.
   readonly maSad = computed(() => this.initializedState() && this.sadyState().length > 0);
 
   readonly polohaAktivnihoSadu = computed(() => {
@@ -178,7 +178,7 @@ export class SadService {
     }
   }
 
-  // první spuštění – založí Můj sad 40 × 30 m
+  // první spuštění - založí Můj sad 40 × 30 m
   private async zalozitVychoziSad(): Promise<void> {
     const sad = this.novySad();
     this.sadyState.set([sad]);

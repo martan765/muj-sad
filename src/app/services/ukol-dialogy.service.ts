@@ -9,7 +9,7 @@ import type { Ukol } from '../models/ukol';
 
 import { UkolService } from './ukol.service';
 
-// formulář, odškrtnutí a mazání úkolů – sdílené pro záložku Úkoly i detail stromu
+// formulář, odškrtnutí a mazání úkolů - sdílené pro záložku Úkoly i detail stromu
 @Injectable({
   providedIn: 'root',
 })

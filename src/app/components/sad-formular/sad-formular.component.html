@@ -103,7 +103,7 @@
           @if (zdroj.poloha) {
             ({{ popisPolohy(zdroj.poloha) }})
           }
-          – počasí se pro oba načte jen jednou.
+          - počasí se pro oba načte jen jednou.
         </p>
       } @else {
         @if (poloha(); as p) {
@@ -119,6 +119,29 @@
             </ion-button>
           </div>
         }
+        @if (lzeHledat) {
+          <ion-searchbar
+            class="hledat-adresu"
+            aria-label="Najít adresu sadu"
+            placeholder="Najít adresu sadu"
+            [debounce]="300"
+            [value]="hledani()"
+            (ionInput)="onHledat($event)"
+          ></ion-searchbar>
+          @if (nalezeno().length) {
+            <ion-list class="nalezeno" lines="full">
+              @for (m of nalezeno(); track m.adresa) {
+                <ion-item button [detail]="false" (click)="vybratMisto(m)">
+                  <ion-icon slot="start" name="location-outline" aria-hidden="true"></ion-icon>
+                  <ion-label>
+                    <h3>{{ m.adresa }}</h3>
+                    <p>{{ m.druh }}</p>
+                  </ion-label>
+                </ion-item>
+              }
+            </ion-list>
+          }
+        }
         <ion-button expand="block" fill="outline" [disabled]="hledamPolohu()" (click)="pouzitAktualniPolohu()">
           @if (hledamPolohu()) {
             <ion-spinner slot="start" name="crescent"></ion-spinner>
@@ -128,7 +151,13 @@
             {{ poloha() ? 'Aktualizovat polohu' : 'Použít aktuální polohu' }}
           }
         </ion-button>
-        <p class="napoveda">Stůjte přímo v sadu, poloha se vezme z telefonu.</p>
+        <p class="napoveda">
+          @if (lzeHledat) {
+            Adresu najdete i z domova. Tlačítko vezme polohu telefonu, takže stůjte přímo v sadu.
+          } @else {
+            Stůjte přímo v sadu, poloha se vezme z telefonu.
+          }
+        </p>
       }
     </section>
 

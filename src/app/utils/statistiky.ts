@@ -5,7 +5,7 @@ import type { Ukol } from '../models/ukol';
 
 import { parseDate } from './datum';
 
-// jeden řádek pruhového grafu, podil je 0–1 z celkového počtu
+// jeden řádek pruhového grafu, podil je 0-1 z celkového počtu
 export interface PolozkaGrafu {
   nazev: string;
   pocet: number;

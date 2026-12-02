@@ -42,7 +42,7 @@ export class OAplikaciPage {
   readonly rezimy = REZIMY_VZHLEDU;
   readonly verze = VERZE_APLIKACE;
 
-  readonly autori = ['martan765', 'DaLuk'];
+  readonly autori = ['Martin Hábl', 'Lukáš Šmach'];
 
   readonly technologie = [
     'Ionic 9 + Angular 22 (standalone komponenty, signály)',

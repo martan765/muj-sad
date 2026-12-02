@@ -9,6 +9,10 @@ import {
   IonHeader,
   IonIcon,
   IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonSearchbar,
   IonSelect,
   IonSelectOption,
   IonTextarea,
@@ -19,11 +23,12 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, checkmark, close, locateOutline, remove, trashOutline } from 'ionicons/icons';
+import { add, checkmark, close, locateOutline, locationOutline, remove, trashOutline } from 'ionicons/icons';
 
 import { LIMITY, stejnyNazev } from '../../models/limity';
 import type { Poloha, Sad } from '../../models/sad';
 import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, jePlatnyRozmer, popisPolohy } from '../../models/sad';
+import type { NalezeneMisto } from '../../services/mapy-cz.service';
 import { MapyCzService } from '../../services/mapy-cz.service';
 import { ChybaPolohy, PolohaService } from '../../services/poloha.service';
 import { SadService } from '../../services/sad.service';
@@ -41,6 +46,10 @@ import { SadService } from '../../services/sad.service';
     IonHeader,
     IonIcon,
     IonInput,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonSearchbar,
     IonSelect,
     IonSelectOption,
     IonTextarea,
@@ -65,6 +74,10 @@ export class SadFormularComponent implements OnInit {
   readonly upravuji = signal(false);
   readonly poloha = signal<Poloha | null>(null);
   readonly adresa = signal<string | null>(null);
+  // hledání adresy jde jen s klíčem Mapy.cz
+  readonly lzeHledat = this.mapyCz.maKlic;
+  readonly hledani = signal('');
+  readonly nalezeno = signal<NalezeneMisto[]>([]);
   readonly hledamPolohu = signal(false);
   readonly popisPolohy = popisPolohy;
   // id sadu, ze kterého se poloha bere; prázdné = vlastní poloha
@@ -90,7 +103,7 @@ export class SadFormularComponent implements OnInit {
   poznamka = '';
 
   constructor() {
-    addIcons({ add, checkmark, close, locateOutline, remove, trashOutline });
+    addIcons({ add, checkmark, close, locateOutline, locationOutline, remove, trashOutline });
   }
 
   ngOnInit(): void {
@@ -138,6 +151,23 @@ export class SadFormularComponent implements OnInit {
 
   onZdrojPolohy(event: CustomEvent<{ value?: string | null }>): void {
     this.zdrojPolohy.set(event.detail.value ?? '');
+  }
+
+  async onHledat(event: CustomEvent<{ value?: string | null }>): Promise<void> {
+    const text = event.detail.value ?? '';
+    this.hledani.set(text);
+    const nalezeno = await this.mapyCz.hledat(text);
+    // mezitím mohl uživatel psát dál, starší výsledek už neplatí
+    if (this.hledani() === text) {
+      this.nalezeno.set(nalezeno);
+    }
+  }
+
+  vybratMisto(misto: NalezeneMisto): void {
+    this.poloha.set(misto.poloha);
+    this.adresa.set(misto.adresa);
+    this.hledani.set('');
+    this.nalezeno.set([]);
   }
 
   smazatPolohu(): void {
