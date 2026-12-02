@@ -2,7 +2,6 @@ import type { OnInit } from '@angular/core';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
   IonButton,
-  IonButtons,
   IonContent,
   IonHeader,
   IonIcon,
@@ -13,17 +12,14 @@ import {
   IonLabel,
   IonList,
   IonSearchbar,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { add, trash } from 'ionicons/icons';
 
 import { BezSaduComponent } from '../components/bez-sadu/bez-sadu.component';
+import { HlavickaComponent } from '../components/hlavicka/hlavicka.component';
 import { KostraSeznamuComponent } from '../components/kostra-seznamu/kostra-seznamu.component';
 import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
-import { UcetTlacitkoComponent } from '../components/ucet-tlacitko/ucet-tlacitko.component';
-import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import type { DruhStromu, Strom } from '../models/strom';
 import { BARVY_DRUHU, DRUHY_STROMU } from '../models/strom';
 import { SadService } from '../services/sad.service';
@@ -42,8 +38,8 @@ interface FiltrDruhu {
   styleUrls: ['stromy.page.scss'],
   imports: [
     BezSaduComponent,
+    HlavickaComponent,
     IonButton,
-    IonButtons,
     IonContent,
     IonHeader,
     IonIcon,
@@ -54,12 +50,8 @@ interface FiltrDruhu {
     IonLabel,
     IonList,
     IonSearchbar,
-    IonTitle,
-    IonToolbar,
-    UcetTlacitkoComponent,
     KostraSeznamuComponent,
     PrazdnyStavComponent,
-    VyberSaduComponent,
   ],
 })
 export class StromyPage implements OnInit {

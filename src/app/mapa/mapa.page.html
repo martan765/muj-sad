@@ -1,33 +1,28 @@
 <ion-header>
-  <ion-toolbar class="se-sadem">
-    <ion-buttons slot="start">
-      <app-vyber-sadu></app-vyber-sadu>
-    </ion-buttons>
-    <ion-title>Mapa</ion-title>
-    <ion-buttons slot="end">
-      @if (!bezSadu()) {
-      <ion-button
-        [attr.aria-label]="maPolohu() ? 'Poloha sadu je uložená, aktualizovat z GPS' : 'Uložit polohu sadu z GPS'"
-        (click)="ulozitPolohu()"
-      >
-        <ion-icon slot="icon-only" [name]="maPolohu() ? 'location' : 'location-outline'"></ion-icon>
-      </ion-button>
-      }
-      <ion-button aria-label="Naskenovat QR štítek stromu" (click)="skenovat()">
-        <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
-      </ion-button>
-      <app-ucet-tlacitko></app-ucet-tlacitko>
-    </ion-buttons>
-  </ion-toolbar>
+  <app-hlavicka nazev="Mapa">
+    @if (maSad()) {
+    <ion-button
+      [attr.aria-label]="maPolohu() ? 'Poloha sadu je uložená, aktualizovat z GPS' : 'Uložit polohu sadu z GPS'"
+      (click)="ulozitPolohu()"
+    >
+      <ion-icon slot="icon-only" [name]="maPolohu() ? 'location' : 'location-outline'"></ion-icon>
+    </ion-button>
+    }
+    <ion-button aria-label="Naskenovat QR štítek stromu" (click)="skenovat()">
+      <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
+    </ion-button>
+  </app-hlavicka>
 </ion-header>
 
 <ion-content [scrollY]="false">
   @if (bezSadu()) {
   <app-bez-sadu></app-bez-sadu>
+  } @else if (!maSad()) {
+  <ion-skeleton-text class="kostra-mapy" [animated]="true" aria-label="Načítám mapu…"></ion-skeleton-text>
   }
 
   <!-- jen skrytá, ne odebraná – plochu mapy potřebuje ResizeObserver a gesta -->
-  <div slot="fixed" class="mapa" [hidden]="bezSadu()">
+  <div slot="fixed" class="mapa" [hidden]="!maSad()">
     <div
       #viewport
       class="viewport"
@@ -198,7 +193,7 @@
     </div>
   </div>
 
-  @if (!bezSadu()) {
+  @if (maSad()) {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button
       [color]="rezim().typ === 'pridani' ? 'medium' : 'primary'"

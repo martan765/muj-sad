@@ -55,6 +55,8 @@ describe('PrehledPage', () => {
           useValue: {
             aktivniSad: signal(SAD),
             bezSadu: signal(false),
+            maSad: signal(true),
+            initialized: signal(true),
             sady: signal([SAD]),
             polohaAktivnihoSadu: signal(null),
             initialize: () => Promise.resolve(),

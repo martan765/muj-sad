@@ -1,26 +1,19 @@
-<ion-header [translucent]="true">
-  <ion-toolbar class="se-sadem">
-    <ion-buttons slot="start">
-      <app-vyber-sadu></app-vyber-sadu>
-    </ion-buttons>
-    <ion-title>Úkoly</ion-title>
-    <ion-buttons slot="end">
-      <app-ucet-tlacitko></app-ucet-tlacitko>
-    </ion-buttons>
-  </ion-toolbar>
-  <!-- bez sadu nemá přepínání smysl -->
-  @if (!sadService.bezSadu()) {
-  <ion-toolbar>
-    <ion-segment [value]="zalozka()" aria-label="Zobrazit úkoly" (ionChange)="onZalozka($event)">
-      <ion-segment-button value="nadchazejici">
-        <ion-label>Nadcházející</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="hotove">
-        <ion-label>Hotové</ion-label>
-      </ion-segment-button>
-    </ion-segment>
-  </ion-toolbar>
-  }
+<ion-header>
+  <app-hlavicka nazev="Úkoly">
+    <!-- bez sadu nemá přepínání smysl -->
+    @if (sadService.maSad()) {
+    <ion-toolbar pod-hlavickou>
+      <ion-segment [value]="zalozka()" aria-label="Zobrazit úkoly" (ionChange)="onZalozka($event)">
+        <ion-segment-button value="nadchazejici">
+          <ion-label>Nadcházející</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="hotove">
+          <ion-label>Hotové</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-toolbar>
+    }
+  </app-hlavicka>
 </ion-header>
 
 <ion-content [fullscreen]="true">
@@ -88,7 +81,7 @@
     </ion-item-sliding>
     }
   </ion-list>
-  } } @if (!sadService.bezSadu()) {
+  } } @if (sadService.maSad()) {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button aria-label="Přidat úkol" (click)="pridat()">
       <ion-icon name="add"></ion-icon>

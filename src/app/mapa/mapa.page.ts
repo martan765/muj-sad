@@ -1,17 +1,7 @@
 import type { AfterViewInit, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonFab,
-  IonFabButton,
-  IonHeader,
-  IonIcon,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonButton, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonSkeletonText } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   add,
@@ -28,9 +18,8 @@ import {
 } from 'ionicons/icons';
 
 import { BezSaduComponent } from '../components/bez-sadu/bez-sadu.component';
+import { HlavickaComponent } from '../components/hlavicka/hlavicka.component';
 import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
-import { UcetTlacitkoComponent } from '../components/ucet-tlacitko/ucet-tlacitko.component';
-import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, popisRozmeru } from '../models/sad';
 import type { Pozice, Strom } from '../models/strom';
 import { BARVY_DRUHU, BARVY_STAVU, DRUHY_STROMU, STAVY_STROMU } from '../models/strom';
@@ -88,18 +77,15 @@ type Gesto =
   styleUrls: ['mapa.page.scss'],
   imports: [
     BezSaduComponent,
+    HlavickaComponent,
     IonButton,
-    IonButtons,
     IonContent,
     IonFab,
     IonFabButton,
     IonHeader,
     IonIcon,
-    IonTitle,
-    IonToolbar,
-    UcetTlacitkoComponent,
+    IonSkeletonText,
     PrazdnyStavComponent,
-    VyberSaduComponent,
   ],
 })
 export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
@@ -112,6 +98,8 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   // plná ikona špendlíku, když už sad polohu má
   readonly maPolohu = computed(() => this.sadService.polohaAktivnihoSadu() !== null);
   readonly bezSadu = computed(() => this.sadService.bezSadu());
+  // při načítání po startu ještě nevíme, jestli sad je – mapu neukazovat ani výzvu
+  readonly maSad = computed(() => this.sadService.maSad());
 
   // rozměry při tažení za úchyty – uloží se až tlačítkem Uložit
   readonly nahledRozmeru = signal<Rozmery | null>(null);

@@ -1,21 +1,17 @@
-<ion-header [translucent]="true">
-  <ion-toolbar class="se-sadem">
-    <ion-buttons slot="start">
-      <app-vyber-sadu></app-vyber-sadu>
-    </ion-buttons>
-    <ion-title>Přehled</ion-title>
-    <ion-buttons slot="end">
-      <ion-button routerLink="/o-aplikaci" aria-label="O aplikaci">
-        <ion-icon slot="icon-only" name="information-circle-outline"></ion-icon>
-      </ion-button>
-      <app-ucet-tlacitko></app-ucet-tlacitko>
-    </ion-buttons>
-  </ion-toolbar>
+<ion-header>
+  <app-hlavicka nazev="Přehled">
+    <ion-button routerLink="/o-aplikaci" aria-label="O aplikaci">
+      <ion-icon slot="icon-only" name="information-circle-outline"></ion-icon>
+    </ion-button>
+  </app-hlavicka>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <div class="obsah">
-    @if (sadService.bezSadu()) {
+    <!-- dokud nevíme, jestli nějaký sad je, jen obrysy (jinak by na chvíli problikl prázdný sad) -->
+    @if (!sadService.initialized()) {
+    <app-kostra-karet [pocet]="3"></app-kostra-karet>
+    } @else if (sadService.bezSadu()) {
     <app-bez-sadu></app-bez-sadu>
     } @else { @if (sad(); as sad) {
     <ion-card class="karta-sadu">
@@ -78,18 +74,9 @@
       <ion-button fill="clear" routerLink="/tabs/ukoly">Všechny úkoly</ion-button>
     </ion-card>
 
-    @if (!stromService.initialized()) { @for (k of [1, 2]; track k) {
-    <ion-card class="kostra" aria-busy="true">
-      <ion-card-header>
-        <ion-skeleton-text [animated]="true" class="nadpis"></ion-skeleton-text>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-skeleton-text [animated]="true"></ion-skeleton-text>
-        <ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text>
-        <ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text>
-      </ion-card-content>
-    </ion-card>
-    } } @else if (stromy().length === 0) {
+    @if (!stromService.initialized()) {
+    <app-kostra-karet></app-kostra-karet>
+    } @else if (stromy().length === 0) {
     <app-prazdny-stav
       ilustrace="stromy"
       nadpis="V sadu zatím nejsou stromy"
