@@ -17,6 +17,21 @@
 
     <ion-list lines="none">
       <ion-list-header>
+        <ion-label>Vzhled</ion-label>
+      </ion-list-header>
+      <ion-item>
+        <ion-segment [value]="vzhled.rezim()" (ionChange)="zmenitVzhled($event)" aria-label="Vzhled aplikace">
+          @for (r of rezimy; track r.hodnota) {
+          <ion-segment-button [value]="r.hodnota">
+            <ion-label>{{ r.nazev }}</ion-label>
+          </ion-segment-button>
+          }
+        </ion-segment>
+      </ion-item>
+    </ion-list>
+
+    <ion-list lines="none">
+      <ion-list-header>
         <ion-label>Autoři</ion-label>
       </ion-list-header>
       @for (autor of autori; track autor) {
@@ -54,7 +69,9 @@
         <ion-label>Zdroje dat</ion-label>
       </ion-list-header>
       <ion-item>
-        <ion-label class="ion-text-wrap">Data o sadech, stromech a úkolech zůstávají jen v tomto zařízení.</ion-label>
+        <ion-label class="ion-text-wrap">
+          Sady, stromy a úkoly se ukládají do Cloud Firestore, bez připojení se drží v zařízení.
+        </ion-label>
       </ion-item>
       <ion-item href="https://open-meteo.com/" target="_blank" rel="noopener" [detail]="true">
         <ion-label class="ion-text-wrap">Počasí: Open-Meteo.com (CC BY 4.0)</ion-label>

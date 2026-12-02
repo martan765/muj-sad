@@ -6,7 +6,7 @@
 
 .viewport {
   overflow: hidden;
-  background: var(--ion-color-step-50, #f2f2f2);
+  background: var(--ion-background-color-step-50, #f2f2f2);
   touch-action: none;
   user-select: none;
 
@@ -15,18 +15,19 @@
   }
 }
 
-/* Plocha sadu: mřížka po 1 m a výraznější po 5 m. */
+// Plocha sadu: mřížka po 1 m a výraznější po 5 m, barvy podle režimu v variables.scss
 .sad {
-  --cara: rgba(70, 110, 40, 0.28);
+  --cara: var(--app-mrizka);
+  --cara-jemna: var(--app-mrizka-jemna);
   position: absolute;
   transform-origin: 0 0;
-  border: 2px solid #8aa86b;
+  border: 2px solid var(--app-plot);
   border-radius: 4px;
-  background-color: color-mix(in srgb, #7cb342 16%, var(--ion-background-color, #fff));
+  background-color: var(--app-travnik);
   background-image:
     linear-gradient(to right, var(--cara) 1px, transparent 1px), linear-gradient(var(--cara) 1px, transparent 1px),
-    linear-gradient(to right, rgba(70, 110, 40, 0.1) 1px, transparent 1px),
-    linear-gradient(rgba(70, 110, 40, 0.1) 1px, transparent 1px);
+    linear-gradient(to right, var(--cara-jemna) 1px, transparent 1px),
+    linear-gradient(var(--cara-jemna) 1px, transparent 1px);
   background-size:
     100px 100px,
     100px 100px,
@@ -206,7 +207,7 @@
     font-size: 22px;
 
     & + button {
-      border-top: 1px solid var(--ion-color-step-150, #ddd);
+      border-top: 1px solid var(--ion-background-color-step-150, #ddd);
     }
 
     &.aktivni {

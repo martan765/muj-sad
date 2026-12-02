@@ -51,4 +51,67 @@
   --app-zaobleni: 14px;
   --app-stin: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.07);
   --app-mraz: #1565c0;
+  --app-mraz-text: #ffffff;
+
+  // plocha sadu na mapě
+  --app-travnik: #eaf3e1;
+  --app-plot: #8aa86b;
+  --app-mrizka: rgba(70, 110, 40, 0.28);
+  --app-mrizka-jemna: rgba(70, 110, 40, 0.1);
+}
+
+// Tmavý režim – světlejší odstíny, aby byly čitelné na tmavém pozadí.
+// Musí být až za :root, jinak by světlé barvy přebily Ionic tmavou paletu.
+.ion-palette-dark {
+  --ion-color-primary: #74c05c;
+  --ion-color-primary-rgb: 116, 192, 92;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #66a951;
+  --ion-color-primary-tint: #82c66c;
+
+  --ion-color-secondary: #f0965a;
+  --ion-color-secondary-rgb: 240, 150, 90;
+  --ion-color-secondary-contrast: #000000;
+  --ion-color-secondary-contrast-rgb: 0, 0, 0;
+  --ion-color-secondary-shade: #d3844f;
+  --ion-color-secondary-tint: #f2a16b;
+
+  --ion-color-tertiary: #e77d93;
+  --ion-color-tertiary-rgb: 231, 125, 147;
+  --ion-color-tertiary-contrast: #000000;
+  --ion-color-tertiary-contrast-rgb: 0, 0, 0;
+  --ion-color-tertiary-shade: #cb6e81;
+  --ion-color-tertiary-tint: #e98a9e;
+
+  --ion-color-success: #66c26d;
+  --ion-color-success-rgb: 102, 194, 109;
+  --ion-color-success-contrast: #000000;
+  --ion-color-success-contrast-rgb: 0, 0, 0;
+  --ion-color-success-shade: #5aab60;
+  --ion-color-success-tint: #75c87c;
+
+  --ion-color-warning: #f5b83d;
+  --ion-color-warning-rgb: 245, 184, 61;
+  --ion-color-warning-contrast: #000000;
+  --ion-color-warning-contrast-rgb: 0, 0, 0;
+  --ion-color-warning-shade: #d8a236;
+  --ion-color-warning-tint: #f6bf50;
+
+  --ion-color-danger: #f06a6a;
+  --ion-color-danger-rgb: 240, 106, 106;
+  --ion-color-danger-contrast: #000000;
+  --ion-color-danger-contrast-rgb: 0, 0, 0;
+  --ion-color-danger-shade: #d35d5d;
+  --ion-color-danger-tint: #f27979;
+
+  // stín na tmavém pozadí skoro není vidět, karty odliší světlejší okraj
+  --app-stin: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --app-mraz: #64a8f0;
+  --app-mraz-text: #000000;
+
+  --app-travnik: #1f2a1a;
+  --app-plot: #5d7a45;
+  --app-mrizka: rgba(170, 210, 140, 0.22);
+  --app-mrizka-jemna: rgba(170, 210, 140, 0.07);
 }
