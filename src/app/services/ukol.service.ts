@@ -36,6 +36,13 @@ export class UkolService {
     return this.initializationPromise;
   }
 
+  // po přihlášení do jiného účtu se změní UID, takže data načteme znovu od začátku
+  async znovuNacist(): Promise<void> {
+    this.initializationPromise = null;
+    this.initializedState.set(false);
+    await this.initialize();
+  }
+
   // úkol bez sadId patří do aktivního sadu
   async add(ukol: Ukol): Promise<void> {
     await this.initialize();

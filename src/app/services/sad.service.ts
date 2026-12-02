@@ -57,6 +57,13 @@ export class SadService {
     return this.initializationPromise;
   }
 
+  // po přihlášení do jiného účtu se změní UID, takže data načteme znovu od začátku
+  async znovuNacist(): Promise<void> {
+    this.initializationPromise = null;
+    this.initializedState.set(false);
+    await this.initialize();
+  }
+
   async add(sad: Sad): Promise<void> {
     await this.initialize();
     this.sadyState.update((sady) => [...sady, sad]);

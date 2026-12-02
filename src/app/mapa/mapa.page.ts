@@ -29,6 +29,7 @@ import {
 
 import { BezSaduComponent } from '../components/bez-sadu/bez-sadu.component';
 import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
+import { UcetTlacitkoComponent } from '../components/ucet-tlacitko/ucet-tlacitko.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, popisRozmeru } from '../models/sad';
 import type { Pozice, Strom } from '../models/strom';
@@ -96,6 +97,7 @@ type Gesto =
     IonIcon,
     IonTitle,
     IonToolbar,
+    UcetTlacitkoComponent,
     PrazdnyStavComponent,
     VyberSaduComponent,
   ],

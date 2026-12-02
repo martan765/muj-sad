@@ -4,6 +4,9 @@
       <app-vyber-sadu></app-vyber-sadu>
     </ion-buttons>
     <ion-title>Úkoly</ion-title>
+    <ion-buttons slot="end">
+      <app-ucet-tlacitko></app-ucet-tlacitko>
+    </ion-buttons>
   </ion-toolbar>
   <!-- bez sadu nemá přepínání smysl -->
   @if (!sadService.bezSadu()) {

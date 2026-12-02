@@ -39,6 +39,7 @@ import {
 import { BezSaduComponent } from '../components/bez-sadu/bez-sadu.component';
 import { KostraSeznamuComponent } from '../components/kostra-seznamu/kostra-seznamu.component';
 import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
+import { UcetTlacitkoComponent } from '../components/ucet-tlacitko/ucet-tlacitko.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import type { Ukol } from '../models/ukol';
 import { VZHLED_TYPU } from '../models/ukol';
@@ -76,6 +77,7 @@ type Zalozka = 'nadchazejici' | 'hotove';
     IonSegmentButton,
     IonTitle,
     IonToolbar,
+    UcetTlacitkoComponent,
     KostraSeznamuComponent,
     PrazdnyStavComponent,
     VyberSaduComponent,
