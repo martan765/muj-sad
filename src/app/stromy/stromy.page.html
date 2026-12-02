@@ -8,13 +8,14 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <!-- velký nadpis (iOS) jen nad seznamem, výzva k založení sadu má vlastní -->
+  @if (!sadService.bezSadu()) {
   <ion-header collapse="condense">
     <ion-toolbar>
       <ion-title size="large">Stromy</ion-title>
     </ion-toolbar>
   </ion-header>
-
-  @if (!stromService.initialized()) {
+  } @if (!stromService.initialized()) {
   <app-kostra-seznamu></app-kostra-seznamu>
   } @else if (sadService.bezSadu()) {
   <app-bez-sadu></app-bez-sadu>

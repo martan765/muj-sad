@@ -22,8 +22,11 @@ import { SadService } from '../../services/sad.service';
       font-weight: 600;
     }
 
+    // vyšší řádek, jinak overflow: hidden ořízne háčky a ocásky (ý, j, g)
     .nazev {
       overflow: hidden;
+      padding-block: 2px;
+      line-height: 1.3;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
