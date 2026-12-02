@@ -55,7 +55,7 @@ describe('SadFormularComponent', () => {
 
   it('neuloží sad bez názvu nebo s rozměrem mimo rozsah', () => {
     const component = vytvorit();
-    component.nazev = 'Za domem';
+    component.nazev = 'Na kopci';
     component.sirka = 900;
 
     component.ulozit();
@@ -64,7 +64,7 @@ describe('SadFormularComponent', () => {
     component.sirka = 25;
     component.ulozit();
     expect(dismiss).toHaveBeenCalledWith(
-      expect.objectContaining({ nazev: 'Za domem', sirka: 25, vyska: 30 }),
+      expect.objectContaining({ nazev: 'Na kopci', sirka: 25, vyska: 30 }),
       'confirm',
     );
   });
@@ -72,7 +72,7 @@ describe('SadFormularComponent', () => {
   it('aktuální poloha se uloží se sadem a jde smazat', async () => {
     const component = vytvorit();
     aktualniPoloha.mockResolvedValue({ lat: 49.22654, lng: 17.66701 });
-    component.nazev = 'Za domem';
+    component.nazev = 'Na kopci';
 
     await component.pouzitAktualniPolohu();
     expect(component.popisPolohy(component.poloha()!)).toBe('49,22654° s. š., 17,66701° v. d.');
