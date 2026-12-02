@@ -36,7 +36,11 @@
         [style.transform]="transformSadu()"
       ></div>
 
-      @for (t of zobrazeneStromy(); track t.strom.id) {
+      @for (p of popiskyMrizky().x; track p.m) {
+      <span class="metr metr-x" aria-hidden="true" [style.left.px]="p.left" [style.top.px]="p.top">{{ p.m }}</span>
+      } @for (p of popiskyMrizky().y; track p.m) {
+      <span class="metr metr-y" aria-hidden="true" [style.left.px]="p.left" [style.top.px]="p.top">{{ p.m }}</span>
+      } @for (t of zobrazeneStromy(); track t.strom.id) {
       <div
         class="strom"
         role="button"
@@ -44,6 +48,7 @@
         [attr.data-strom-id]="t.strom.id"
         [attr.aria-label]="t.strom.druh + ' ' + t.strom.odruda"
         [class.presouva]="t.presouva"
+        [class.vybrany]="t.vybrany"
         [style.left.px]="t.left"
         [style.top.px]="t.top"
         [style.width.px]="t.w"
@@ -133,12 +138,31 @@
       <ion-button fill="clear" size="small" (click)="umistitDalsi()">Umístit</ion-button>
     </div>
     } @if (legenda().length > 0) {
-    <ul class="legenda" aria-label="Legenda">
-      @for (l of legenda(); track l.nazev) {
-      <li><span class="vzorek" [style.background]="l.barva"></span>{{ l.nazev }}</li>
+    <div class="legenda" [class.zavrena]="!legendaOtevrena()">
+      <button
+        type="button"
+        class="legenda-hlavicka"
+        [attr.aria-expanded]="legendaOtevrena()"
+        aria-controls="legenda-seznam"
+        (click)="prepnoutLegendu()"
+      >
+        Legenda
+        <ion-icon [name]="legendaOtevrena() ? 'chevron-down' : 'chevron-up'" aria-hidden="true"></ion-icon>
+      </button>
+      @if (legendaOtevrena()) {
+      <ul id="legenda-seznam">
+        @for (l of legenda(); track l.nazev) {
+        <li><span class="vzorek" [style.background]="l.barva"></span>{{ l.nazev }}</li>
+        }
+      </ul>
       }
-    </ul>
+    </div>
     }
+
+    <div class="meritko" role="img" [attr.aria-label]="'Měřítko: ' + meritkoMapy().metru + ' m'">
+      <span class="usecka" [style.width.px]="meritkoMapy().px"></span>
+      <span>{{ meritkoMapy().metru }} m</span>
+    </div>
 
     <div class="zoom">
       <button type="button" aria-label="Přiblížit" (click)="priblizit(1.4)">

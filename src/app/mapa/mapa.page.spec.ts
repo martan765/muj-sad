@@ -229,4 +229,42 @@ describe('MapaPage', () => {
     page.barvitPodle.set('stav');
     expect(page.zobrazeneStromy()[0].barva).toBe('#2e7d32');
   });
+
+  it('popisky metrů jsou po 5 m, při oddálení řidčeji', () => {
+    // sad 40 × 30 m, okraje (0 a 40) se nepopisují
+    expect(page.popiskyMrizky().x.map((p) => p.m)).toEqual([5, 10, 15, 20, 25, 30, 35]);
+    expect(page.popiskyMrizky().y.map((p) => p.m)).toEqual([5, 10, 15, 20, 25]);
+    expect(page.popiskyMrizky().x[0].left).toBe(100);
+
+    // 4 px na metr – po 5 m by byly jen 20 px od sebe
+    page.meritko.set(0.2);
+    expect(page.popiskyMrizky().x.map((p) => p.m)).toEqual([10, 20, 30]);
+  });
+
+  it('měřítko vybere délku, která se vejde do 100 px', () => {
+    expect(page.meritkoMapy()).toEqual({ metru: 5, px: 100 });
+
+    page.meritko.set(0.3);
+    expect(page.meritkoMapy()).toEqual({ metru: 10, px: 60 });
+  });
+
+  it('strom s otevřeným detailem je zvýrazněný, po zavření už ne', async () => {
+    let zavrit!: () => void;
+    detail.mockReturnValueOnce(new Promise<void>((resolve) => (zavrit = resolve)));
+
+    const otevreno = page.otevritDetail(IDARED);
+    expect(page.zobrazeneStromy()[0].vybrany).toBe(true);
+
+    zavrit();
+    await otevreno;
+    expect(page.zobrazeneStromy()[0].vybrany).toBe(false);
+  });
+
+  it('legendu jde sbalit a znovu rozbalit', () => {
+    expect(page.legendaOtevrena()).toBe(true);
+    page.prepnoutLegendu();
+    expect(page.legendaOtevrena()).toBe(false);
+    page.prepnoutLegendu();
+    expect(page.legendaOtevrena()).toBe(true);
+  });
 });
