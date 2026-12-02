@@ -39,7 +39,12 @@
             <dd>{{ stromy().length }}</dd>
           </div>
         </dl>
-        @if (sad.poznamka) {
+        @if (sad.adresa) {
+        <p class="adresa">
+          <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+          {{ sad.adresa }}
+        </p>
+        } @if (sad.poznamka) {
         <p class="poznamka">{{ sad.poznamka }}</p>
         }
       </ion-card-content>
@@ -58,7 +63,7 @@
       </ion-card-content>
       } @if (nejblizsiUkoly().length === 0) {
       <ion-card-content>
-        <p class="tlumene">Žádné naplánované úkoly – nový přidáte na záložce Úkoly.</p>
+        <p class="tlumene">Žádné naplánované úkoly - nový přidáte na záložce Úkoly.</p>
       </ion-card-content>
       } @else {
       <ion-list lines="inset">

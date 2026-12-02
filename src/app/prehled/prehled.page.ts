@@ -25,6 +25,7 @@ import {
   flaskOutline,
   flowerOutline,
   informationCircleOutline,
+  locationOutline,
   medkitOutline,
   waterOutline,
 } from 'ionicons/icons';
@@ -124,6 +125,7 @@ export class PrehledPage implements OnInit {
       flaskOutline,
       flowerOutline,
       informationCircleOutline,
+      locationOutline,
       medkitOutline,
       waterOutline,
     });

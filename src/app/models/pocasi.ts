@@ -1,4 +1,4 @@
-// odpověď Open-Meteo /v1/forecast – jen pole, která si říkáme
+// odpověď Open-Meteo /v1/forecast - jen pole, která si říkáme
 export interface OpenMeteoOdpoved {
   current: {
     time: string;

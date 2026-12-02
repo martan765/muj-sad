@@ -5,7 +5,7 @@ import { mapOutline, leafOutline, checkboxOutline, statsChartOutline } from 'ion
 
 import { UkolService } from '../services/ukol.service';
 
-// pořadí záložek zleva doprava – podle něj se pozná, kam stránka přijíždí
+// pořadí záložek zleva doprava - podle něj se pozná, kam stránka přijíždí
 export const ZALOZKY = ['mapa', 'stromy', 'ukoly', 'prehled'] as const;
 
 // 1 = nová záložka je vpravo (přijede zprava), -1 = vlevo, 0 = bez animace

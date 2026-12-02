@@ -15,7 +15,7 @@ import { SadService } from './sad.service';
 import { StromService } from './strom.service';
 import { UkolService } from './ukol.service';
 
-/** Formulář, detail, mazání a skenování stromu – sdílené pro všechny záložky. */
+/** Formulář, detail, mazání a skenování stromu - sdílené pro všechny záložky. */
 @Injectable({
   providedIn: 'root',
 })

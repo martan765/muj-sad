@@ -1,0 +1,36 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button aria-label="Zavřít" (click)="zrusit()">
+        <ion-icon slot="icon-only" name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Místo sadu</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="podklad()" aria-label="Mapový podklad" (ionChange)="onPodklad($event)">
+      <ion-segment-button value="basic">
+        <ion-label>Mapa</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="aerial">
+        <ion-label>Letecká</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [scrollY]="false">
+  <div #mapa slot="fixed" class="mapa" role="application" aria-label="Mapa - klepnutím označíte místo sadu"></div>
+  @if (!vybrano()) {
+    <p class="napoveda" role="status">Klepněte na mapu tam, kde je váš sad.</p>
+  }
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar class="paticka">
+    <ion-button expand="block" size="large" [disabled]="!vybrano()" (click)="pouzit()">
+      <ion-icon slot="start" name="checkmark"></ion-icon>
+      Použít toto místo
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

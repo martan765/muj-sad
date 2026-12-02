@@ -142,7 +142,7 @@ export class UcetComponent {
     });
   }
 
-  // společné pro všechny akce – spinner na tlačítku a česká chybová hláška
+  // společné pro všechny akce - spinner na tlačítku a česká chybová hláška
   private async provest(akce: () => Promise<void>): Promise<void> {
     this.pracuji.set(true);
     this.chyba.set('');

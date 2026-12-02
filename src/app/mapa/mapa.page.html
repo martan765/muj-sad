@@ -1,13 +1,5 @@
 <ion-header>
   <app-hlavicka nazev="Mapa">
-    @if (maSad()) {
-    <ion-button
-      [attr.aria-label]="maPolohu() ? 'Poloha sadu je uložená, aktualizovat z GPS' : 'Uložit polohu sadu z GPS'"
-      (click)="ulozitPolohu()"
-    >
-      <ion-icon slot="icon-only" [name]="maPolohu() ? 'location' : 'location-outline'"></ion-icon>
-    </ion-button>
-    }
     <ion-button aria-label="Naskenovat QR štítek stromu" (click)="skenovat()">
       <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
     </ion-button>
@@ -21,13 +13,13 @@
   <ion-skeleton-text class="kostra-mapy" [animated]="true" aria-label="Načítám mapu…"></ion-skeleton-text>
   }
 
-  <!-- jen skrytá, ne odebraná – plochu mapy potřebuje ResizeObserver a gesta -->
+  <!-- jen skrytá, ne odebraná - plochu mapy potřebuje ResizeObserver a gesta -->
   <div slot="fixed" class="mapa" [hidden]="!maSad()">
     <div
       #viewport
       class="viewport"
       role="region"
-      aria-label="Mapa sadu – posun tažením, přiblížení dvěma prsty"
+      aria-label="Mapa sadu - posun tažením, přiblížení dvěma prsty"
       [class.miri]="rezim().typ !== 'normalni'"
       (pointerdown)="onPointerDown($event)"
       (pointermove)="onPointerMove($event)"

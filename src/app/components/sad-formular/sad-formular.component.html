@@ -103,16 +103,50 @@
           @if (zdroj.poloha) {
             ({{ popisPolohy(zdroj.poloha) }})
           }
-          – počasí se pro oba načte jen jednou.
+          - počasí se pro oba načte jen jednou.
         </p>
       } @else {
         @if (poloha(); as p) {
           <div class="poloha">
-            <span>{{ popisPolohy(p) }}</span>
+            <span>
+              @if (adresa(); as a) {
+                <strong class="adresa">{{ a }}</strong>
+              }
+              {{ popisPolohy(p) }}
+            </span>
             <ion-button fill="clear" color="danger" aria-label="Smazat polohu" (click)="smazatPolohu()">
               <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
             </ion-button>
           </div>
+        }
+        @if (lzeHledat) {
+          <ion-searchbar
+            class="hledat-adresu"
+            aria-label="Najít adresu sadu"
+            placeholder="Najít adresu sadu"
+            [debounce]="300"
+            [value]="hledani()"
+            (ionInput)="onHledat($event)"
+          ></ion-searchbar>
+          @if (nalezeno().length) {
+            <ion-list class="nalezeno" lines="full">
+              @for (m of nalezeno(); track m.adresa) {
+                <ion-item button [detail]="false" (click)="vybratMisto(m)">
+                  <ion-icon slot="start" name="location-outline" aria-hidden="true"></ion-icon>
+                  <ion-label>
+                    <h3>{{ m.adresa }}</h3>
+                    <p>{{ m.druh }}</p>
+                  </ion-label>
+                </ion-item>
+              }
+            </ion-list>
+          }
+        }
+        @if (lzeHledat) {
+          <ion-button expand="block" fill="outline" class="na-mape" (click)="vybratNaMape()">
+            <ion-icon slot="start" name="map-outline"></ion-icon>
+            Vybrat na mapě
+          </ion-button>
         }
         <ion-button expand="block" fill="outline" [disabled]="hledamPolohu()" (click)="pouzitAktualniPolohu()">
           @if (hledamPolohu()) {
@@ -123,7 +157,14 @@
             {{ poloha() ? 'Aktualizovat polohu' : 'Použít aktuální polohu' }}
           }
         </ion-button>
-        <p class="napoveda">Stůjte přímo v sadu, poloha se vezme z telefonu.</p>
+        <p class="napoveda">
+          @if (lzeHledat) {
+            Adresu najdete nebo místo označíte na mapě i z domova. Tlačítko s GPS vezme polohu telefonu, takže s ním
+            stůjte přímo v sadu.
+          } @else {
+            Stůjte přímo v sadu, poloha se vezme z telefonu.
+          }
+        </p>
       }
     </section>
 

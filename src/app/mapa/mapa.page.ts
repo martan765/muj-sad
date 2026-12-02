@@ -10,8 +10,6 @@ import {
   chevronUp,
   close,
   contractOutline,
-  location,
-  locationOutline,
   qrCodeOutline,
   remove,
   resizeOutline,
@@ -23,7 +21,6 @@ import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.co
 import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, popisRozmeru } from '../models/sad';
 import type { Pozice, Strom } from '../models/strom';
 import { BARVY_DRUHU, BARVY_STAVU, DRUHY_STROMU, STAVY_STROMU } from '../models/strom';
-import { SadDialogyService } from '../services/sad-dialogy.service';
 import { SadService } from '../services/sad.service';
 import { StromDialogyService } from '../services/strom-dialogy.service';
 import { StromService } from '../services/strom.service';
@@ -92,16 +89,13 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   readonly stromService = inject(StromService);
   private readonly sadService = inject(SadService);
   private readonly dialogy = inject(StromDialogyService);
-  private readonly sadDialogy = inject(SadDialogyService);
   private readonly viewport = viewChild.required<ElementRef<HTMLDivElement>>('viewport');
 
-  // plná ikona špendlíku, když už sad polohu má
-  readonly maPolohu = computed(() => this.sadService.polohaAktivnihoSadu() !== null);
   readonly bezSadu = computed(() => this.sadService.bezSadu());
-  // při načítání po startu ještě nevíme, jestli sad je – mapu neukazovat ani výzvu
+  // při načítání po startu ještě nevíme, jestli sad je - mapu neukazovat ani výzvu
   readonly maSad = computed(() => this.sadService.maSad());
 
-  // rozměry při tažení za úchyty – uloží se až tlačítkem Uložit
+  // rozměry při tažení za úchyty - uloží se až tlačítkem Uložit
   readonly nahledRozmeru = signal<Rozmery | null>(null);
 
   // rozměry aktivního sadu v metrech a v pixelech světa
@@ -113,10 +107,10 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   readonly posun = signal<Bod>({ x: 0, y: 0 });
   readonly barvitPodle = signal<BarvitPodle>('druh');
   readonly rezim = signal<Rezim>({ typ: 'normalni' });
-  // strom s otevřeným detailem – na mapě je zvýrazněný
+  // strom s otevřeným detailem - na mapě je zvýrazněný
   readonly vybranyId = signal<string | null>(null);
   readonly legendaOtevrena = signal(true);
-  /** Strom, který se právě táhne – jeho dočasná pozice, uloží se až po puštění. */
+  /** Strom, který se právě táhne - jeho dočasná pozice, uloží se až po puštění. */
   readonly presouvany = signal<{ id: string; pozice: Pozice } | null>(null);
 
   private minMeritko = 0.1;
@@ -211,7 +205,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     };
   });
 
-  // úsečka měřítka v rohu – nejdelší „hezká“ délka, která se vejde
+  // úsečka měřítka v rohu - nejdelší „hezká“ délka, která se vejde
   readonly meritkoMapy = computed(() => {
     const pxNaM = PX_NA_METR * this.meritko();
     const metru = [...DELKY_MERITKA_M].reverse().find((m) => m * pxNaM <= MERITKO_MAX_PX) ?? DELKY_MERITKA_M[0];
@@ -236,7 +230,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     const presun = this.presouvany();
     if (presun) {
       const strom = this.stromService.stromyAktivnihoSadu().find((s) => s.id === presun.id);
-      return strom ? `Přesouváte ${strom.druh} ${strom.odruda} – pusťte na novém místě` : null;
+      return strom ? `Přesouváte ${strom.druh} ${strom.odruda} - pusťte na novém místě` : null;
     }
     const rezim = this.rezim();
     if (rezim.typ === 'pridani') {
@@ -256,8 +250,6 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
       chevronUp,
       close,
       contractOutline,
-      location,
-      locationOutline,
       qrCodeOutline,
       remove,
       resizeOutline,
@@ -278,7 +270,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  // karta prázdného sadu se objeví až po načtení stromů – sad pak posuneme nad ni
+  // karta prázdného sadu se objeví až po načtení stromů - sad pak posuneme nad ni
   private readonly poZmeneKarty = effect(() => {
     this.prazdnySad();
     untracked(() => {
@@ -345,10 +337,6 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     await vibrovat(ImpactStyle.Light);
   }
 
-  ulozitPolohu(): Promise<boolean> {
-    return this.sadDialogy.ulozitAktualniPolohu();
-  }
-
   skenovat(): Promise<void> {
     return this.dialogy.skenovat();
   }
@@ -377,7 +365,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     if (rect.width === 0 || rect.height === 0) {
       return;
     }
-    // nahoře je přepínač (a případně lišta s nápovědou), vpravo tlačítka, dole legenda – sad dáme mezi ně
+    // nahoře je přepínač (a případně lišta s nápovědou), vpravo tlačítka, dole legenda - sad dáme mezi ně
     const meniRozmery = this.rezim().typ === 'rozmery';
     const lista = this.napoveda() || this.neumisteneStromy().length || meniRozmery;
     const nahore = Math.min(meniRozmery ? 150 : lista ? 124 : 72, rect.height / 3);
@@ -403,7 +391,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
 
   onPointerDown(e: PointerEvent): void {
     try {
-      // Tah pokračuje, i když prst sjede mimo plochu. Selhání nevadí – gesto funguje i bez toho.
+      // Tah pokračuje, i když prst sjede mimo plochu. Selhání nevadí - gesto funguje i bez toho.
       this.viewport().nativeElement.setPointerCapture?.(e.pointerId);
     } catch {
       /* ukazatel už není aktivní */
@@ -488,7 +476,7 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     }
 
     if (this.prsty.size === 1 && g.typ === 'zoom') {
-      // Z dvou prstů zbyl jeden – plynule pokračujeme v posunu.
+      // Z dvou prstů zbyl jeden - plynule pokračujeme v posunu.
       const [zbyly] = [...this.prsty.values()];
       this.gesto = { typ: 'posun', start: zbyly, posun: this.posun() };
     } else if (this.prsty.size === 0) {
@@ -624,7 +612,7 @@ function omezit(hodnota: number, min: number, max: number): number {
   return Math.min(Math.max(hodnota, min), max);
 }
 
-/** Na 10 cm – víc přesnosti z prstu stejně nedostaneme. */
+/** Na 10 cm - víc přesnosti z prstu stejně nedostaneme. */
 function zaokrouhlit(p: Pozice): Pozice {
   return { x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 };
 }
@@ -633,6 +621,6 @@ async function vibrovat(styl: ImpactStyle): Promise<void> {
   try {
     await Haptics.impact({ style: styl });
   } catch {
-    // Zařízení bez vibrací – nevadí.
+    // Zařízení bez vibrací - nevadí.
   }
 }

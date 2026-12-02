@@ -24,7 +24,7 @@ const STROM: Strom = {
   createdAt: '2026-11-01T10:00:00.000Z',
 };
 
-describe('StromDialogyService – skenování QR', () => {
+describe('StromDialogyService - skenování QR', () => {
   let service: StromDialogyService;
   const toastCreate = vi.fn().mockResolvedValue({ present: () => Promise.resolve() });
   const scanBarcode = vi.mocked(CapacitorBarcodeScanner.scanBarcode);

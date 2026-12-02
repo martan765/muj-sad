@@ -2,6 +2,9 @@
 // Přístup k datům chrání přihlášení a pravidla Firestore.
 export const environment = {
   production: true,
+  mapyCz: {
+    apiKey: 'BUsRib1pOMaw9QneAlgESdLdhM7Qnr1oIGUe5b8aLxs',
+  },
   firebase: {
     apiKey: 'AIzaSyCWrBWIiqOpi9Sz6DdRPo-_WI4Oi19dZB0',
     authDomain: 'muj-sad.firebaseapp.com',

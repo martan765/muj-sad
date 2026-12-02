@@ -9,7 +9,7 @@ function den(datum: string, min: number): DenPredpovedi {
 // pondělí 30. 11. 2026
 const DNES = '2026-11-30';
 
-describe('pocasi – detekce mrazu a popisy', () => {
+describe('pocasi - detekce mrazu a popisy', () => {
   it('bez teplot pod nulou žádné varování', () => {
     expect(najitMraz([den('2026-11-30', 0), den('2026-12-01', 3)])).toBeNull();
     expect(najitMraz([])).toBeNull();

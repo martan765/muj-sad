@@ -46,6 +46,17 @@
   padding-left: 12px;
   border-radius: 8px;
   background: var(--ion-color-light);
+
+  // adresa nad souřadnicemi, souřadnice menším písmem
+  > span {
+    padding-block: 8px;
+    font-size: 0.875rem;
+  }
+}
+
+.adresa {
+  display: block;
+  font-size: 1rem;
 }
 
 .napoveda {
@@ -64,4 +75,25 @@
     max-width: 36rem;
     margin: 0 auto;
   }
+}
+
+// našeptávač adres pod vyhledávacím polem
+.hledat-adresu {
+  padding: 0 0 8px;
+}
+
+.nalezeno {
+  margin: -4px 0 12px;
+  border: 1px solid var(--ion-background-color-step-150, #ddd);
+  border-radius: 8px;
+  padding: 0;
+
+  h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+}
+
+.na-mape {
+  margin-bottom: 8px;
 }

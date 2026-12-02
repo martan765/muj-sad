@@ -57,7 +57,7 @@ export class FirebaseAuthService {
     return this.signInPromise;
   }
 
-  // UID aktuálního uživatele – po přihlášení do jiného účtu se mění,
+  // UID aktuálního uživatele - po přihlášení do jiného účtu se mění,
   // proto ho nebereme z initialize(), který si pamatuje to první
   async uid(): Promise<string> {
     await this.initialize();
@@ -80,7 +80,7 @@ export class FirebaseAuthService {
     this.nastavit(vysledek.user);
   }
 
-  // Přihlášení do už existujícího účtu – tady se UID změní, data je pak potřeba načíst znovu
+  // Přihlášení do už existujícího účtu - tady se UID změní, data je pak potřeba načíst znovu
   async prihlasit(email: string, heslo: string): Promise<void> {
     await this.initialize();
     const vysledek = await this.api.signInWithEmailAndPassword(this.api.auth, email, heslo);

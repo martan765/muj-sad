@@ -18,7 +18,7 @@ export class ChybaPocasi extends Error {}
 })
 export class PocasiService {
   private readonly http = inject(HttpClient);
-  // předpověď podle polohy – sady se stejnou polohou se ptají jen jednou za 30 min
+  // předpověď podle polohy - sady se stejnou polohou se ptají jen jednou za 30 min
   private readonly cache = new Map<string, { nacteno: number; predpoved: Predpoved }>();
 
   async predpoved(poloha: Poloha): Promise<Predpoved> {

@@ -16,7 +16,7 @@ import {
 
 import { REZIMY_VZHLEDU, VzhledService } from '../services/vzhled.service';
 
-export const VERZE_APLIKACE = '0.3.0';
+export const VERZE_APLIKACE = '0.6.2';
 
 @Component({
   selector: 'app-o-aplikaci',
@@ -42,13 +42,14 @@ export class OAplikaciPage {
   readonly rezimy = REZIMY_VZHLEDU;
   readonly verze = VERZE_APLIKACE;
 
-  readonly autori = ['martan765', 'DaLuk'];
+  readonly autori = ['Martin Hábl', 'Lukáš Šmach'];
 
   readonly technologie = [
     'Ionic 9 + Angular 22 (standalone komponenty, signály)',
     'Capacitor 8 - Preferences, Haptics, Barcode Scanner, Geolocation',
     'Firebase - anonymní přihlášení a Cloud Firestore',
     'HttpClient + Open-Meteo API - předpověď počasí',
+    'Mapy.com API + Leaflet - adresa a výběr místa sadu na mapě',
     'qrcode - generování QR štítků',
     'Vitest a Playwright - testy',
   ];

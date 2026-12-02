@@ -6,7 +6,7 @@ import { personCircle, personCircleOutline } from 'ionicons/icons';
 import { FirebaseAuthService } from '../../services/firebase-auth.service';
 import { UcetComponent } from '../ucet/ucet.component';
 
-// ikonka účtu do hlavičky – plná, když je uživatel přihlášený e-mailem
+// ikonka účtu do hlavičky - plná, když je uživatel přihlášený e-mailem
 @Component({
   selector: 'app-ucet-tlacitko',
   template: `

@@ -113,7 +113,7 @@ describe('MapaPage', () => {
     aktivniSad.set({ ...SAD, sirka: 60, vyska: 20 });
     expect(page.svet()).toEqual({ w: 1200, h: 400 });
 
-    // 900 px = 45 m – v sadu širokém 60 m už je to uvnitř
+    // 900 px = 45 m - v sadu širokém 60 m už je to uvnitř
     pointer('down', 900, 100);
     pointer('up', 900, 100);
     await Promise.resolve();
@@ -241,7 +241,7 @@ describe('MapaPage', () => {
     expect(page.popiskyMrizky().y.map((p) => p.m)).toEqual([5, 10, 15, 20, 25]);
     expect(page.popiskyMrizky().x[0].left).toBe(100);
 
-    // 4 px na metr – po 5 m by byly jen 20 px od sebe
+    // 4 px na metr - po 5 m by byly jen 20 px od sebe
     page.meritko.set(0.2);
     expect(page.popiskyMrizky().x.map((p) => p.m)).toEqual([10, 20, 30]);
   });
@@ -277,7 +277,7 @@ describe('MapaPage', () => {
     }
   });
 
-  it('bez sadu schová mapu, GPS i tlačítko + a nabídne založení sadu', () => {
+  it('bez sadu schová mapu i tlačítko + a nabídne založení sadu', () => {
     bezSadu.set(true);
     const fixture = TestBed.createComponent(MapaPage);
     fixture.detectChanges();
@@ -286,7 +286,6 @@ describe('MapaPage', () => {
     expect(html.querySelector('app-bez-sadu')).not.toBeNull();
     expect(html.querySelector<HTMLElement>('.mapa')?.hidden).toBe(true);
     expect(html.querySelector('ion-fab')).toBeNull();
-    expect(html.querySelector('[aria-label*="GPS"]')).toBeNull();
   });
 
   it('legendu jde sbalit a znovu rozbalit', () => {

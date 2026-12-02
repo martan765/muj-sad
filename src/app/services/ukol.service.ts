@@ -83,7 +83,7 @@ export class UkolService {
     await this.update(upraveny);
   }
 
-  // při mazání stromu – vrací smazané úkoly, aby šly vrátit
+  // při mazání stromu - vrací smazané úkoly, aby šly vrátit
   async removeStromu(stromId: string): Promise<Ukol[]> {
     await this.initialize();
     const smazane = this.ukolyState().filter((ukol) => ukol.stromId === stromId);
@@ -134,7 +134,7 @@ export class UkolService {
     try {
       let ukoly = await this.cloud.nacist<Ukol>('ukoly');
 
-      // první spuštění s Firestore – úkoly z Preferences přesuneme do cloudu
+      // první spuštění s Firestore - úkoly z Preferences přesuneme do cloudu
       if (!ukoly.length) {
         ukoly = await nacistStaraData<Ukol>(this.storageKey);
         if (ukoly.length) {

@@ -84,7 +84,7 @@ describe('PocasiService', () => {
     pozadavek().flush(ODPOVED);
     await prvni;
 
-    // o ~20 m vedle – stejný klíč cache, žádný další požadavek
+    // o ~20 m vedle - stejný klíč cache, žádný další požadavek
     await service.predpoved({ lat: 49.22661, lng: 17.66689 });
     http.expectNone(OPEN_METEO_URL);
   });

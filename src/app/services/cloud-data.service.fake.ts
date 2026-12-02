@@ -2,7 +2,7 @@ import type { CloudDataService, Kolekce } from './cloud-data.service';
 
 type Posluchac = (polozky: unknown[]) => void;
 
-// Firestore v paměti pro testy – data se kopírují, aby se chovala jako po uložení na server.
+// Firestore v paměti pro testy - data se kopírují, aby se chovala jako po uložení na server.
 // Posluchači dostanou nový obsah po každém zápisu, stejně jako u onSnapshot.
 export class FakeCloudData implements Pick<CloudDataService, 'nacist' | 'sledovat' | 'ulozit' | 'smazat'> {
   private readonly kolekce = new Map<Kolekce, Map<string, unknown>>();

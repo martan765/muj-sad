@@ -22,7 +22,7 @@ export class CloudDataService {
     return snapshot.docs.map((dokument) => dokument.data() as T);
   }
 
-  // Živý posluchač – Firestore zavolá naZmenu hned s aktuálním obsahem a pak po každé změně,
+  // Živý posluchač - Firestore zavolá naZmenu hned s aktuálním obsahem a pak po každé změně,
   // ať už z tohohle zařízení, nebo z jiného. Vrací funkci, která poslouchání ukončí.
   async sledovat<T>(kolekce: Kolekce, naZmenu: (polozky: T[]) => void): Promise<() => void> {
     const uid = await this.auth.uid();

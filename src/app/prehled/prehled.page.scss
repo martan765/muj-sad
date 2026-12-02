@@ -36,6 +36,14 @@
   }
 }
 
+.adresa {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--ion-text-color, #000);
+}
+
 .poznamka {
   margin-top: 12px;
   font-style: italic;

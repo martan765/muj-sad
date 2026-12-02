@@ -17,6 +17,8 @@ export interface Sad {
   poznamka?: string;
   // kvůli počasí, nepovinná
   poloha?: Poloha;
+  // adresa k poloze z Mapy.cz, uložená, ať se nemusí pokaždé dohledávat
+  adresa?: string;
   // sady blízko sebe můžou sdílet polohu jiného sadu (a tím i jedno načtení počasí)
   polohaZeSadu?: string;
   createdAt: string;

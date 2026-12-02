@@ -88,7 +88,7 @@ export class StromService {
     try {
       let stromy = await this.cloud.nacist<Strom>('stromy');
 
-      // první spuštění s Firestore – stromy z Preferences přesuneme do cloudu
+      // první spuštění s Firestore - stromy z Preferences přesuneme do cloudu
       if (!stromy.length) {
         stromy = await nacistStaraData<Strom>(this.storageKey);
         if (stromy.length) {

@@ -177,7 +177,7 @@ describe('SadService', () => {
   });
 
   it('stávající uživatel se sady si zapamatuje, že sad už měl', async () => {
-    // sady z doby před touto verzí – značka v Preferences ještě není
+    // sady z doby před touto verzí - značka v Preferences ještě není
     await cloud.ulozit('sady', [ZA_DOMEM]);
     const service = TestBed.inject(SadService);
     await service.initialize();

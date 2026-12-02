@@ -53,7 +53,7 @@ export function zkratkaDne(datum: string, dnes: string): string {
 
 const DNY_VE = ['v neděli', 'v pondělí', 'v úterý', 've středu', 've čtvrtek', 'v pátek', 'v sobotu'];
 
-// „dnes“, „zítra“, „ve čtvrtek“ – do věty o mrazu
+// „dnes“, „zítra“, „ve čtvrtek“ - do věty o mrazu
 export function kdy(datum: string, dnes: string): string {
   if (datum === dnes) return 'dnes';
   const [rok, mesic, den] = datum.split('-').map(Number);
