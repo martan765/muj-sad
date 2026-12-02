@@ -1,7 +1,9 @@
 // Nejdelší povolené texty ve formulářích (počet znaků).
-// Ve formuláři je u pole počítadlo a delší text nejde napsat.
+// Delší text do pole nejde napsat, u delších polí je i počítadlo znaků.
 export const LIMITY = {
   nazevSadu: 40,
+  odruda: 40,
+  podnoz: 30,
   poznamka: 300,
 } as const;
 
