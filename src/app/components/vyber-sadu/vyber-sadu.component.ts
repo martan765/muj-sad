@@ -18,8 +18,11 @@ import { SadService } from '../../services/sad.service';
   styles: `
     .vyber-sadu {
       max-width: min(62vw, 320px);
+      // stejné písmo jako nadpis v hlavičce (global.scss)
+      font-size: 1.0625rem;
       text-transform: none;
       font-weight: 600;
+      letter-spacing: 0;
     }
 
     // vyšší řádek, jinak overflow: hidden ořízne háčky a ocásky (ý, j, g)

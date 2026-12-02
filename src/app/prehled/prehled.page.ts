@@ -3,7 +3,6 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
-  IonButtons,
   IonCard,
   IonCardContent,
   IonCardHeader,
@@ -15,8 +14,6 @@ import {
   IonLabel,
   IonList,
   IonSkeletonText,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -34,10 +31,9 @@ import {
 } from 'ionicons/icons';
 
 import { BezSaduComponent } from '../components/bez-sadu/bez-sadu.component';
+import { HlavickaComponent } from '../components/hlavicka/hlavicka.component';
 import { PocasiKartaComponent } from '../components/pocasi-karta/pocasi-karta.component';
 import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
-import { UcetTlacitkoComponent } from '../components/ucet-tlacitko/ucet-tlacitko.component';
-import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import { popisRozmeru } from '../models/sad';
 import type { Strom } from '../models/strom';
 import { BARVY_DRUHU } from '../models/strom';
@@ -68,8 +64,8 @@ import { popisTerminu } from '../utils/terminy';
   styleUrls: ['prehled.page.scss'],
   imports: [
     BezSaduComponent,
+    HlavickaComponent,
     IonButton,
-    IonButtons,
     IonCard,
     IonCardContent,
     IonCardHeader,
@@ -81,13 +77,9 @@ import { popisTerminu } from '../utils/terminy';
     IonLabel,
     IonList,
     IonSkeletonText,
-    IonTitle,
-    IonToolbar,
     PocasiKartaComponent,
     PrazdnyStavComponent,
     RouterLink,
-    UcetTlacitkoComponent,
-    VyberSaduComponent,
   ],
 })
 export class PrehledPage implements OnInit {

@@ -1,16 +1,9 @@
-<ion-header [translucent]="true">
-  <ion-toolbar class="se-sadem">
-    <ion-buttons slot="start">
-      <app-vyber-sadu></app-vyber-sadu>
-    </ion-buttons>
-    <ion-title>Přehled</ion-title>
-    <ion-buttons slot="end">
-      <ion-button routerLink="/o-aplikaci" aria-label="O aplikaci">
-        <ion-icon slot="icon-only" name="information-circle-outline"></ion-icon>
-      </ion-button>
-      <app-ucet-tlacitko></app-ucet-tlacitko>
-    </ion-buttons>
-  </ion-toolbar>
+<ion-header>
+  <app-hlavicka nazev="Přehled">
+    <ion-button routerLink="/o-aplikaci" aria-label="O aplikaci">
+      <ion-icon slot="icon-only" name="information-circle-outline"></ion-icon>
+    </ion-button>
+  </app-hlavicka>
 </ion-header>
 
 <ion-content [fullscreen]="true">
