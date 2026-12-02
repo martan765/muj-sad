@@ -76,11 +76,6 @@ body ion-modal.datum-modal.modal-default.show-modal {
     background: var(--ion-color-primary);
     color: var(--ion-color-primary-contrast);
   }
-
-  &:focus-visible {
-    outline: 2px solid var(--ion-color-primary);
-    outline-offset: 2px;
-  }
 }
 
 // Karty – jednotné zaoblení a jemný stín v celé aplikaci
@@ -136,5 +131,22 @@ ion-fab-button {
 @keyframes prolnuti {
   from {
     opacity: 0;
+  }
+}
+
+// Viditelný rámeček při ovládání klávesnicí u vlastních tlačítek (ion-* to mají samy)
+button:focus-visible {
+  outline: 2px solid var(--ion-color-primary);
+  outline-offset: 2px;
+}
+
+// Kdo má v systému vypnuté animace, nedostane je ani tady
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

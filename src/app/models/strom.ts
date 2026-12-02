@@ -26,16 +26,17 @@ export const BEZNE_PODNOZE: Record<DruhStromu, readonly string[]> = {
 };
 
 // barva druhu – avatar v seznamu, obdélníček na mapě a graf v přehledu
+// dost tmavé, aby bílé písmeno na mapě mělo kontrast aspoň 4,5 : 1
 export const BARVY_DRUHU: Record<DruhStromu, string> = {
   Jabloň: '#c62828',
-  Hrušeň: '#6d8a17',
+  Hrušeň: '#5a7514',
   Švestka: '#5e35b1',
   Třešeň: '#ad1457',
   Višeň: '#880e4f',
-  Meruňka: '#e65100',
-  Broskvoň: '#d84315',
+  Meruňka: '#bf5600',
+  Broskvoň: '#c53d12',
   Ořešák: '#795548',
-  Jiný: '#6b7b8c',
+  Jiný: '#5b6a7a',
 };
 
 export const STAVY_STROMU = ['Zdravý', 'Vyžaduje péči', 'Nemocný', 'Uschlý'] as const;
@@ -45,7 +46,7 @@ export type StavStromu = (typeof STAVY_STROMU)[number];
 /** Barva stavu – na mapě, když se barví podle stavu. */
 export const BARVY_STAVU: Record<StavStromu, string> = {
   Zdravý: '#2e7d32',
-  'Vyžaduje péči': '#ef6c00',
+  'Vyžaduje péči': '#b35a00',
   Nemocný: '#c62828',
   Uschlý: '#6d4c41',
 };

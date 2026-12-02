@@ -6,7 +6,7 @@
     <ion-title>Úkoly</ion-title>
   </ion-toolbar>
   <ion-toolbar>
-    <ion-segment [value]="zalozka()" (ionChange)="onZalozka($event)">
+    <ion-segment [value]="zalozka()" aria-label="Zobrazit úkoly" (ionChange)="onZalozka($event)">
       <ion-segment-button value="nadchazejici">
         <ion-label>Nadcházející</ion-label>
       </ion-segment-button>

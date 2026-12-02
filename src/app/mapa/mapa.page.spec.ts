@@ -260,6 +260,18 @@ describe('MapaPage', () => {
     expect(page.zobrazeneStromy()[0].vybrany).toBe(false);
   });
 
+  it('každé tlačítko na mapě má popis pro čtečku obrazovky', () => {
+    const fixture = TestBed.createComponent(MapaPage);
+    fixture.detectChanges();
+    const tlacitka = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button, ion-button, ion-fab-button')];
+
+    expect(tlacitka.length).toBeGreaterThan(5);
+    for (const t of tlacitka) {
+      const popis = t.getAttribute('aria-label') ?? t.textContent?.trim();
+      expect(popis, t.outerHTML.slice(0, 80)).toBeTruthy();
+    }
+  });
+
   it('legendu jde sbalit a znovu rozbalit', () => {
     expect(page.legendaOtevrena()).toBe(true);
     page.prepnoutLegendu();
