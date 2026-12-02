@@ -15,6 +15,7 @@ import {
 import { addIcons } from 'ionicons';
 import { add, close, contractOutline, qrCodeOutline, remove } from 'ionicons/icons';
 
+import { UcetTlacitkoComponent } from '../components/ucet-tlacitko/ucet-tlacitko.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import { VYCHOZI_ROZMERY_SADU } from '../models/sad';
 import type { Pozice, Strom } from '../models/strom';
@@ -66,6 +67,7 @@ type Gesto =
     IonIcon,
     IonTitle,
     IonToolbar,
+    UcetTlacitkoComponent,
     VyberSaduComponent,
   ],
 })

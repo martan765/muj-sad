@@ -38,6 +38,7 @@ import {
   waterOutline,
 } from 'ionicons/icons';
 
+import { UcetTlacitkoComponent } from '../components/ucet-tlacitko/ucet-tlacitko.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import type { Ukol } from '../models/ukol';
 import { VZHLED_TYPU } from '../models/ukol';
@@ -74,6 +75,7 @@ type Zalozka = 'nadchazejici' | 'hotove';
     IonSpinner,
     IonTitle,
     IonToolbar,
+    UcetTlacitkoComponent,
     VyberSaduComponent,
   ],
 })

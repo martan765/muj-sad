@@ -17,7 +17,7 @@ export class CloudDataService {
   private readonly auth = inject(FirebaseAuthService);
 
   async nacist<T>(kolekce: Kolekce): Promise<T[]> {
-    const uid = await this.auth.initialize();
+    const uid = await this.auth.uid();
     const snapshot = await getDocs(collection(firestore, 'users', uid, kolekce));
     return snapshot.docs.map((dokument) => dokument.data() as T);
   }
@@ -45,7 +45,7 @@ export class CloudDataService {
       return;
     }
     try {
-      const uid = await this.auth.initialize();
+      const uid = await this.auth.uid();
       const batch = writeBatch(firestore);
       pripravit(batch, uid);
       batch.commit().catch((error: unknown) => console.error(`Zápis do „${kolekce}“ selhal.`, error));

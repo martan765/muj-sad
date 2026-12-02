@@ -206,4 +206,18 @@ describe('SadService', () => {
     expect(stromy.stromy()).toEqual([]);
     expect(cloud.obsah('stromy')).toEqual([]);
   });
+
+  it('po přepnutí účtu načte sady znovu z cloudu', async () => {
+    await cloud.ulozit('sady', [ZA_DOMEM]);
+    const service = TestBed.inject(SadService);
+    await service.initialize();
+
+    // jiný účet = jiný obsah cloudu
+    cloud.vymazat();
+    await cloud.ulozit('sady', [U_CHATY]);
+    await service.znovuNacist();
+
+    expect(service.sady()).toEqual([U_CHATY]);
+    expect(service.aktivniSadId()).toBe('u-chaty');
+  });
 });

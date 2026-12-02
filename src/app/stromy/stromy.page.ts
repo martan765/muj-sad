@@ -20,6 +20,7 @@ import {
 import { addIcons } from 'ionicons';
 import { add, leafOutline, trash } from 'ionicons/icons';
 
+import { UcetTlacitkoComponent } from '../components/ucet-tlacitko/ucet-tlacitko.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import type { DruhStromu, Strom } from '../models/strom';
 import { BARVY_DRUHU, DRUHY_STROMU } from '../models/strom';
@@ -52,6 +53,7 @@ interface FiltrDruhu {
     IonSpinner,
     IonTitle,
     IonToolbar,
+    UcetTlacitkoComponent,
     VyberSaduComponent,
   ],
 })
