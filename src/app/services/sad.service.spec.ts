@@ -62,11 +62,14 @@ describe('SadService', () => {
 
   it('přidá sad a uloží ho', async () => {
     const service = TestBed.inject(SadService);
+    await service.initialize();
+    // nový sad je vždycky mladší než Můj sad, proto skutečné datum
+    const novy = { ...ZA_DOMEM, createdAt: new Date(Date.now() + 1000).toISOString() };
 
-    await service.add(ZA_DOMEM);
+    await service.add(novy);
 
     expect(service.sady().map((s) => s.nazev)).toEqual(['Můj sad', 'Za domem']);
-    expect(cloud.obsah<Sad>('sady')).toContainEqual(ZA_DOMEM);
+    expect(cloud.obsah<Sad>('sady')).toContainEqual(novy);
   });
 
   it('sady z cloudu načte seřazené od nejstaršího', async () => {
@@ -227,6 +230,7 @@ describe('SadService', () => {
 
     await service.remove('za-domem');
     expect(service.aktivniSad()).toEqual({ ...U_CHATY, poloha });
+    expect(cloud.obsah('sady')).toEqual([{ ...U_CHATY, poloha }]);
   });
 
   it('neexistující sad aktivní nenastaví', async () => {
@@ -276,5 +280,47 @@ describe('SadService', () => {
 
     expect(service.sady()).toEqual([U_CHATY]);
     expect(service.aktivniSadId()).toBe('u-chaty');
+  });
+
+  it('strom přidaný na jiném zařízení se objeví bez obnovení stránky', async () => {
+    await cloud.ulozit('sady', [ZA_DOMEM]);
+    const stromy = TestBed.inject(StromService);
+    await stromy.initialize();
+    expect(stromy.stromy()).toEqual([]);
+
+    // zápis rovnou do „cloudu“, jako by ho udělalo jiné zařízení
+    await cloud.ulozit('stromy', [
+      {
+        id: 'z-jinde',
+        sadId: 'za-domem',
+        druh: 'Jabloň',
+        odruda: 'Rubín',
+        datumVysadby: '2024-04-01',
+        createdAt: '2026-12-01',
+      },
+    ]);
+
+    expect(stromy.stromyAktivnihoSadu().map((s) => s.id)).toEqual(['z-jinde']);
+  });
+
+  it('sad smazaný na jiném zařízení zmizí a aktivní se přepne na zbylý', async () => {
+    await cloud.ulozit('sady', [ZA_DOMEM, U_CHATY]);
+    uloziste.set('aktivniSad', 'u-chaty');
+    const service = TestBed.inject(SadService);
+    await service.initialize();
+
+    await cloud.smazat('sady', ['u-chaty']);
+
+    expect(service.sady()).toEqual([ZA_DOMEM]);
+    expect(service.aktivniSadId()).toBe('za-domem');
+  });
+
+  it('po přepnutí účtu poslouchá jen jednou, starý posluchač skončí', async () => {
+    const service = TestBed.inject(SadService);
+    await service.initialize();
+
+    await service.znovuNacist();
+
+    expect(cloud.pocetPosluchacu('sady')).toBe(1);
   });
 });

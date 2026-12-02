@@ -18,6 +18,7 @@ export class UkolService {
   private readonly ukolyState = signal<Ukol[]>([]);
   private readonly initializedState = signal(false);
   private initializationPromise: Promise<void> | null = null;
+  private odberZmen: (() => void) | null = null;
 
   readonly ukoly = this.ukolyState.asReadonly();
   readonly initialized = this.initializedState.asReadonly();
@@ -32,12 +33,14 @@ export class UkolService {
   readonly pocetPoTerminu = computed(() => pocetPoTerminu(this.ukolyAktivnihoSadu(), formatDate(new Date())));
 
   initialize(): Promise<void> {
-    this.initializationPromise ??= this.load();
+    this.initializationPromise ??= this.load().then(() => this.sledovatZmeny());
     return this.initializationPromise;
   }
 
   // po přihlášení do jiného účtu se změní UID, takže data načteme znovu od začátku
   async znovuNacist(): Promise<void> {
+    this.odberZmen?.();
+    this.odberZmen = null;
     this.initializationPromise = null;
     this.initializedState.set(false);
     await this.initialize();
@@ -112,6 +115,18 @@ export class UkolService {
     const ids = new Set(ukoly.map((ukol) => ukol.id));
     this.ukolyState.update((stavajici) => [...ukoly, ...stavajici.filter((ukol) => !ids.has(ukol.id))]);
     await this.cloud.ulozit('ukoly', ukoly);
+  }
+
+  // Po načtení posloucháme změny, takže co se přidá na jiném zařízení, objeví se tu samo.
+  private async sledovatZmeny(): Promise<void> {
+    this.odberZmen?.();
+    try {
+      this.odberZmen = await this.cloud.sledovat<Ukol>('ukoly', (polozky) =>
+        this.ukolyState.set(polozky.sort(odNejnovejsiho)),
+      );
+    } catch (error) {
+      console.error('Sledování úkolů se nepodařilo spustit.', error);
+    }
   }
 
   private async load(): Promise<void> {

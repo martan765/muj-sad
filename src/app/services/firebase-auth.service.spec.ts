@@ -1,50 +1,48 @@
 import { TestBed } from '@angular/core/testing';
-import { linkWithCredential, signInAnonymously, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { vi } from 'vitest';
 
-import { FirebaseAuthService } from './firebase-auth.service';
+import type { FirebaseAuthApi } from './firebase-auth.service';
+import { FIREBASE_AUTH_API, FirebaseAuthService } from './firebase-auth.service';
+
+type FakeUser = { uid: string; email: string | null; isAnonymous: boolean };
 
 // místo skutečného Firebase si držíme „přihlášeného“ uživatele v obyčejném objektu
-const fake = vi.hoisted(() => {
-  type FakeUser = { uid: string; email: string | null; isAnonymous: boolean };
-  const auth = {
-    currentUser: null as FakeUser | null,
-    languageCode: null as string | null,
-    authStateReady: () => Promise.resolve(),
-  };
-  const prihlasit = (user: FakeUser) => {
-    auth.currentUser = user;
-    return Promise.resolve({ user });
-  };
-  return { auth, prihlasit };
-});
+const auth = {
+  currentUser: null as FakeUser | null,
+  authStateReady: () => Promise.resolve(),
+};
 
-vi.mock('firebase/auth', () => ({
-  initializeAuth: () => fake.auth,
-  indexedDBLocalPersistence: {},
-  browserLocalPersistence: {},
-  EmailAuthProvider: { credential: (email: string, heslo: string) => ({ email, heslo }) },
-  signInAnonymously: vi.fn(() => fake.prihlasit({ uid: `anon-${Math.random()}`, email: null, isAnonymous: true })),
+function prihlasit(user: FakeUser) {
+  auth.currentUser = user;
+  return Promise.resolve({ user });
+}
+
+const api = {
+  auth,
+  credential: (email: string, heslo: string) => ({ email, heslo }),
+  signInAnonymously: vi.fn(() => prihlasit({ uid: `anon-${Math.random()}`, email: null, isAnonymous: true })),
   signInWithEmailAndPassword: vi.fn((_auth: unknown, email: string) =>
-    fake.prihlasit({ uid: 'uid-z-uctu', email, isAnonymous: false }),
+    prihlasit({ uid: 'uid-z-uctu', email, isAnonymous: false }),
   ),
-  linkWithCredential: vi.fn((user: { uid: string }, cred: { email: string }) =>
-    fake.prihlasit({ uid: user.uid, email: cred.email, isAnonymous: false }),
+  linkWithCredential: vi.fn((user: FakeUser, cred: { email: string }) =>
+    prihlasit({ uid: user.uid, email: cred.email, isAnonymous: false }),
   ),
   signOut: vi.fn(() => {
-    fake.auth.currentUser = null;
+    auth.currentUser = null;
     return Promise.resolve();
   }),
   sendPasswordResetEmail: vi.fn(() => Promise.resolve()),
-}));
+};
 
 describe('FirebaseAuthService', () => {
   let service: FirebaseAuthService;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    fake.auth.currentUser = null;
-    TestBed.resetTestingModule();
+    auth.currentUser = null;
+    TestBed.configureTestingModule({
+      providers: [{ provide: FIREBASE_AUTH_API, useValue: api as unknown as FirebaseAuthApi }],
+    });
     service = TestBed.inject(FirebaseAuthService);
   });
 
@@ -52,15 +50,15 @@ describe('FirebaseAuthService', () => {
     const [prvni, druhy] = await Promise.all([service.initialize(), service.initialize()]);
 
     expect(prvni).toBe(druhy);
-    expect(signInAnonymously).toHaveBeenCalledTimes(1);
+    expect(api.signInAnonymously).toHaveBeenCalledTimes(1);
     expect(service.jeAnonymni()).toBe(true);
   });
 
   it('uloženou relaci použije znovu', async () => {
-    fake.auth.currentUser = { uid: 'ulozeny', email: 'a@b.cz', isAnonymous: false };
+    auth.currentUser = { uid: 'ulozeny', email: 'a@b.cz', isAnonymous: false };
 
     expect(await service.initialize()).toBe('ulozeny');
-    expect(signInAnonymously).not.toHaveBeenCalled();
+    expect(api.signInAnonymously).not.toHaveBeenCalled();
     expect(service.uzivatel()).toEqual({ uid: 'ulozeny', email: 'a@b.cz', anonymni: false });
   });
 
@@ -69,7 +67,7 @@ describe('FirebaseAuthService', () => {
 
     await service.registrovat('martin@example.com', 'tajneheslo');
 
-    expect(linkWithCredential).toHaveBeenCalled();
+    expect(api.linkWithCredential).toHaveBeenCalled();
     expect(service.userId()).toBe(uid);
     expect(service.uzivatel()).toMatchObject({ email: 'martin@example.com', anonymni: false });
   });
@@ -79,18 +77,18 @@ describe('FirebaseAuthService', () => {
 
     await service.prihlasit('martin@example.com', 'tajneheslo');
 
-    expect(signInWithEmailAndPassword).toHaveBeenCalled();
+    expect(api.signInWithEmailAndPassword).toHaveBeenCalled();
     expect(await service.uid()).toBe('uid-z-uctu');
     expect(service.jeAnonymni()).toBe(false);
   });
 
   it('po odhlášení je zase anonymní uživatel s novým UID', async () => {
-    fake.auth.currentUser = { uid: 'uid-z-uctu', email: 'a@b.cz', isAnonymous: false };
+    auth.currentUser = { uid: 'uid-z-uctu', email: 'a@b.cz', isAnonymous: false };
     await service.initialize();
 
     await service.odhlasit();
 
-    expect(signOut).toHaveBeenCalled();
+    expect(api.signOut).toHaveBeenCalled();
     expect(service.jeAnonymni()).toBe(true);
     expect(await service.uid()).not.toBe('uid-z-uctu');
   });

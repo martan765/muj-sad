@@ -1,0 +1,24 @@
+# Všechny textové soubory mají v repu i na disku konce řádků LF – stejně jako chce prettier.
+# Bez toho git na Windows (core.autocrlf=true) dělá při checkoutu CRLF a `npm run lint` pak hlásí
+# „Code style issues“ u souborů, které jsou ve skutečnosti v pořádku.
+* text=auto eol=lf
+
+# Windows skripty potřebují CRLF (Android projekt má gradlew.bat)
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# binární soubory git nesmí upravovat
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.jar binary
+*.keystore binary
+*.jks binary
+*.apk binary
+*.aab binary
