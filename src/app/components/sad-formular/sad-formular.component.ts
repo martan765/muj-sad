@@ -21,6 +21,7 @@ import {
 import { addIcons } from 'ionicons';
 import { add, checkmark, close, locateOutline, remove, trashOutline } from 'ionicons/icons';
 
+import { LIMITY, stejnyNazev } from '../../models/limity';
 import type { Poloha, Sad } from '../../models/sad';
 import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, jePlatnyRozmer, popisPolohy } from '../../models/sad';
 import { ChybaPolohy, PolohaService } from '../../services/poloha.service';
@@ -57,6 +58,8 @@ export class SadFormularComponent implements OnInit {
   sad?: Sad;
 
   readonly rozmer = ROZMER_SADU;
+  readonly limity = LIMITY;
+  readonly chybaNazvu = signal('Vyplňte prosím název sadu.');
   readonly upravuji = signal(false);
   readonly poloha = signal<Poloha | null>(null);
   readonly hledamPolohu = signal(false);
@@ -145,6 +148,13 @@ export class SadFormularComponent implements OnInit {
 
     if (!nazev) {
       this.nazev = '';
+      this.chybaNazvu.set('Vyplňte prosím název sadu.');
+      this.nazevCtrl().control.markAsTouched();
+      chyba = true;
+    } else if (this.sadService.sady().some((s) => s.id !== this.sad?.id && stejnyNazev(s.nazev, nazev))) {
+      // dva sady se stejným jménem by ve výběru sadu nešly rozlišit
+      this.chybaNazvu.set('Sad s tímto názvem už máte.');
+      this.nazevCtrl().control.setErrors({ duplicita: true });
       this.nazevCtrl().control.markAsTouched();
       chyba = true;
     }

@@ -21,6 +21,7 @@ import {
 import { addIcons } from 'ionicons';
 import { checkmark, close } from 'ionicons/icons';
 
+import { LIMITY } from '../../models/limity';
 import type { DruhStromu, Pozice, StavStromu, Strom } from '../../models/strom';
 import { BARVY_STAVU, BEZNE_PODNOZE, DRUHY_STROMU, STAVY_STROMU } from '../../models/strom';
 import { formatDate, popisStari } from '../../utils/datum';
@@ -59,6 +60,9 @@ export class PridatStromComponent implements OnInit {
   readonly stavy = STAVY_STROMU;
   readonly barvyStavu = BARVY_STAVU;
   readonly dnes = formatDate(new Date());
+  readonly limity = LIMITY;
+  // starší stromy než tohle v sadu nečekáme, kalendář dál nepustí
+  readonly nejstarsiVysadba = '1950-01-01';
 
   readonly druh = signal<DruhStromu>('Jabloň');
   readonly stav = signal<StavStromu>('Zdravý');
@@ -105,8 +109,10 @@ export class PridatStromComponent implements OnInit {
 
   onDatumChange(event: CustomEvent<{ value?: string | string[] | null }>): void {
     const value = event.detail.value;
-    if (typeof value === 'string' && value) {
-      this.datumVysadby.set(value.slice(0, 10));
+    const datum = typeof value === 'string' ? value.slice(0, 10) : '';
+    // vysazeno nejde v budoucnu ani před rokem 1950 (YYYY-MM-DD jde porovnat jako text)
+    if (datum && datum <= this.dnes && datum >= this.nejstarsiVysadba) {
+      this.datumVysadby.set(datum);
     }
   }
 
@@ -117,7 +123,7 @@ export class PridatStromComponent implements OnInit {
   ulozit(): Promise<boolean> | void {
     const odruda = this.odruda.trim();
     if (!odruda) {
-      // Zobrazí chybovou hlášku u pole (Ionic ji ukáže pro ion-invalid + ion-touched).
+      // chybu u pole Ionic ukáže, až je pole ion-invalid a ion-touched
       this.odruda = '';
       this.odrudaCtrl().control.markAsTouched();
       return;

@@ -49,6 +49,19 @@ describe('PridatStromComponent', () => {
     expect(dismiss.mock.calls[0][0]).not.toHaveProperty('poznamka');
   });
 
+  it('datum výsadby v budoucnu nebo před rokem 1950 nepřevezme', () => {
+    const component = vytvorit();
+    const zmenit = (value: string): void =>
+      component.onDatumChange(new CustomEvent('ionChange', { detail: { value } }));
+
+    zmenit('2020-04-10T00:00:00');
+    expect(component.datumVysadby()).toBe('2020-04-10');
+
+    zmenit('2999-01-01');
+    zmenit('1949-12-31');
+    expect(component.datumVysadby()).toBe('2020-04-10');
+  });
+
   it('opětovným ťuknutím na podnož ji zruší', () => {
     const component = vytvorit();
     component.vybratPodnoz('M9');
