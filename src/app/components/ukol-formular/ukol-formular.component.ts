@@ -33,6 +33,7 @@ import {
   waterOutline,
 } from 'ionicons/icons';
 
+import { LIMITY, TERMIN_MAX_LET } from '../../models/limity';
 import type { Strom } from '../../models/strom';
 import type { TypUkolu, Ukol } from '../../models/ukol';
 import { TYPY_UKOLU, VZHLED_TYPU } from '../../models/ukol';
@@ -79,6 +80,8 @@ export class UkolFormularComponent implements OnInit {
   readonly typy = TYPY_UKOLU;
   readonly vzhled = VZHLED_TYPU;
   readonly dnes = formatDate(new Date());
+  readonly limity = LIMITY;
+  readonly nejpozdejsiTermin = formatDate(new Date(new Date().setFullYear(new Date().getFullYear() + TERMIN_MAX_LET)));
 
   readonly typ = signal<TypUkolu>('Řez');
   readonly termin = signal(this.dnes);
@@ -129,9 +132,9 @@ export class UkolFormularComponent implements OnInit {
   }
 
   onTerminChange(event: CustomEvent<{ value?: string | string[] | null }>): void {
-    const value = event.detail.value;
-    if (typeof value === 'string' && value) {
-      this.termin.set(value.slice(0, 10));
+    const termin = typeof event.detail.value === 'string' ? event.detail.value.slice(0, 10) : '';
+    if (termin && termin <= this.nejpozdejsiTermin) {
+      this.termin.set(termin);
     }
   }
 
