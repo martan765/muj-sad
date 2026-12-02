@@ -1,0 +1,128 @@
+:host {
+  display: block;
+}
+
+.prazdny-stav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 22rem;
+  margin: 0 auto;
+  padding: 40px 24px;
+  color: var(--ion-color-medium);
+  text-align: center;
+
+  h2 {
+    margin: 12px 0 4px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--ion-text-color);
+  }
+
+  p {
+    margin: 0 0 20px;
+  }
+
+  &.kompaktni {
+    padding: 16px;
+
+    .ilustrace {
+      width: 112px;
+    }
+
+    p {
+      margin-bottom: 12px;
+    }
+  }
+}
+
+.ilustrace {
+  width: 160px;
+  height: auto;
+}
+
+// barvy berou z tématu, takže sedí i v tmavém režimu
+.zeme {
+  fill: var(--ion-background-color-step-100, #eee);
+}
+
+.kmen {
+  fill: #8d6e63;
+}
+
+.koruna {
+  fill: var(--ion-color-primary);
+
+  &.svetla {
+    fill: var(--ion-color-primary-tint);
+    opacity: 0.6;
+  }
+}
+
+.plod {
+  fill: var(--ion-color-danger);
+
+  &.druhy {
+    fill: var(--ion-color-secondary);
+  }
+}
+
+.papir {
+  fill: var(--ion-background-color, #fff);
+  stroke: var(--ion-background-color-step-250, #c8c8c8);
+  stroke-width: 2;
+}
+
+.klip,
+.ctverecek {
+  fill: var(--ion-color-primary);
+}
+
+.ctverecek {
+  opacity: 0.85;
+}
+
+.radek,
+.mrizka {
+  fill: var(--ion-background-color-step-200, #ccc);
+  stroke: var(--ion-background-color-step-200, #ccc);
+}
+
+.kosik {
+  fill: #a1887f;
+}
+
+.odznak {
+  fill: var(--ion-color-success);
+}
+
+.fajfka {
+  fill: none;
+  stroke: var(--ion-color-success-contrast);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lupa-sklo {
+  fill: var(--ion-background-color, #fff);
+  stroke: var(--ion-color-medium);
+  stroke-width: 6;
+}
+
+.lupa-rukojet {
+  fill: var(--ion-color-medium);
+}
+
+.list {
+  fill: var(--ion-color-primary);
+  opacity: 0.7;
+}
+
+.spendlik {
+  fill: var(--ion-color-secondary);
+}
+
+.spendlik-stred {
+  fill: var(--ion-background-color, #fff);
+}

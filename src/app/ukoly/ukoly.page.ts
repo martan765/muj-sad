@@ -18,7 +18,6 @@ import {
   IonListHeader,
   IonSegment,
   IonSegmentButton,
-  IonSpinner,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
@@ -27,7 +26,6 @@ import {
   add,
   basketOutline,
   checkmarkCircle,
-  checkmarkDoneOutline,
   cutOutline,
   ellipseOutline,
   ellipsisHorizontalCircleOutline,
@@ -38,6 +36,8 @@ import {
   waterOutline,
 } from 'ionicons/icons';
 
+import { KostraSeznamuComponent } from '../components/kostra-seznamu/kostra-seznamu.component';
+import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import type { Ukol } from '../models/ukol';
 import { VZHLED_TYPU } from '../models/ukol';
@@ -71,9 +71,10 @@ type Zalozka = 'nadchazejici' | 'hotove';
     IonListHeader,
     IonSegment,
     IonSegmentButton,
-    IonSpinner,
     IonTitle,
     IonToolbar,
+    KostraSeznamuComponent,
+    PrazdnyStavComponent,
     VyberSaduComponent,
   ],
 })
@@ -104,7 +105,6 @@ export class UkolyPage implements OnInit {
       add,
       basketOutline,
       checkmarkCircle,
-      checkmarkDoneOutline,
       cutOutline,
       ellipseOutline,
       ellipsisHorizontalCircleOutline,

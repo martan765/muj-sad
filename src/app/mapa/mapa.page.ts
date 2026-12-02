@@ -16,6 +16,8 @@ import { addIcons } from 'ionicons';
 import {
   add,
   checkmark,
+  chevronDown,
+  chevronUp,
   close,
   contractOutline,
   location,
@@ -25,6 +27,7 @@ import {
   resizeOutline,
 } from 'ionicons/icons';
 
+import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, popisRozmeru } from '../models/sad';
 import type { Pozice, Strom } from '../models/strom';
@@ -46,6 +49,11 @@ const STITKY_OD_PX_NA_M = 10;
 const TOLERANCE_TAPU = 8;
 const DLOUHY_STISK_MS = 450;
 const MAX_MERITKO = 8;
+// popisky mřížky aspoň takhle daleko od sebe (px), jinak se přeskakuje
+const POPISKY_MIN_PX = 36;
+// délky měřítka, ze kterých se vybírá to, co se vejde do ~100 px
+const DELKY_MERITKA_M = [1, 2, 5, 10, 20, 50, 100];
+const MERITKO_MAX_PX = 100;
 
 type BarvitPodle = 'druh' | 'stav';
 
@@ -86,6 +94,7 @@ type Gesto =
     IonIcon,
     IonTitle,
     IonToolbar,
+    PrazdnyStavComponent,
     VyberSaduComponent,
   ],
 })
@@ -111,6 +120,9 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
   readonly posun = signal<Bod>({ x: 0, y: 0 });
   readonly barvitPodle = signal<BarvitPodle>('druh');
   readonly rezim = signal<Rezim>({ typ: 'normalni' });
+  // strom s otevřeným detailem – na mapě je zvýrazněný
+  readonly vybranyId = signal<string | null>(null);
+  readonly legendaOtevrena = signal(true);
   /** Strom, který se právě táhne – jeho dočasná pozice, uloží se až po puštění. */
   readonly presouvany = signal<{ id: string; pozice: Pozice } | null>(null);
 
@@ -124,6 +136,11 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
 
   readonly umisteneStromy = computed(() => this.stromService.stromyAktivnihoSadu().filter((s) => s.pozice));
   readonly neumisteneStromy = computed(() => this.stromService.stromyAktivnihoSadu().filter((s) => !s.pozice));
+
+  // výzva přes mapu, dokud v sadu nic nestojí (při přidávání se schová, ať nepřekáží)
+  readonly prazdnySad = computed(
+    () => this.stromService.initialized() && this.umisteneStromy().length === 0 && this.rezim().typ === 'normalni',
+  );
 
   // sad nejde zmenšit tak, aby stromy zůstaly venku
   readonly minRozmery = computed<Rozmery>(() => {
@@ -179,11 +196,33 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
         w,
         h,
         pismo: omezit(w / 6.5, 10, 14),
+        vybrany: this.vybranyId() === strom.id,
         barva: this.barva(strom),
         popisek: textUvnitr ? strom.odruda : strom.druh.charAt(0),
         stitek: stitky ? strom.odruda : null,
       };
     });
+  });
+
+  // čísla metrů podél horního a levého okraje sadu, po 5 m (při oddálení řidčeji)
+  readonly popiskyMrizky = computed(() => {
+    const pxNaM = PX_NA_METR * this.meritko();
+    const krok = [5, 10, 20, 50, 100].find((k) => k * pxNaM >= POPISKY_MIN_PX) ?? 100;
+    const { x, y } = this.posun();
+    const { sirka, vyska } = this.rozmery();
+    const metry = (delka: number): number[] =>
+      Array.from({ length: Math.floor(delka / krok) }, (_, i) => (i + 1) * krok).filter((m) => m < delka);
+    return {
+      x: metry(sirka).map((m) => ({ m, left: x + m * pxNaM, top: y })),
+      y: metry(vyska).map((m) => ({ m, left: x, top: y + m * pxNaM })),
+    };
+  });
+
+  // úsečka měřítka v rohu – nejdelší „hezká“ délka, která se vejde
+  readonly meritkoMapy = computed(() => {
+    const pxNaM = PX_NA_METR * this.meritko();
+    const metru = [...DELKY_MERITKA_M].reverse().find((m) => m * pxNaM <= MERITKO_MAX_PX) ?? DELKY_MERITKA_M[0];
+    return { metru, px: Math.round(metru * pxNaM) };
   });
 
   readonly legenda = computed(() => {
@@ -220,6 +259,8 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     addIcons({
       add,
       checkmark,
+      chevronDown,
+      chevronUp,
       close,
       contractOutline,
       location,
@@ -243,6 +284,16 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
       });
     });
   }
+
+  // karta prázdného sadu se objeví až po načtení stromů – sad pak posuneme nad ni
+  private readonly poZmeneKarty = effect(() => {
+    this.prazdnySad();
+    untracked(() => {
+      if (this.viewHotovy && !this.uzivatelHybal) {
+        this.prizpusobit();
+      }
+    });
+  });
 
   ngOnInit(): Promise<void> {
     return this.stromService.initialize();
@@ -309,8 +360,17 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     return this.dialogy.skenovat();
   }
 
-  otevritDetail(strom: Strom): Promise<void> {
-    return this.dialogy.detail(strom);
+  async otevritDetail(strom: Strom): Promise<void> {
+    this.vybranyId.set(strom.id);
+    try {
+      await this.dialogy.detail(strom);
+    } finally {
+      this.vybranyId.set(null);
+    }
+  }
+
+  prepnoutLegendu(): void {
+    this.legendaOtevrena.update((otevrena) => !otevrena);
   }
 
   priblizit(faktor: number): void {
@@ -328,7 +388,9 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     const meniRozmery = this.rezim().typ === 'rozmery';
     const lista = this.napoveda() || this.neumisteneStromy().length || meniRozmery;
     const nahore = Math.min(meniRozmery ? 150 : lista ? 124 : 72, rect.height / 3);
-    const okraj = { vlevo: 20, vpravo: 76, nahore, dole: 68 };
+    // dole je buď legenda, nebo vyšší karta prázdného sadu
+    const dole = this.prazdnySad() ? Math.min(250, rect.height / 3) : 68;
+    const okraj = { vlevo: 20, vpravo: 76, nahore, dole };
     const svet = this.svet();
     const misto = {
       w: rect.width - okraj.vlevo - okraj.vpravo,

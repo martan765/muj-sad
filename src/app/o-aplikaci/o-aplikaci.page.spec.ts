@@ -16,4 +16,15 @@ describe('OAplikaciPage', () => {
     expect(text).toContain('martan765');
     expect(text).toContain('AP5PM');
   });
+
+  it('nabízí volbu světlého a tmavého vzhledu', () => {
+    TestBed.configureTestingModule({ providers: [provideIonicAngular(), provideRouter([])] });
+    const fixture = TestBed.createComponent(OAplikaciPage);
+    fixture.detectChanges();
+
+    const volby = [...(fixture.nativeElement as HTMLElement).querySelectorAll('ion-segment-button')].map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(volby).toEqual(['Světlý', 'Tmavý', 'Systém']);
+  });
 });

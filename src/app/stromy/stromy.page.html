@@ -15,22 +15,22 @@
   </ion-header>
 
   @if (!stromService.initialized()) {
-  <div class="stav">
-    <ion-spinner></ion-spinner>
-  </div>
+  <app-kostra-seznamu></app-kostra-seznamu>
   } @else if (stromService.stromyAktivnihoSadu().length === 0) {
-  <div class="stav prazdno">
-    <ion-icon name="leaf-outline" aria-hidden="true"></ion-icon>
-    <h2>Zatím tu nejsou žádné stromy</h2>
-    <p>Přidejte první strom a uvidíte ho tady v seznamu.</p>
+  <app-prazdny-stav
+    ilustrace="stromy"
+    nadpis="Zatím tu nejsou žádné stromy"
+    text="Přidejte první strom – tady v seznamu nebo klepnutím do mapy sadu."
+  >
     <ion-button shape="round" (click)="pridat()">
       <ion-icon slot="start" name="add"></ion-icon>
       Přidat strom
     </ion-button>
-  </div>
+  </app-prazdny-stav>
   } @else {
   <div class="ovladani">
     <ion-searchbar
+      aria-label="Hledat ve stromech"
       placeholder="Hledat odrůdu, podnož, poznámku…"
       [value]="hledat()"
       [debounce]="150"
@@ -54,11 +54,18 @@
   </div>
 
   @if (viditelneStromy().length === 0) {
-  <p class="stav">Hledání neodpovídá žádný strom.</p>
+  <app-prazdny-stav
+    ilustrace="hledani"
+    nadpis="Nic jsme nenašli"
+    text="Hledání ani filtru neodpovídá žádný strom."
+    kompaktni
+  >
+    <ion-button fill="outline" shape="round" (click)="zrusitFiltr()">Zrušit hledání</ion-button>
+  </app-prazdny-stav>
   } @else {
   <ion-list lines="full" class="seznam">
     @for (strom of viditelneStromy(); track strom.id) {
-    <ion-item-sliding #sliding>
+    <ion-item-sliding #sliding animate.enter="objevit" animate.leave="zmizet">
       <ion-item button [detail]="false" (click)="otevritDetail(strom)">
         <div slot="start" class="avatar" [style.--barva]="barvy[strom.druh]" aria-hidden="true">
           {{ strom.druh.charAt(0) }}

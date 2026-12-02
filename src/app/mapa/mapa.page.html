@@ -5,7 +5,10 @@
     </ion-buttons>
     <ion-title>Mapa</ion-title>
     <ion-buttons slot="end">
-      <ion-button aria-label="Uložit polohu sadu z GPS" (click)="ulozitPolohu()">
+      <ion-button
+        [attr.aria-label]="maPolohu() ? 'Poloha sadu je uložená, aktualizovat z GPS' : 'Uložit polohu sadu z GPS'"
+        (click)="ulozitPolohu()"
+      >
         <ion-icon slot="icon-only" [name]="maPolohu() ? 'location' : 'location-outline'"></ion-icon>
       </ion-button>
       <ion-button aria-label="Naskenovat QR štítek stromu" (click)="skenovat()">
@@ -20,6 +23,8 @@
     <div
       #viewport
       class="viewport"
+      role="region"
+      aria-label="Mapa sadu – posun tažením, přiblížení dvěma prsty"
       [class.miri]="rezim().typ !== 'normalni'"
       (pointerdown)="onPointerDown($event)"
       (pointermove)="onPointerMove($event)"
@@ -36,7 +41,11 @@
         [style.transform]="transformSadu()"
       ></div>
 
-      @for (t of zobrazeneStromy(); track t.strom.id) {
+      @for (p of popiskyMrizky().x; track p.m) {
+      <span class="metr metr-x" aria-hidden="true" [style.left.px]="p.left" [style.top.px]="p.top">{{ p.m }}</span>
+      } @for (p of popiskyMrizky().y; track p.m) {
+      <span class="metr metr-y" aria-hidden="true" [style.left.px]="p.left" [style.top.px]="p.top">{{ p.m }}</span>
+      } @for (t of zobrazeneStromy(); track t.strom.id) {
       <div
         class="strom"
         role="button"
@@ -44,6 +53,7 @@
         [attr.data-strom-id]="t.strom.id"
         [attr.aria-label]="t.strom.druh + ' ' + t.strom.odruda"
         [class.presouva]="t.presouva"
+        [class.vybrany]="t.vybrany"
         [style.left.px]="t.left"
         [style.top.px]="t.top"
         [style.width.px]="t.w"
@@ -69,10 +79,24 @@
         [style.left.px]="u.left"
         [style.top.px]="u.top"
       ></div>
-      } @if (stromService.initialized() && umisteneStromy().length === 0 && rezim().typ === 'normalni') {
-      <p class="prazdny-sad">Klepněte kamkoli do sadu a přidejte první strom</p>
       }
     </div>
+
+    <!-- mimo viewport, aby klepnutí na tlačítko nepřidávalo strom do mapy -->
+    @if (prazdnySad()) {
+    <app-prazdny-stav
+      class="prazdny-sad"
+      ilustrace="sad"
+      nadpis="Sad je zatím prázdný"
+      text="Klepněte kamkoli do sadu a přidejte první strom."
+      kompaktni
+    >
+      <ion-button size="small" shape="round" (click)="prepnoutPridani()">
+        <ion-icon slot="start" name="add"></ion-icon>
+        Přidat strom
+      </ion-button>
+    </app-prazdny-stav>
+    }
 
     <div class="prepinac" role="group" aria-label="Barvit stromy podle">
       <button
@@ -119,12 +143,31 @@
       <ion-button fill="clear" size="small" (click)="umistitDalsi()">Umístit</ion-button>
     </div>
     } @if (legenda().length > 0) {
-    <ul class="legenda" aria-label="Legenda">
-      @for (l of legenda(); track l.nazev) {
-      <li><span class="vzorek" [style.background]="l.barva"></span>{{ l.nazev }}</li>
+    <div class="legenda" [class.zavrena]="!legendaOtevrena()">
+      <button
+        type="button"
+        class="legenda-hlavicka"
+        [attr.aria-expanded]="legendaOtevrena()"
+        aria-controls="legenda-seznam"
+        (click)="prepnoutLegendu()"
+      >
+        Legenda
+        <ion-icon [name]="legendaOtevrena() ? 'chevron-down' : 'chevron-up'" aria-hidden="true"></ion-icon>
+      </button>
+      @if (legendaOtevrena()) {
+      <ul id="legenda-seznam">
+        @for (l of legenda(); track l.nazev) {
+        <li><span class="vzorek" [style.background]="l.barva"></span>{{ l.nazev }}</li>
+        }
+      </ul>
       }
-    </ul>
+    </div>
     }
+
+    <div class="meritko" role="img" [attr.aria-label]="'Měřítko: ' + meritkoMapy().metru + ' m'">
+      <span class="usecka" [style.width.px]="meritkoMapy().px"></span>
+      <span>{{ meritkoMapy().metru }} m</span>
+    </div>
 
     <div class="zoom">
       <button type="button" aria-label="Přiblížit" (click)="priblizit(1.4)">

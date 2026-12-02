@@ -59,7 +59,7 @@
       </ion-card-content>
       } @if (nejblizsiUkoly().length === 0) {
       <ion-card-content>
-        <p>Žádné naplánované úkoly.</p>
+        <p class="tlumene">Žádné naplánované úkoly – nový přidáte na záložce Úkoly.</p>
       </ion-card-content>
       } @else {
       <ion-list lines="inset">
@@ -75,18 +75,28 @@
       <ion-button fill="clear" routerLink="/tabs/ukoly">Všechny úkoly</ion-button>
     </ion-card>
 
-    @if (!stromService.initialized()) {
-    <div class="stav"><ion-spinner></ion-spinner></div>
-    } @else if (stromy().length === 0) {
-    <div class="stav prazdno">
-      <ion-icon name="leaf-outline" aria-hidden="true"></ion-icon>
-      <h2>V sadu zatím nejsou stromy</h2>
-      <p>Jakmile nějaké přidáte, uvidíte tady jejich přehled.</p>
+    @if (!stromService.initialized()) { @for (k of [1, 2]; track k) {
+    <ion-card class="kostra" aria-busy="true">
+      <ion-card-header>
+        <ion-skeleton-text [animated]="true" class="nadpis"></ion-skeleton-text>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text>
+      </ion-card-content>
+    </ion-card>
+    } } @else if (stromy().length === 0) {
+    <app-prazdny-stav
+      ilustrace="stromy"
+      nadpis="V sadu zatím nejsou stromy"
+      text="Jakmile nějaké přidáte, uvidíte tady počty podle druhu, stav a stáří stromů."
+    >
       <ion-button shape="round" (click)="pridatStrom()">
         <ion-icon slot="start" name="add"></ion-icon>
         Přidat strom
       </ion-button>
-    </div>
+    </app-prazdny-stav>
     } @else {
     <ion-card>
       <ion-card-header>

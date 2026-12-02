@@ -1,5 +1,13 @@
 import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
-import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonSpinner } from '@ionic/angular';
+import {
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardTitle,
+  IonIcon,
+  IonSkeletonText,
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   cloudOutline,
@@ -24,7 +32,7 @@ import { kdy, najitMraz, stupne, zkratkaDne } from '../../utils/pocasi';
   selector: 'app-pocasi-karta',
   templateUrl: './pocasi-karta.component.html',
   styleUrls: ['./pocasi-karta.component.scss'],
-  imports: [IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonSpinner],
+  imports: [IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonSkeletonText],
 })
 export class PocasiKartaComponent {
   private readonly pocasiService = inject(PocasiService);

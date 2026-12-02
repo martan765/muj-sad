@@ -14,7 +14,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonSpinner,
+  IonSkeletonText,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
@@ -29,12 +29,12 @@ import {
   flaskOutline,
   flowerOutline,
   informationCircleOutline,
-  leafOutline,
   medkitOutline,
   waterOutline,
 } from 'ionicons/icons';
 
 import { PocasiKartaComponent } from '../components/pocasi-karta/pocasi-karta.component';
+import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import { popisRozmeru } from '../models/sad';
 import type { Strom } from '../models/strom';
@@ -77,10 +77,11 @@ import { popisTerminu } from '../utils/terminy';
     IonItem,
     IonLabel,
     IonList,
-    IonSpinner,
+    IonSkeletonText,
     IonTitle,
     IonToolbar,
     PocasiKartaComponent,
+    PrazdnyStavComponent,
     RouterLink,
     VyberSaduComponent,
   ],
@@ -127,7 +128,6 @@ export class PrehledPage implements OnInit {
       flaskOutline,
       flowerOutline,
       informationCircleOutline,
-      leafOutline,
       medkitOutline,
       waterOutline,
     });

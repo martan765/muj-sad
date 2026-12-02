@@ -1,10 +1,34 @@
-.stav {
-  display: flex;
-  justify-content: center;
-  padding: 12px 0;
+.kostra {
+  .ted ion-skeleton-text.ikona {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+  }
+
+  .teplota {
+    width: 72px;
+    height: 26px;
+  }
+
+  .popis {
+    width: 120px;
+    height: 14px;
+  }
+
+  .dny {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .den {
+    flex: 1;
+    height: 72px;
+    border-radius: 10px;
+  }
 }
 
-// výrazný ledově modrý pruh nad předpovědí
+// výrazný modrý pruh nad předpovědí (barva je v variables.scss)
 .mraz {
   display: flex;
   align-items: center;
@@ -12,8 +36,8 @@
   margin-bottom: 14px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #1565c0;
-  color: #fff;
+  background: var(--app-mraz);
+  color: var(--app-mraz-text);
 
   ion-icon {
     flex: 0 0 auto;
@@ -22,7 +46,7 @@
 }
 
 .pod-nulou {
-  color: #1565c0;
+  color: var(--app-mraz);
   font-weight: 600;
 }
 
