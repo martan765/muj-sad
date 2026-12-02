@@ -15,9 +15,7 @@
   </ion-header>
 
   @if (!stromService.initialized()) {
-  <div class="stav">
-    <ion-spinner></ion-spinner>
-  </div>
+  <app-kostra-seznamu></app-kostra-seznamu>
   } @else if (stromService.stromyAktivnihoSadu().length === 0) {
   <app-prazdny-stav
     ilustrace="stromy"
@@ -66,7 +64,7 @@
   } @else {
   <ion-list lines="full" class="seznam">
     @for (strom of viditelneStromy(); track strom.id) {
-    <ion-item-sliding #sliding>
+    <ion-item-sliding #sliding animate.enter="objevit" animate.leave="zmizet">
       <ion-item button [detail]="false" (click)="otevritDetail(strom)">
         <div slot="start" class="avatar" [style.--barva]="barvy[strom.druh]" aria-hidden="true">
           {{ strom.druh.charAt(0) }}

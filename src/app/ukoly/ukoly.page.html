@@ -19,11 +19,10 @@
 
 <ion-content [fullscreen]="true">
   @if (!ukolService.initialized()) {
-  <div class="stav">
-    <ion-spinner></ion-spinner>
-  </div>
+  <app-kostra-seznamu [pocet]="4"></app-kostra-seznamu>
   } @else if (zalozka() === 'nadchazejici') { @if (skupiny().length === 0) {
   <app-prazdny-stav
+    animate.enter="prolnuti"
     ilustrace="ukoly"
     nadpis="Žádné nadcházející úkoly"
     text="Řez, postřik nebo sklizeň – naplánujte si, co je v sadu potřeba udělat."
@@ -34,12 +33,12 @@
     </ion-button>
   </app-prazdny-stav>
   } @else { @for (skupina of skupiny(); track skupina.skupina) {
-  <ion-list lines="full" class="seznam">
+  <ion-list lines="full" class="seznam" animate.enter="prolnuti">
     <ion-list-header [class.po-terminu]="skupina.skupina === 'poTerminu'">
       <ion-label>{{ skupina.nazev }} ({{ skupina.ukoly.length }})</ion-label>
     </ion-list-header>
     @for (ukol of skupina.ukoly; track ukol.id) {
-    <ion-item-sliding #sliding>
+    <ion-item-sliding #sliding animate.enter="objevit" animate.leave="zmizet">
       <ion-item button [detail]="false" (click)="upravit(ukol)">
         <ng-container *ngTemplateOutlet="polozka; context: { $implicit: ukol }"></ng-container>
         <span slot="end" class="termin" [class.po-terminu]="skupina.skupina === 'poTerminu'"> {{ termin(ukol) }} </span>
@@ -57,6 +56,7 @@
   <p class="napoveda">Úkol smažete přetažením doleva.</p>
   } } @else { @if (hotove().length === 0) {
   <app-prazdny-stav
+    animate.enter="prolnuti"
     ilustrace="hotovo"
     nadpis="Zatím nic hotového"
     text="Odškrtněte úkol v Nadcházejících a přesune se sem."
@@ -64,9 +64,9 @@
     <ion-button fill="outline" shape="round" (click)="zalozka.set('nadchazejici')">Nadcházející úkoly</ion-button>
   </app-prazdny-stav>
   } @else {
-  <ion-list lines="full" class="seznam">
+  <ion-list lines="full" class="seznam" animate.enter="prolnuti">
     @for (ukol of hotove(); track ukol.id) {
-    <ion-item-sliding #sliding>
+    <ion-item-sliding #sliding animate.enter="objevit" animate.leave="zmizet">
       <ion-item class="hotovy" button [detail]="false" (click)="upravit(ukol)">
         <ng-container *ngTemplateOutlet="polozka; context: { $implicit: ukol }"></ng-container>
         <span slot="end" class="termin">{{ hotovoDne(ukol) }}</span>

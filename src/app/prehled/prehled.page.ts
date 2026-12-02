@@ -14,7 +14,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonSpinner,
+  IonSkeletonText,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
@@ -77,7 +77,7 @@ import { popisTerminu } from '../utils/terminy';
     IonItem,
     IonLabel,
     IonList,
-    IonSpinner,
+    IonSkeletonText,
     IonTitle,
     IonToolbar,
     PocasiKartaComponent,

@@ -105,3 +105,36 @@ ion-list-header {
 ion-fab-button {
   --box-shadow: 0 4px 12px rgba(var(--ion-color-primary-rgb), 0.35);
 }
+
+// Jemné animace – třídy se přidávají přes animate.enter / animate.leave v šablonách
+.objevit {
+  animation: objevit 0.25s ease-out;
+}
+
+.zmizet {
+  animation: zmizet 0.2s ease-in forwards;
+}
+
+.prolnuti {
+  animation: prolnuti 0.2s ease-out;
+}
+
+@keyframes objevit {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes zmizet {
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes prolnuti {
+  from {
+    opacity: 0;
+  }
+}

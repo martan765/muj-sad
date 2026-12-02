@@ -13,13 +13,13 @@ import {
   IonLabel,
   IonList,
   IonSearchbar,
-  IonSpinner,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { add, trash } from 'ionicons/icons';
 
+import { KostraSeznamuComponent } from '../components/kostra-seznamu/kostra-seznamu.component';
 import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import type { DruhStromu, Strom } from '../models/strom';
@@ -50,9 +50,9 @@ interface FiltrDruhu {
     IonLabel,
     IonList,
     IonSearchbar,
-    IonSpinner,
     IonTitle,
     IonToolbar,
+    KostraSeznamuComponent,
     PrazdnyStavComponent,
     VyberSaduComponent,
   ],
