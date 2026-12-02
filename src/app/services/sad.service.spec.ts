@@ -134,14 +134,15 @@ describe('SadService', () => {
     expect(TestBed.inject(SadService).sady()).toHaveLength(2);
   });
 
-  it('poslední sad smazat nejde', async () => {
+  it('smaže i poslední sad a nezůstane žádný aktivní', async () => {
     const service = TestBed.inject(SadService);
     await service.initialize();
 
     const smazano = await service.remove(service.aktivniSadId()!);
 
-    expect(smazano).toBe(false);
-    expect(service.sady()).toHaveLength(1);
+    expect(smazano).toBe(true);
+    expect(service.sady()).toEqual([]);
+    expect(service.aktivniSad()).toBeNull();
   });
 
   it('smazání aktivního sadu přepne na jiný', async () => {
