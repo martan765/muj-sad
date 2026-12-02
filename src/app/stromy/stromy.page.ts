@@ -18,8 +18,9 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, leafOutline, trash } from 'ionicons/icons';
+import { add, trash } from 'ionicons/icons';
 
+import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import type { DruhStromu, Strom } from '../models/strom';
 import { BARVY_DRUHU, DRUHY_STROMU } from '../models/strom';
@@ -52,6 +53,7 @@ interface FiltrDruhu {
     IonSpinner,
     IonTitle,
     IonToolbar,
+    PrazdnyStavComponent,
     VyberSaduComponent,
   ],
 })
@@ -63,7 +65,7 @@ export class StromyPage implements OnInit {
   readonly hledat = signal('');
   readonly vybranyDruh = signal<DruhStromu | null>(null);
 
-  /** Vybraný druh, jen pokud ho v sadu ještě máme (po smazání posledního se filtr chová jako „Vše“). */
+  // vybraný druh, jen pokud ho v sadu ještě máme (po smazání posledního stromu se filtr chová jako „Vše“)
   readonly aktivniDruh = computed(() => {
     const druh = this.vybranyDruh();
     return druh && this.stromService.stromyAktivnihoSadu().some((s) => s.druh === druh) ? druh : null;
@@ -92,7 +94,7 @@ export class StromyPage implements OnInit {
   });
 
   constructor() {
-    addIcons({ add, leafOutline, trash });
+    addIcons({ add, trash });
   }
 
   ngOnInit(): Promise<void> {
@@ -115,6 +117,11 @@ export class StromyPage implements OnInit {
   vybratDruh(druh: DruhStromu | null): void {
     // Opětovné ťuknutí na vybraný druh filtr zruší.
     this.vybranyDruh.set(this.aktivniDruh() === druh ? null : druh);
+  }
+
+  zrusitFiltr(): void {
+    this.hledat.set('');
+    this.vybranyDruh.set(null);
   }
 
   async pridat(): Promise<void> {

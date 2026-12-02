@@ -23,15 +23,16 @@
     <ion-spinner></ion-spinner>
   </div>
   } @else if (zalozka() === 'nadchazejici') { @if (skupiny().length === 0) {
-  <div class="stav prazdno">
-    <ion-icon name="checkmark-done-outline" aria-hidden="true"></ion-icon>
-    <h2>Žádné nadcházející úkoly</h2>
-    <p>Řez, postřik nebo sklizeň - naplánujte si, co je v sadu potřeba udělat.</p>
+  <app-prazdny-stav
+    ilustrace="ukoly"
+    nadpis="Žádné nadcházející úkoly"
+    text="Řez, postřik nebo sklizeň – naplánujte si, co je v sadu potřeba udělat."
+  >
     <ion-button shape="round" (click)="pridat()">
       <ion-icon slot="start" name="add"></ion-icon>
       Přidat úkol
     </ion-button>
-  </div>
+  </app-prazdny-stav>
   } @else { @for (skupina of skupiny(); track skupina.skupina) {
   <ion-list lines="full" class="seznam">
     <ion-list-header [class.po-terminu]="skupina.skupina === 'poTerminu'">
@@ -55,11 +56,13 @@
   }
   <p class="napoveda">Úkol smažete přetažením doleva.</p>
   } } @else { @if (hotove().length === 0) {
-  <div class="stav prazdno">
-    <ion-icon name="checkmark-done-outline" aria-hidden="true"></ion-icon>
-    <h2>Zatím nic hotového</h2>
-    <p>Odškrtnuté úkoly se objeví tady.</p>
-  </div>
+  <app-prazdny-stav
+    ilustrace="hotovo"
+    nadpis="Zatím nic hotového"
+    text="Odškrtněte úkol v Nadcházejících a přesune se sem."
+  >
+    <ion-button fill="outline" shape="round" (click)="zalozka.set('nadchazejici')">Nadcházející úkoly</ion-button>
+  </app-prazdny-stav>
   } @else {
   <ion-list lines="full" class="seznam">
     @for (ukol of hotove(); track ukol.id) {

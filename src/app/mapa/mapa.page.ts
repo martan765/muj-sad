@@ -25,6 +25,7 @@ import {
   resizeOutline,
 } from 'ionicons/icons';
 
+import { PrazdnyStavComponent } from '../components/prazdny-stav/prazdny-stav.component';
 import { VyberSaduComponent } from '../components/vyber-sadu/vyber-sadu.component';
 import { ROZMER_SADU, VYCHOZI_ROZMERY_SADU, popisRozmeru } from '../models/sad';
 import type { Pozice, Strom } from '../models/strom';
@@ -86,6 +87,7 @@ type Gesto =
     IonIcon,
     IonTitle,
     IonToolbar,
+    PrazdnyStavComponent,
     VyberSaduComponent,
   ],
 })
@@ -124,6 +126,11 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
 
   readonly umisteneStromy = computed(() => this.stromService.stromyAktivnihoSadu().filter((s) => s.pozice));
   readonly neumisteneStromy = computed(() => this.stromService.stromyAktivnihoSadu().filter((s) => !s.pozice));
+
+  // výzva přes mapu, dokud v sadu nic nestojí (při přidávání se schová, ať nepřekáží)
+  readonly prazdnySad = computed(
+    () => this.stromService.initialized() && this.umisteneStromy().length === 0 && this.rezim().typ === 'normalni',
+  );
 
   // sad nejde zmenšit tak, aby stromy zůstaly venku
   readonly minRozmery = computed<Rozmery>(() => {
@@ -244,6 +251,16 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  // karta prázdného sadu se objeví až po načtení stromů – sad pak posuneme nad ni
+  private readonly poZmeneKarty = effect(() => {
+    this.prazdnySad();
+    untracked(() => {
+      if (this.viewHotovy && !this.uzivatelHybal) {
+        this.prizpusobit();
+      }
+    });
+  });
+
   ngOnInit(): Promise<void> {
     return this.stromService.initialize();
   }
@@ -328,7 +345,9 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     const meniRozmery = this.rezim().typ === 'rozmery';
     const lista = this.napoveda() || this.neumisteneStromy().length || meniRozmery;
     const nahore = Math.min(meniRozmery ? 150 : lista ? 124 : 72, rect.height / 3);
-    const okraj = { vlevo: 20, vpravo: 76, nahore, dole: 68 };
+    // dole je buď legenda, nebo vyšší karta prázdného sadu
+    const dole = this.prazdnySad() ? Math.min(250, rect.height / 3) : 68;
+    const okraj = { vlevo: 20, vpravo: 76, nahore, dole };
     const svet = this.svet();
     const misto = {
       w: rect.width - okraj.vlevo - okraj.vpravo,

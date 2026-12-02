@@ -69,10 +69,24 @@
         [style.left.px]="u.left"
         [style.top.px]="u.top"
       ></div>
-      } @if (stromService.initialized() && umisteneStromy().length === 0 && rezim().typ === 'normalni') {
-      <p class="prazdny-sad">Klepněte kamkoli do sadu a přidejte první strom</p>
       }
     </div>
+
+    <!-- mimo viewport, aby klepnutí na tlačítko nepřidávalo strom do mapy -->
+    @if (prazdnySad()) {
+    <app-prazdny-stav
+      class="prazdny-sad"
+      ilustrace="sad"
+      nadpis="Sad je zatím prázdný"
+      text="Klepněte kamkoli do sadu a přidejte první strom."
+      kompaktni
+    >
+      <ion-button size="small" shape="round" (click)="prepnoutPridani()">
+        <ion-icon slot="start" name="add"></ion-icon>
+        Přidat strom
+      </ion-button>
+    </app-prazdny-stav>
+    }
 
     <div class="prepinac" role="group" aria-label="Barvit stromy podle">
       <button

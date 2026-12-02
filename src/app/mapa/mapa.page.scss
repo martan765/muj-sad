@@ -107,16 +107,16 @@
   pointer-events: none;
 }
 
+// karta s výzvou dole vlevo, vpravo nechává místo pro tlačítka zoomu
 .prazdny-sad {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 70%;
-  margin: 0;
-  transform: translate(-50%, -50%);
-  color: var(--ion-color-medium);
-  text-align: center;
-  pointer-events: none;
+  z-index: 3;
+  bottom: 12px;
+  left: 12px;
+  width: min(300px, calc(100% - 84px));
+  border-radius: var(--app-zaobleni);
+  background: color-mix(in srgb, var(--ion-background-color, #fff) 92%, transparent);
+  box-shadow: var(--app-stin);
 }
 
 /* --- Překryvné ovládání --- */
