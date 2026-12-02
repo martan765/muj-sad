@@ -23,6 +23,7 @@ export class SadService {
   private readonly aktivniIdState = signal<string | null>(null);
   private readonly initializedState = signal(false);
   private initializationPromise: Promise<void> | null = null;
+  private odberZmen: (() => void) | null = null;
 
   readonly sady = this.sadyState.asReadonly();
   readonly initialized = this.initializedState.asReadonly();
@@ -53,12 +54,14 @@ export class SadService {
   }
 
   initialize(): Promise<void> {
-    this.initializationPromise ??= this.load();
+    this.initializationPromise ??= this.load().then(() => this.sledovatZmeny());
     return this.initializationPromise;
   }
 
   // po přihlášení do jiného účtu se změní UID, takže data načteme znovu od začátku
   async znovuNacist(): Promise<void> {
+    this.odberZmen?.();
+    this.odberZmen = null;
     this.initializationPromise = null;
     this.initializedState.set(false);
     await this.initialize();
@@ -96,6 +99,12 @@ export class SadService {
         return mazany.poloha ? { ...bezPropojeni, poloha: mazany.poloha } : bezPropojeni;
       });
     this.sadyState.set(zbyle);
+    // sady, které o propojení přišly, musí do cloudu taky, jinak by se poloha po restartu ztratila
+    // (map nahoře vrací nezměněné sady jako tentýž objekt, takže změněné v původním poli nejsou)
+    await this.cloud.ulozit(
+      'sady',
+      zbyle.filter((sad) => !sady.includes(sad)),
+    );
     await this.cloud.smazat('sady', [id]);
 
     if (zbyle.length === 0) {
@@ -114,6 +123,18 @@ export class SadService {
     }
     this.aktivniIdState.set(id);
     await Preferences.set({ key: this.aktivniKey, value: id });
+  }
+
+  // Po načtení posloucháme změny, takže co se přidá na jiném zařízení, objeví se tu samo.
+  private async sledovatZmeny(): Promise<void> {
+    this.odberZmen?.();
+    try {
+      this.odberZmen = await this.cloud.sledovat<Sad>('sady', (polozky) =>
+        this.sadyState.set(polozky.sort(odNejstarsiho)),
+      );
+    } catch (error) {
+      console.error('Sledování sadů se nepodařilo spustit.', error);
+    }
   }
 
   // Prázdný cloud může znamenat tři věci: appka běžela dřív jen s Preferences (sady převezmeme),

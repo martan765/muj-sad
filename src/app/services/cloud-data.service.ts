@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import type { WriteBatch } from 'firebase/firestore';
-import { collection, doc, getDocs, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDocs, onSnapshot, writeBatch } from 'firebase/firestore';
 
 import { firestore } from '../firebase.client';
 
@@ -20,6 +20,18 @@ export class CloudDataService {
     const uid = await this.auth.uid();
     const snapshot = await getDocs(collection(firestore, 'users', uid, kolekce));
     return snapshot.docs.map((dokument) => dokument.data() as T);
+  }
+
+  // Živý posluchač – Firestore zavolá naZmenu hned s aktuálním obsahem a pak po každé změně,
+  // ať už z tohohle zařízení, nebo z jiného. Vrací funkci, která poslouchání ukončí.
+  async sledovat<T>(kolekce: Kolekce, naZmenu: (polozky: T[]) => void): Promise<() => void> {
+    const uid = await this.auth.uid();
+    return onSnapshot(
+      collection(firestore, 'users', uid, kolekce),
+      (snapshot) => naZmenu(snapshot.docs.map((dokument) => dokument.data() as T)),
+      // typicky po přihlášení do jiného účtu, starý posluchač pak už nemá práva
+      (error) => console.warn(`Sledování „${kolekce}“ skončilo.`, error),
+    );
   }
 
   async ulozit<T extends { id: string }>(kolekce: Kolekce, polozky: T[]): Promise<void> {

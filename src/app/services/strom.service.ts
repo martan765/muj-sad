@@ -16,6 +16,7 @@ export class StromService {
   private readonly stromyState = signal<Strom[]>([]);
   private readonly initializedState = signal(false);
   private initializationPromise: Promise<void> | null = null;
+  private odberZmen: (() => void) | null = null;
 
   readonly stromy = this.stromyState.asReadonly();
   readonly initialized = this.initializedState.asReadonly();
@@ -27,12 +28,14 @@ export class StromService {
   });
 
   initialize(): Promise<void> {
-    this.initializationPromise ??= this.load();
+    this.initializationPromise ??= this.load().then(() => this.sledovatZmeny());
     return this.initializationPromise;
   }
 
   // po přihlášení do jiného účtu se změní UID, takže data načteme znovu od začátku
   async znovuNacist(): Promise<void> {
+    this.odberZmen?.();
+    this.odberZmen = null;
     this.initializationPromise = null;
     this.initializedState.set(false);
     await this.initialize();
@@ -65,6 +68,18 @@ export class StromService {
       .map((strom) => strom.id);
     this.stromyState.update((stromy) => stromy.filter((strom) => strom.sadId !== sadId));
     await this.cloud.smazat('stromy', ids);
+  }
+
+  // Po načtení posloucháme změny, takže co se přidá na jiném zařízení, objeví se tu samo.
+  private async sledovatZmeny(): Promise<void> {
+    this.odberZmen?.();
+    try {
+      this.odberZmen = await this.cloud.sledovat<Strom>('stromy', (polozky) =>
+        this.stromyState.set(polozky.sort(odNejnovejsiho)),
+      );
+    } catch (error) {
+      console.error('Sledování stromů se nepodařilo spustit.', error);
+    }
   }
 
   private async load(): Promise<void> {
