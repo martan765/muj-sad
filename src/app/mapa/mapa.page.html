@@ -1,13 +1,5 @@
 <ion-header>
   <app-hlavicka nazev="Mapa">
-    @if (maSad()) {
-    <ion-button
-      [attr.aria-label]="maPolohu() ? 'Poloha sadu je uložená, aktualizovat z GPS' : 'Uložit polohu sadu z GPS'"
-      (click)="ulozitPolohu()"
-    >
-      <ion-icon slot="icon-only" [name]="maPolohu() ? 'location' : 'location-outline'"></ion-icon>
-    </ion-button>
-    }
     <ion-button aria-label="Naskenovat QR štítek stromu" (click)="skenovat()">
       <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
     </ion-button>

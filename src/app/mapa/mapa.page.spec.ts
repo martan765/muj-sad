@@ -277,7 +277,7 @@ describe('MapaPage', () => {
     }
   });
 
-  it('bez sadu schová mapu, GPS i tlačítko + a nabídne založení sadu', () => {
+  it('bez sadu schová mapu i tlačítko + a nabídne založení sadu', () => {
     bezSadu.set(true);
     const fixture = TestBed.createComponent(MapaPage);
     fixture.detectChanges();
@@ -286,7 +286,6 @@ describe('MapaPage', () => {
     expect(html.querySelector('app-bez-sadu')).not.toBeNull();
     expect(html.querySelector<HTMLElement>('.mapa')?.hidden).toBe(true);
     expect(html.querySelector('ion-fab')).toBeNull();
-    expect(html.querySelector('[aria-label*="GPS"]')).toBeNull();
   });
 
   it('legendu jde sbalit a znovu rozbalit', () => {

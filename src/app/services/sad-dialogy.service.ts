@@ -1,20 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import {
-  ActionSheetController,
-  AlertController,
-  LoadingController,
-  ModalController,
-  ToastController,
-} from '@ionic/angular';
+import { ActionSheetController, AlertController, ModalController, ToastController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { alertCircle, checkmarkCircle } from 'ionicons/icons';
 
 import { SadFormularComponent } from '../components/sad-formular/sad-formular.component';
-import type { Poloha, Sad } from '../models/sad';
-import { popisPolohy, popisRozmeru } from '../models/sad';
+import type { Sad } from '../models/sad';
+import { popisRozmeru } from '../models/sad';
 
-import { MapyCzService } from './mapy-cz.service';
-import { ChybaPolohy, PolohaService } from './poloha.service';
 import { SadService } from './sad.service';
 import { StromService } from './strom.service';
 import { UkolService } from './ukol.service';
@@ -33,9 +25,6 @@ export class SadDialogyService {
   private readonly alertController = inject(AlertController);
   private readonly modalController = inject(ModalController);
   private readonly toastController = inject(ToastController);
-  private readonly loadingController = inject(LoadingController);
-  private readonly polohaService = inject(PolohaService);
-  private readonly mapyCz = inject(MapyCzService);
 
   constructor() {
     addIcons({ alertCircle, checkmarkCircle });
@@ -129,55 +118,6 @@ export class SadDialogyService {
       await this.toast(`Sad „${sad.nazev}“ smazán`);
     }
     return smazano;
-  }
-
-  // tlačítko na mapě: uloží GPS telefonu jako pevnou polohu aktivního sadu
-  async ulozitAktualniPolohu(): Promise<boolean> {
-    const sad = this.sadService.aktivniSad();
-    if (!sad) {
-      return false;
-    }
-
-    const nacitani = await this.loadingController.create({ message: 'Zjišťuji polohu…' });
-    await nacitani.present();
-    let poloha: Poloha;
-    let adresa: string | null;
-    try {
-      poloha = await this.polohaService.aktualniPoloha();
-      adresa = await this.mapyCz.adresaZPolohy(poloha);
-    } catch (error) {
-      await this.toast(error instanceof ChybaPolohy ? error.message : 'Polohu se nepodařilo zjistit.', 'warning');
-      return false;
-    } finally {
-      await nacitani.dismiss();
-    }
-
-    const zdroj = sad.polohaZeSadu ? this.sadService.sady().find((s) => s.id === sad.polohaZeSadu) : undefined;
-    let poznamka = '';
-    if (zdroj) {
-      poznamka = ` Sad teď bere polohu ze sadu „${zdroj.nazev}“ - propojení se zruší.`;
-    } else if (sad.poloha) {
-      poznamka = ' Původní poloha se přepíše.';
-    }
-    const alert = await this.alertController.create({
-      header: `Uložit polohu sadu „${sad.nazev}“?`,
-      message: (adresa ? `${adresa} (${popisPolohy(poloha)}).` : popisPolohy(poloha)) + poznamka,
-      buttons: [
-        { text: 'Zrušit', role: 'cancel' },
-        { text: 'Uložit', role: 'confirm' },
-      ],
-    });
-    await alert.present();
-    const { role } = await alert.onDidDismiss();
-    if (role !== 'confirm') {
-      return false;
-    }
-
-    // stará adresa k nové poloze nepatří
-    const { polohaZeSadu: _, adresa: __, ...bezPropojeni } = sad;
-    await this.sadService.update({ ...bezPropojeni, poloha, ...(adresa && { adresa }) });
-    await this.toast('Poloha sadu uložena');
-    return true;
   }
 
   private async formular(sad?: Sad): Promise<Sad | null> {

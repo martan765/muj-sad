@@ -16,6 +16,7 @@ describe('OAplikaciPage', () => {
     expect(text).toContain('Martin Hábl');
     expect(text).toContain('Lukáš Šmach');
     expect(text).toContain('AP5PM');
+    expect(text).toContain('Mapy.com');
   });
 
   it('nabízí volbu světlého a tmavého vzhledu', () => {

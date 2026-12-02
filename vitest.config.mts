@@ -6,5 +6,8 @@ export default defineConfig({
     // Vitest's file-system module cache can then serve a stale bundle after a
     // non-spec file changes. Turn the cache off so reruns always test current code.
     fsModuleCache: false,
+    // každý soubor testů zvlášť - jinak se mocky Preferences a Firebase z různých souborů
+    // přepisovaly a testy náhodně padaly (hlavně při běhu všech najednou)
+    isolate: true,
   },
 });

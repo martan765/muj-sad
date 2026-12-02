@@ -16,7 +16,7 @@ import {
 
 import { REZIMY_VZHLEDU, VzhledService } from '../services/vzhled.service';
 
-export const VERZE_APLIKACE = '0.3.0';
+export const VERZE_APLIKACE = '0.6.2';
 
 @Component({
   selector: 'app-o-aplikaci',
@@ -49,6 +49,7 @@ export class OAplikaciPage {
     'Capacitor 8 - Preferences, Haptics, Barcode Scanner, Geolocation',
     'Firebase - anonymní přihlášení a Cloud Firestore',
     'HttpClient + Open-Meteo API - předpověď počasí',
+    'Mapy.com API + Leaflet - adresa a výběr místa sadu na mapě',
     'qrcode - generování QR štítků',
     'Vitest a Playwright - testy',
   ];
