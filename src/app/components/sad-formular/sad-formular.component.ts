@@ -23,7 +23,16 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, checkmark, close, locateOutline, locationOutline, remove, trashOutline } from 'ionicons/icons';
+import {
+  add,
+  checkmark,
+  close,
+  locateOutline,
+  locationOutline,
+  mapOutline,
+  remove,
+  trashOutline,
+} from 'ionicons/icons';
 
 import { LIMITY, stejnyNazev } from '../../models/limity';
 import type { Poloha, Sad } from '../../models/sad';
@@ -103,7 +112,7 @@ export class SadFormularComponent implements OnInit {
   poznamka = '';
 
   constructor() {
-    addIcons({ add, checkmark, close, locateOutline, locationOutline, remove, trashOutline });
+    addIcons({ add, checkmark, close, locateOutline, locationOutline, mapOutline, remove, trashOutline });
   }
 
   ngOnInit(): void {
@@ -161,6 +170,23 @@ export class SadFormularComponent implements OnInit {
     if (this.hledani() === text) {
       this.nalezeno.set(nalezeno);
     }
+  }
+
+  async vybratNaMape(): Promise<void> {
+    // mapa (Leaflet) se načte až tady, ať nezdržuje start aplikace
+    const { VyberMistaComponent } = await import('../vyber-mista/vyber-mista.component');
+    const modal = await this.modalController.create({
+      component: VyberMistaComponent,
+      componentProps: { poloha: this.poloha() },
+    });
+    await modal.present();
+    const { data, role } = await modal.onWillDismiss<Poloha>();
+    if (role !== 'confirm' || !data) {
+      return;
+    }
+    this.poloha.set(data);
+    this.adresa.set(null);
+    this.adresa.set(await this.mapyCz.adresaZPolohy(data));
   }
 
   vybratMisto(misto: NalezeneMisto): void {

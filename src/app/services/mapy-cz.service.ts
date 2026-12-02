@@ -9,6 +9,10 @@ import { textAdresy } from '../utils/adresa';
 
 export const MAPY_CZ_URL = 'https://api.mapy.cz/v1';
 const TIMEOUT_MS = 8000;
+export type PodkladMapy = 'basic' | 'aerial';
+// podmínky Mapy.cz chtějí na mapě jejich logo s odkazem
+export const LOGO_MAPY_CZ = 'https://api.mapy.cz/img/api/logo.svg';
+
 // kratší text by vracel celé Česko
 export const HLEDAT_OD_ZNAKU = 3;
 
@@ -30,6 +34,11 @@ export class MapyCzService {
 
   // bez klíče se funkce s mapou a adresami jen schovají
   readonly maKlic = this.apiKey.length > 0;
+
+  // dlaždice pro Leaflet: basic = běžná mapa, aerial = letecká (na sad je z ní vidět nejvíc)
+  dlazdice(podklad: PodkladMapy): string {
+    return `${MAPY_CZ_URL}/maptiles/${podklad}/256/{z}/{x}/{y}?apikey=${this.apiKey}`;
+  }
 
   // „Nad Ovčírnou 36“ → adresy a místa, která tomu odpovídají (nejvýš 5)
   async hledat(text: string): Promise<NalezeneMisto[]> {

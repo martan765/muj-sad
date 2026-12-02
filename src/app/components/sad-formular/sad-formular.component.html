@@ -142,6 +142,12 @@
             </ion-list>
           }
         }
+        @if (lzeHledat) {
+          <ion-button expand="block" fill="outline" class="na-mape" (click)="vybratNaMape()">
+            <ion-icon slot="start" name="map-outline"></ion-icon>
+            Vybrat na mapě
+          </ion-button>
+        }
         <ion-button expand="block" fill="outline" [disabled]="hledamPolohu()" (click)="pouzitAktualniPolohu()">
           @if (hledamPolohu()) {
             <ion-spinner slot="start" name="crescent"></ion-spinner>
@@ -153,7 +159,8 @@
         </ion-button>
         <p class="napoveda">
           @if (lzeHledat) {
-            Adresu najdete i z domova. Tlačítko vezme polohu telefonu, takže stůjte přímo v sadu.
+            Adresu najdete nebo místo označíte na mapě i z domova. Tlačítko s GPS vezme polohu telefonu, takže s ním
+            stůjte přímo v sadu.
           } @else {
             Stůjte přímo v sadu, poloha se vezme z telefonu.
           }
