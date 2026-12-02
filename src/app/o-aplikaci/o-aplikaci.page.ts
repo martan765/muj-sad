@@ -42,15 +42,15 @@ export class OAplikaciPage {
   readonly rezimy = REZIMY_VZHLEDU;
   readonly verze = VERZE_APLIKACE;
 
-  readonly autori = ['DaLuk', 'martan765'];
+  readonly autori = ['martan765', 'DaLuk'];
 
   readonly technologie = [
     'Ionic 9 + Angular 22 (standalone komponenty, signály)',
-    'Capacitor 8 – Preferences, Haptics, Barcode Scanner, Geolocation',
-    'Firebase – anonymní přihlášení a Cloud Firestore',
-    'HttpClient + Open-Meteo API – předpověď počasí',
-    'qrcode – generování QR štítků',
-    'Vitest a Playwright – testy',
+    'Capacitor 8 - Preferences, Haptics, Barcode Scanner, Geolocation',
+    'Firebase - anonymní přihlášení a Cloud Firestore',
+    'HttpClient + Open-Meteo API - předpověď počasí',
+    'qrcode - generování QR štítků',
+    'Vitest a Playwright - testy',
   ];
 
   async zmenitVzhled(event: CustomEvent<{ value?: string | number }>): Promise<void> {
