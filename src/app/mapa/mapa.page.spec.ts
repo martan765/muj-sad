@@ -29,6 +29,7 @@ describe('MapaPage', () => {
   let page: MapaPage;
   let stromy: ReturnType<typeof signal<Strom[]>>;
   let aktivniSad: ReturnType<typeof signal<Sad | null>>;
+  let bezSadu: ReturnType<typeof signal<boolean>>;
   const update = vi.fn().mockResolvedValue(undefined);
   const pridat = vi.fn().mockResolvedValue(null);
   const detail = vi.fn().mockResolvedValue(undefined);
@@ -38,6 +39,7 @@ describe('MapaPage', () => {
     vi.clearAllMocks();
     stromy = signal([IDARED, BEZ_MISTA]);
     aktivniSad = signal<Sad | null>(SAD);
+    bezSadu = signal(false);
     TestBed.configureTestingModule({
       providers: [
         provideIonicAngular(),
@@ -56,7 +58,7 @@ describe('MapaPage', () => {
           useValue: {
             aktivniSad,
             aktivniSadId: signal('sad-1'),
-            bezSadu: signal(false),
+            bezSadu,
             polohaAktivnihoSadu: signal(null),
             update: updateSadu,
             sady: signal([SAD]),
@@ -271,6 +273,18 @@ describe('MapaPage', () => {
       const popis = t.getAttribute('aria-label') ?? t.textContent?.trim();
       expect(popis, t.outerHTML.slice(0, 80)).toBeTruthy();
     }
+  });
+
+  it('bez sadu schová mapu, GPS i tlačítko + a nabídne založení sadu', () => {
+    bezSadu.set(true);
+    const fixture = TestBed.createComponent(MapaPage);
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+
+    expect(html.querySelector('app-bez-sadu')).not.toBeNull();
+    expect(html.querySelector<HTMLElement>('.mapa')?.hidden).toBe(true);
+    expect(html.querySelector('ion-fab')).toBeNull();
+    expect(html.querySelector('[aria-label*="GPS"]')).toBeNull();
   });
 
   it('legendu jde sbalit a znovu rozbalit', () => {
