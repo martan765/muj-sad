@@ -42,9 +42,24 @@ export class SadDialogyService {
           data: { akce: 'vybrat', id: sad.id } satisfies VolbaSadu,
         })),
         { text: '+ Nový sad', data: { akce: 'novy' } satisfies VolbaSadu },
-        ...(aktivni ? [{ text: `Upravit „${aktivni.nazev}“`, data: { akce: 'upravit' } satisfies VolbaSadu }] : []),
         ...(aktivni
-          ? [{ text: `Smazat „${aktivni.nazev}“`, role: 'destructive', data: { akce: 'smazat' } satisfies VolbaSadu }]
+          ? [
+              {
+                text: `Upravit „${aktivni.nazev}“`,
+                cssClass: 'akce-upravit',
+                data: { akce: 'upravit' } satisfies VolbaSadu,
+              },
+            ]
+          : []),
+        ...(aktivni
+          ? [
+              {
+                text: `Smazat „${aktivni.nazev}“`,
+                role: 'destructive',
+                cssClass: 'akce-smazat',
+                data: { akce: 'smazat' } satisfies VolbaSadu,
+              },
+            ]
           : []),
         { text: 'Zrušit', role: 'cancel' },
       ],
