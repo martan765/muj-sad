@@ -141,6 +141,21 @@ ion-fab-button {
   }
 }
 
+// Výběr sadu - úprava a smazání barevně odlišené (Android destructive nebarví)
+ion-action-sheet .akce-upravit {
+  --button-color: var(--app-upravit);
+  --button-color-activated: var(--app-upravit);
+  --button-color-focused: var(--app-upravit);
+  --button-color-hover: var(--app-upravit);
+}
+
+ion-action-sheet .akce-smazat {
+  --button-color: var(--ion-color-danger);
+  --button-color-activated: var(--ion-color-danger);
+  --button-color-focused: var(--ion-color-danger);
+  --button-color-hover: var(--ion-color-danger);
+}
+
 // Viditelný rámeček při ovládání klávesnicí u vlastních tlačítek (ion-* to mají samy)
 button:focus-visible {
   outline: 2px solid var(--ion-color-primary);

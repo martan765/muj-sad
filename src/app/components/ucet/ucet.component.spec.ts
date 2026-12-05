@@ -48,7 +48,7 @@ describe('UcetComponent', () => {
 
     await component.odeslat();
 
-    expect(component.chyba()).toBe('Vyplň e-mail i heslo.');
+    expect(component.chyba()).toBe('Vyplňte e-mail i heslo.');
     expect(ucet.registrovat).not.toHaveBeenCalled();
   });
 
@@ -93,6 +93,6 @@ describe('UcetComponent', () => {
     await component.zapomenuteHeslo();
 
     expect(ucet.obnovitHeslo).not.toHaveBeenCalled();
-    expect(component.chyba()).toContain('Napiš svůj e-mail');
+    expect(component.chyba()).toContain('Napište svůj e-mail');
   });
 });

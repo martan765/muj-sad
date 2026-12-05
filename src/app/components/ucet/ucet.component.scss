@@ -4,10 +4,12 @@
   padding: 16px 16px 24px;
 }
 
+// odstup od záložek, jinak jejich podtržení na Androidu zakrývá popisek E-mail
 form {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  margin-top: 16px;
 }
 
 .info {
