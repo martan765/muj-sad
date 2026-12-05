@@ -90,14 +90,14 @@ export class UcetComponent {
   async odeslat(): Promise<void> {
     const email = this.email.trim();
     if (!email || !this.heslo) {
-      this.chyba.set('Vyplň e-mail i heslo.');
+      this.chyba.set('Vyplňte e-mail i heslo.');
       return;
     }
 
     await this.provest(async () => {
       if (this.rezim() === 'registrace') {
         await this.ucet.registrovat(email, this.heslo);
-        await this.toast('Účet vytvořen, sad máš uložený v něm');
+        await this.toast('Účet vytvořen, sad máte uložený v něm');
       } else {
         await this.ucet.prihlasit(email, this.heslo);
         await this.toast('Přihlášeno');
@@ -110,20 +110,20 @@ export class UcetComponent {
   async zapomenuteHeslo(): Promise<void> {
     const email = this.email.trim();
     if (!email) {
-      this.chyba.set('Napiš svůj e-mail a klikni na „Zapomenuté heslo?“ znovu.');
+      this.chyba.set('Napište svůj e-mail a klikněte na „Zapomenuté heslo?“ znovu.');
       return;
     }
     await this.provest(async () => {
       await this.ucet.obnovitHeslo(email);
       // Firebase z bezpečnostních důvodů neprozradí, jestli účet existuje
-      await this.toast('Pokud účet existuje, přišel ti e-mail s odkazem na nové heslo');
+      await this.toast('Pokud účet existuje, přišel vám e-mail s odkazem na nové heslo');
     });
   }
 
   async odhlasit(): Promise<void> {
     const alert = await this.alertController.create({
       header: 'Odhlásit se?',
-      message: 'Data zůstanou v účtu. Na tomhle zařízení začneš s prázdným sadem, dokud se znovu nepřihlásíš.',
+      message: 'Data zůstanou v účtu. Na tomto zařízení začnete s prázdným sadem, dokud se znovu nepřihlásíte.',
       buttons: [
         { text: 'Zrušit', role: 'cancel' },
         { text: 'Odhlásit', role: 'destructive' },

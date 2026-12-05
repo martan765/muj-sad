@@ -18,8 +18,8 @@
         <ion-icon class="logo" name="leaf" aria-hidden="true"></ion-icon>
         <h1>Můj sad</h1>
         <p>
-          Vytvoř si účet a tvůj sad bude v bezpečí i na dalších zařízeních. Nebo začni rovnou bez účtu, založit si ho
-          můžeš kdykoli později přes ikonku vpravo nahoře.
+          Vytvořte si účet a váš sad bude v bezpečí i na dalších zařízeních. Nebo začněte rovnou bez účtu, založit si ho
+          můžete kdykoli později přes ikonku vpravo nahoře.
         </p>
       </div>
     }
@@ -34,16 +34,11 @@
         </ion-segment-button>
       </ion-segment>
 
-      @if (rezim() === 'registrace' && !uvitani) {
-        <p class="info">
-          Teď appku používáš bez účtu, data jsou uložená jen pro tohle zařízení. Po vytvoření účtu všechno zůstane a
-          uvidíš to i na jiném telefonu.
-        </p>
-      } @else if (maData()) {
+      @if (rezim() === 'prihlaseni' && maData()) {
         <p class="info varovani">
           <ion-icon name="warning-outline" aria-hidden="true"></ion-icon>
-          Po přihlášení uvidíš data z účtu. Co máš teď na tomhle zařízení bez účtu, se do něj nepřenese. Pokud o to
-          nechceš přijít, vytvoř si radši nový účet.
+          Po přihlášení uvidíte data z účtu. Co máte teď na tomto zařízení bez účtu, se do něj nepřenese. Pokud o to
+          nechcete přijít, vytvořte si raději nový účet.
         </p>
       }
 
@@ -64,7 +59,7 @@
           label="Heslo"
           labelPlacement="stacked"
           fill="outline"
-          [helperText]="rezim() === 'registrace' ? 'Aspoň 6 znaků' : ''"
+          [helperText]="rezim() === 'registrace' ? 'Aspoň 6 znaků' : ' '"
           [(ngModel)]="heslo"
           name="heslo"
         >
@@ -84,11 +79,14 @@
         </ion-button>
       </form>
 
+      <!-- Zapomenuté heslo zatím skryté - odesílání e-mailů ve Firebase není rozjeté (šablona, odesílatel).
+        Logika v zapomenuteHeslo() zůstává, stačí tlačítko odkomentovat.
       @if (rezim() === 'prihlaseni') {
         <ion-button class="zapomenute" fill="clear" size="small" [disabled]="pracuji()" (click)="zapomenuteHeslo()">
           Zapomenuté heslo?
         </ion-button>
       }
+      -->
 
       @if (uvitani) {
         <div class="bez-uctu">
@@ -105,7 +103,7 @@
         <h2>{{ auth.uzivatel()?.email }}</h2>
         <p class="info">
           <ion-icon name="cloud-done-outline" aria-hidden="true"></ion-icon>
-          Sady, stromy i úkoly se ukládají do účtu. Na jiném zařízení se přihlas stejným e-mailem a uvidíš je tam.
+          Sady, stromy i úkoly se ukládají do účtu. Na jiném zařízení se přihlaste stejným e-mailem a uvidíte je tam.
         </p>
       </div>
 

@@ -7,8 +7,8 @@ describe('zpravaChyby', () => {
   });
 
   it('na neznámou chybu vrátí obecnou zprávu', () => {
-    expect(zpravaChyby({ code: 'auth/neco-noveho' })).toBe('Něco se pokazilo. Zkus to prosím znovu.');
-    expect(zpravaChyby(new Error('bum'))).toBe('Něco se pokazilo. Zkus to prosím znovu.');
-    expect(zpravaChyby(null)).toBe('Něco se pokazilo. Zkus to prosím znovu.');
+    expect(zpravaChyby({ code: 'auth/neco-noveho' })).toBe('Něco se pokazilo. Zkuste to prosím znovu.');
+    expect(zpravaChyby(new Error('bum'))).toBe('Něco se pokazilo. Zkuste to prosím znovu.');
+    expect(zpravaChyby(null)).toBe('Něco se pokazilo. Zkuste to prosím znovu.');
   });
 });
