@@ -40,7 +40,7 @@ export class MapyCzService {
     return `${MAPY_CZ_URL}/maptiles/${podklad}/256/{z}/{x}/{y}?apikey=${this.apiKey}`;
   }
 
-  // „Nad Ovčírnou 36“ → adresy a místa, která tomu odpovídají (nejvýš 5)
+  // „Nad Stráněmi 45“ → adresy a místa, která tomu odpovídají (nejvýš 5)
   async hledat(text: string): Promise<NalezeneMisto[]> {
     const dotaz = text.trim();
     if (!this.maKlic || dotaz.length < HLEDAT_OD_ZNAKU) {
@@ -58,7 +58,7 @@ export class MapyCzService {
     }
   }
 
-  // GPS → „Nad Ovčírnou 3685, Zlín“; null, když adresa není nebo API nejde
+  // GPS → „Nad Stráněmi 4511, Zlín“; null, když adresa není nebo API nejde
   async adresaZPolohy(poloha: Poloha): Promise<string | null> {
     if (!this.maKlic) {
       return null;

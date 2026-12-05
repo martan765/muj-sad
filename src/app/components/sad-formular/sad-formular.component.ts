@@ -129,7 +129,7 @@ export class SadFormularComponent implements OnInit {
     this.zdrojPolohy.set(this.sad.polohaZeSadu ?? '');
   }
 
-  // tlačítka − a + u rozměru, po celých metrech
+  // tlačítka - a + u rozměru, po celých metrech
   zmenit(pole: 'sirka' | 'vyska', krok: number): void {
     const nove = Math.round(Number(this[pole] ?? 0) + krok);
     this[pole] = Math.min(Math.max(nove, ROZMER_SADU.min), ROZMER_SADU.max);

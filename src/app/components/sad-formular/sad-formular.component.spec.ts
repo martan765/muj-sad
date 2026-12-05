@@ -5,6 +5,7 @@ import { vi } from 'vitest';
 
 import { LIMITY } from '../../models/limity';
 import type { Sad } from '../../models/sad';
+import { MapyCzService } from '../../services/mapy-cz.service';
 import { ChybaPolohy, PolohaService } from '../../services/poloha.service';
 import { SadService } from '../../services/sad.service';
 
@@ -14,6 +15,8 @@ describe('SadFormularComponent', () => {
   const dismiss = vi.fn().mockResolvedValue(true);
   const aktualniPoloha = vi.fn();
   const toastCreate = vi.fn().mockResolvedValue({ present: () => Promise.resolve() });
+  // bez mocku by test po GPS volal skutečné Mapy.cz a při pomalé síti padal na timeout
+  const adresaZPolohy = vi.fn();
   const SOUSED: Sad = {
     id: 'soused',
     nazev: 'Za domem',
@@ -25,12 +28,14 @@ describe('SadFormularComponent', () => {
 
   function vytvorit(): SadFormularComponent {
     vi.clearAllMocks();
+    adresaZPolohy.mockResolvedValue('Nad Stráněmi 4511, Zlín');
     TestBed.configureTestingModule({
       providers: [
         provideIonicAngular(),
         { provide: ModalController, useValue: { dismiss } },
         { provide: ToastController, useValue: { create: toastCreate } },
         { provide: PolohaService, useValue: { aktualniPoloha } },
+        { provide: MapyCzService, useValue: { maKlic: true, adresaZPolohy, hledat: vi.fn().mockResolvedValue([]) } },
         { provide: SadService, useValue: { sady: signal([SOUSED]) } },
       ],
     });
@@ -39,7 +44,7 @@ describe('SadFormularComponent', () => {
     return fixture.componentInstance;
   }
 
-  it('tlačítka − a + mění rozměr po metru a drží ho v rozsahu 1-500', () => {
+  it('tlačítka - a + mění rozměr po metru a drží ho v rozsahu 1-500', () => {
     const component = vytvorit();
 
     component.zmenit('sirka', 1);
@@ -104,6 +109,7 @@ describe('SadFormularComponent', () => {
 
     await component.pouzitAktualniPolohu();
     expect(component.popisPolohy(component.poloha()!)).toBe('49,22654° s. š., 17,66701° v. d.');
+    expect(component.adresa()).toBe('Nad Stráněmi 4511, Zlín');
 
     component.ulozit();
     expect(dismiss.mock.calls[0][0]).toMatchObject({ poloha: { lat: 49.22654, lng: 17.66701 } });

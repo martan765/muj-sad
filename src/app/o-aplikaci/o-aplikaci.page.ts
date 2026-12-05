@@ -16,7 +16,7 @@ import {
 
 import { REZIMY_VZHLEDU, VzhledService } from '../services/vzhled.service';
 
-export const VERZE_APLIKACE = '0.6.2';
+export const VERZE_APLIKACE = '1.0.0';
 
 @Component({
   selector: 'app-o-aplikaci',

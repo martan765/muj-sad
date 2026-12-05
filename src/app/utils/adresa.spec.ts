@@ -8,7 +8,7 @@ function polozka(name: string, location: string): MapyCzPolozka {
 
 describe('textAdresy', () => {
   it('spojí ulici s obcí a vynechá Česko', () => {
-    expect(textAdresy(polozka('Nad Ovčírnou 3685', 'Zlín, Česko'))).toBe('Nad Ovčírnou 3685, Zlín');
+    expect(textAdresy(polozka('Nad Stráněmi 4511', 'Zlín, Česko'))).toBe('Nad Stráněmi 4511, Zlín');
   });
 
   it('obec se neopakuje dvakrát', () => {

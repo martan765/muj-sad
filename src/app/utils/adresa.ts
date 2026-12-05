@@ -1,6 +1,6 @@
 import type { MapyCzPolozka } from '../models/mapy-cz';
 
-// „Nad Ovčírnou 3685“ + „Zlín, Česko“ → „Nad Ovčírnou 3685, Zlín“
+// „Nad Stráněmi 4511“ + „Zlín, Česko“ → „Nad Stráněmi 4511, Zlín“
 // u obce samotné („Zlín“ + „Česko“) zůstane jen „Zlín“
 export function textAdresy(polozka: MapyCzPolozka): string {
   const misto = polozka.location
