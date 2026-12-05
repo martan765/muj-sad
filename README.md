@@ -1,79 +1,90 @@
 # Můj sad
 
-Mobilní aplikace pro evidenci ovocných stromů v sadu. Závěrečný projekt předmětu AP5PM
-(Programování mobilních aplikací), Univerzita Tomáše Bati ve Zlíně, Fakulta aplikované informatiky.
+Aplikace na evidenci ovocných stromů v sadu. Závěrečný projekt z AP5PM na FAI UTB.
 
 Autoři: Martin Hábl, Lukáš Šmach
 
-## Funkce
+## Co umí
 
-- **Více sadů** - každý sad má název, rozměry, poznámku a polohu. Sad jde smazat i poslední.
-- **Mapa sadu** - stromy jako obdélníčky ve skutečném měřítku, posun a přiblížení prsty, přidání
-  stromu klepnutím, přesun dlouhým podržením (s vibrací), změna rozměrů sadu tažením, barvení
-  podle druhu nebo stavu, měřítko a mřížka po metrech.
-- **Stromy** - seznam s hledáním (i bez diakritiky) a filtrem podle druhu, detail stromu s QR
-  štítkem, skenování QR kamerou.
-- **Úkoly** - řez, postřik, sklizeň… k sadu nebo ke konkrétnímu stromu, rozdělené podle termínu,
-  odznak s počtem úkolů po termínu.
-- **Přehled** - statistiky sadu, nejbližší úkoly, stromy vyžadující pozornost, stáří stromů.
-- **Počasí** - 7denní předpověď z Open-Meteo pro polohu sadu a varování před mrazem.
-- **Poloha sadu** - z GPS telefonu, hledáním adresy nebo výběrem na mapě (Mapy.com).
-- **Účet a cloud** - data ve Firebase (Cloud Firestore), anonymní přihlášení nebo účet s e-mailem,
-  živá synchronizace mezi zařízeními, offline režim.
-- **Vzhled** - světlý a tmavý režim, prázdné stavy, animace, přístupnost (popisy pro čtečku,
-  dotykové plochy 44 px).
+- více sadů s rozměry a polohou
+- mapa sadu, kam se klepnutím přidávají stromy a dají se přesouvat
+- seznam stromů s hledáním a filtrem, QR štítky a jejich skenování
+- úkoly (řez, postřik, sklizeň...) k sadu nebo ke stromu
+- přehled se statistikami a předpověď počasí s varováním před mrazem
+- poloha sadu z GPS, podle adresy nebo z mapy
+- účet a data ve Firebase, funguje i offline
+- světlý a tmavý režim
 
 ## Technologie
 
-Ionic 9, Angular 22 (standalone komponenty, signály), Capacitor 8 (Preferences, Haptics,
-Barcode Scanner, Geolocation), Firebase (Auth, Firestore), Open-Meteo API, Mapy.com API + Leaflet,
-Vitest a Playwright.
+Ionic 9, Angular 22, Capacitor 8, Firebase (Auth, Firestore), Open-Meteo, Mapy.com + Leaflet,
+testy ve Vitestu a Playwrightu.
 
-## Spuštění na webu
+## Spuštění
 
-Potřeba je Node.js 26.
+Potřeba je Node.js a Ionic CLI (`npm install -g @ionic/cli`).
 
 ```bash
 npm install
-npm start
+ionic serve
 ```
 
-Aplikace poběží na <http://localhost:4200>.
+## Android
 
-## Sestavení pro Android
-
-Potřeba je Android Studio s Android SDK Platform 36 (v SDK Manageru i Build-Tools, Platform-Tools
-a Command-line Tools). Postup podle CV6 a bonusového cvičení PhotoGallery:
+Potřeba je Android Studio (SDK 36) a JDK 21+. Android Studio má JDK v sobě, takže z něj se to
+sestaví samo.
 
 ```bash
 ionic build
 npx cap sync android
-npx cap open android      # otevře projekt v Android Studiu
+npx cap open android
 ```
 
-Debug APK z příkazové řádky (Windows):
+Nebo APK přímo z příkazové řádky:
 
 ```powershell
-Set-Location android
+cd android
 .\gradlew.bat assembleDebug
-Set-Location ..
 ```
 
-Výsledek: `android/app/build/outputs/apk/debug/app-debug.apk`
+APK je pak v `android/app/build/outputs/apk/debug/app-debug.apk`. Pokud máš v systému starší Javu,
+nastav předtím `JAVA_HOME` na `C:\Program Files\Android\Android Studio\jbr`.
 
-`npx cap add android` se spouští jen jednou - adresář `android/` je v repozitáři. Po každé změně
-v `src/` znovu `ionic build` a `npx cap sync android`.
-
-## Testy a kontrola kódu
+## Testy
 
 ```bash
-npm run test:unit   # unit testy (Vitest)
-npm run test:e2e    # e2e testy (Playwright)
-npm run lint        # ESLint + Prettier
+npm run test:unit
+npm run test:e2e
+npm run lint
 ```
 
 ## Klíče
 
-Konfigurace Firebase a API klíč Mapy.com jsou v `src/environments/`. Oba klíče jsou veřejné
-klientské klíče (aplikace je posílá z prohlížeče), data chrání přihlášení a pravidla Firestore
-(`firestore.rules`). Klíč Mapy.com je dobré mít v konzoli Mapy.com omezený na povolené adresy.
+Klíče k Firebase a Mapy.com jsou v `src/environments/`. Jsou to veřejné klíče, data chrání
+přihlášení a pravidla ve `firestore.rules`.
+
+## Kdo co dělal
+
+Každý jsme dělali na svých částech ve vlastních větvích a pak to spojovali přes pull requesty.
+
+Martin Hábl
+
+- první verze aplikace, na které jsme pak oba stavěli
+- založení projektu a navigace mezi záložkami
+- stromy - přidání a úprava, seznam s hledáním a filtrem, detail stromu
+- QR štítky ke stromům a skenování kamerou
+- mapa sadu - posun a zoom prsty, přidání stromu klepnutím, přesouvání stromů
+- Firebase - přihlášení, databáze a pravidla pro přístup k datům
+- offline režim, převod starých dat do cloudu a synchronizace mezi zařízeními
+- účet s e-mailem a testy k tomu
+
+Lukáš Šmach
+
+- více sadů - přidání, úprava, přepínání, mazání a změna rozměrů i tažením na mapě
+- úkoly k sadu nebo ke stromu
+- přehled se statistikami a nejbližšími úkoly
+- počasí z Open-Meteo a upozornění na mráz
+- poloha sadu z GPS, podle adresy nebo z mapy (Mapy.com)
+- vzhled - barvy, tmavý režim, prázdné stavy, animace a přístupnost
+- validace formulářů a testy k tomu
+- sestavení pro Android, ikona a úvodní obrazovka
