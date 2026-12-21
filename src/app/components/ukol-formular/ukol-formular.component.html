@@ -72,6 +72,39 @@
     </section>
 
     <section class="sekce">
+      <h2 class="sekce-nadpis">Opakování</h2>
+      <div class="opakovani" role="radiogroup" aria-label="Opakování úkolu">
+        <button
+          type="button"
+          role="radio"
+          class="volba typ ion-activatable"
+          [class.vybrano]="!opakovani()"
+          [attr.aria-checked]="!opakovani()"
+          (click)="opakovani.set(undefined)"
+        >
+          Neopakovat
+          <ion-ripple-effect></ion-ripple-effect>
+        </button>
+        @for (o of volbyOpakovani; track $index) {
+          <button
+            type="button"
+            role="radio"
+            class="volba typ ion-activatable"
+            [class.vybrano]="stejneOpakovani(opakovani(), o)"
+            [attr.aria-checked]="stejneOpakovani(opakovani(), o)"
+            (click)="opakovani.set(o)"
+          >
+            {{ popisOpakovani(o) }}
+            <ion-ripple-effect></ion-ripple-effect>
+          </button>
+        }
+      </div>
+      @if (opakovani()) {
+        <p class="napoveda">Po odškrtnutí se sám naplánuje další termín.</p>
+      }
+    </section>
+
+    <section class="sekce">
       <h2 class="sekce-nadpis">Strom <span class="nepovinne">nepovinné</span></h2>
       <ion-select
         aria-label="Strom"
@@ -82,8 +115,8 @@
         name="strom"
       >
         <ion-select-option value="">Celý sad</ion-select-option>
-        @for (s of stromy; track s.id) {
-          <ion-select-option [value]="s.id">{{ s.druh }} {{ s.odruda }}</ion-select-option>
+        @for (p of stromy(); track p.strom.id) {
+          <ion-select-option [value]="p.strom.id">{{ p.popis }}</ion-select-option>
         }
       </ion-select>
     </section>

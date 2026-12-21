@@ -95,6 +95,42 @@ describe('UkolService', () => {
     expect(ulozene()[0]).not.toHaveProperty('hotovoDne');
   });
 
+  it('odškrtnutí opakovaného úkolu naplánuje další termín', async () => {
+    await service.add(ukol('postrik', { typ: 'Postřik', termin: dnes, opakovani: { kazdych: 14, jednotka: 'den' } }));
+
+    const vysledek = await service.prepnoutHotovo('postrik');
+
+    const dalsi = vysledek?.dalsi;
+    expect(dalsi).toMatchObject({ typ: 'Postřik', termin: pridatDny(dnes, 14), hotovo: false });
+    expect(dalsi).not.toHaveProperty('hotovoDne');
+    expect(dalsi?.opakovani).toEqual({ kazdych: 14, jednotka: 'den' });
+    expect(vysledek?.ukol).toMatchObject({ hotovo: true, navazujiciId: dalsi?.id });
+    expect(ulozene()).toHaveLength(2);
+    expect(service.ukoly().find((u) => u.id === dalsi?.id)).toBeDefined();
+  });
+
+  it('vrácení odškrtnutí smaže naplánovaný další termín', async () => {
+    await service.add(ukol('rez', { opakovani: { kazdych: 1, jednotka: 'rok' } }));
+    const dalsiId = (await service.prepnoutHotovo('rez'))?.dalsi?.id;
+
+    await service.prepnoutHotovo('rez');
+
+    expect(service.ukoly().map((u) => u.id)).toEqual(['rez']);
+    expect(ulozene().map((u) => u.id)).toEqual(['rez']);
+    expect(service.ukoly()[0]).not.toHaveProperty('navazujiciId');
+    expect(dalsiId).toBeDefined();
+  });
+
+  it('hotový navazující úkol se při vrácení nesmaže', async () => {
+    await service.add(ukol('rez', { opakovani: { kazdych: 7, jednotka: 'den' } }));
+    const dalsiId = (await service.prepnoutHotovo('rez'))!.dalsi!.id;
+    await service.prepnoutHotovo(dalsiId);
+
+    await service.prepnoutHotovo('rez');
+
+    expect(service.ukoly().some((u) => u.id === dalsiId)).toBe(true);
+  });
+
   it('se stromem se smažou jen jeho úkoly a jdou vrátit', async () => {
     await service.add(ukol('sad'));
     await service.add(ukol('s1', { stromId: 'strom-1' }));

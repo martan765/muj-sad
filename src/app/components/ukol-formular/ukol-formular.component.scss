@@ -48,6 +48,18 @@
   }
 }
 
+.opakovani {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.napoveda {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  color: var(--ion-color-medium);
+}
+
 ion-datetime-button::part(native) {
   min-height: 44px;
   padding: 0 16px;

@@ -27,6 +27,7 @@ import {
   informationCircleOutline,
   locationOutline,
   medkitOutline,
+  warningOutline,
   waterOutline,
 } from 'ionicons/icons';
 
@@ -45,7 +46,10 @@ import { SadService } from '../services/sad.service';
 import { StromDialogyService } from '../services/strom-dialogy.service';
 import { StromService } from '../services/strom.service';
 import { UkolService } from '../services/ukol.service';
+import { ZaznamDialogyService } from '../services/zaznam-dialogy.service';
+import { ZaznamService } from '../services/zaznam.service';
 import { ceskeDatum, formatDate } from '../utils/datum';
+import { popisyStromu } from '../utils/popis-stromu';
 import {
   nejblizsiUkoly,
   nejstarsiStrom,
@@ -58,6 +62,21 @@ import {
   vymera,
 } from '../utils/statistiky';
 import { popisTerminu } from '../utils/terminy';
+import {
+  aktivniLhuty,
+  hlavniJednotka,
+  nejvicSklizne,
+  popisMnozstvi,
+  popisSouctu,
+  sklizenPodleRoku,
+} from '../utils/zaznamy';
+
+export interface RadekSklizne {
+  rok: number;
+  // pruh v hlavní jednotce, 0-1 vůči nejlepšímu roku
+  podil: number;
+  popis: string;
+}
 
 @Component({
   selector: 'app-prehled',
@@ -89,8 +108,11 @@ export class PrehledPage implements OnInit {
   readonly ukolService = inject(UkolService);
   private readonly dialogy = inject(StromDialogyService);
   private readonly sadDialogy = inject(SadDialogyService);
+  readonly zaznamService = inject(ZaznamService);
+  private readonly zaznamDialogy = inject(ZaznamDialogyService);
 
   readonly barvyDruhu = BARVY_DRUHU;
+  readonly ceskeDatum = ceskeDatum;
   readonly dnes = formatDate(new Date());
 
   readonly sad = this.sadService.aktivniSad;
@@ -114,6 +136,36 @@ export class PrehledPage implements OnInit {
     return roky === null ? '' : popisLet(roky);
   });
 
+  private readonly zaznamy = this.zaznamService.zaznamyAktivnihoSadu;
+  readonly lhuty = computed(() => aktivniLhuty(this.zaznamy(), this.dnes));
+  readonly jednotkaSklizne = computed(() => hlavniJednotka(this.zaznamy()));
+  readonly sklizen = computed<RadekSklizne[]>(() => {
+    const jednotka = this.jednotkaSklizne();
+    const roky = sklizenPodleRoku(this.zaznamy());
+    const vHlavni = (r: (typeof roky)[number]): number => r.soucty.find((s) => s.jednotka === jednotka)?.mnozstvi ?? 0;
+    const nejvic = Math.max(...roky.map(vHlavni), 0);
+    return roky.map((r) => ({ rok: r.rok, podil: nejvic ? vHlavni(r) / nejvic : 0, popis: popisSouctu(r.soucty) }));
+  });
+  // nejlepší stromy v posledním roce, kdy se sklízelo
+  readonly nejlepsiStromy = computed(() => {
+    const jednotka = this.jednotkaSklizne();
+    const rok = this.sklizen()[0]?.rok;
+    if (!jednotka || !rok) {
+      return { rok: null, stromy: [] };
+    }
+    const stromy = new Map(this.stromy().map((s) => [s.id, s]));
+    return {
+      rok,
+      stromy: nejvicSklizne(this.zaznamy(), rok, jednotka)
+        .filter((n) => stromy.has(n.stromId))
+        .map((n) => ({
+          strom: stromy.get(n.stromId)!,
+          nazev: this.nazevStromu(n.stromId),
+          popis: popisMnozstvi(n.mnozstvi, jednotka),
+        })),
+    };
+  });
+
   constructor() {
     addIcons({
       add,
@@ -127,12 +179,23 @@ export class PrehledPage implements OnInit {
       informationCircleOutline,
       locationOutline,
       medkitOutline,
+      warningOutline,
       waterOutline,
     });
   }
 
   async ngOnInit(): Promise<void> {
-    await Promise.all([this.stromService.initialize(), this.ukolService.initialize()]);
+    await Promise.all([this.stromService.initialize(), this.ukolService.initialize(), this.zaznamService.initialize()]);
+  }
+
+  private readonly popisyStromu = computed(() => popisyStromu(this.stromy()));
+
+  nazevStromu(stromId: string | undefined): string {
+    return (stromId && this.popisyStromu().get(stromId)) || 'celý sad';
+  }
+
+  async zapsatSklizen(): Promise<void> {
+    await this.zaznamDialogy.pridat({ typ: 'Sklizeň' });
   }
 
   ikonaUkolu(ukol: Ukol): string {

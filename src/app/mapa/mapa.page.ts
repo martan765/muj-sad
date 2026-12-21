@@ -24,6 +24,7 @@ import { BARVY_DRUHU, BARVY_STAVU, DRUHY_STROMU, STAVY_STROMU } from '../models/
 import { SadService } from '../services/sad.service';
 import { StromDialogyService } from '../services/strom-dialogy.service';
 import { StromService } from '../services/strom.service';
+import { popisStromu, titulekStromu } from '../utils/popis-stromu';
 
 /** Kolik pixelů „světa“ odpovídá jednomu metru při měřítku 1. */
 const PX_NA_METR = 20;
@@ -185,8 +186,12 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
         pismo: omezit(w / 6.5, 10, 14),
         vybrany: this.vybranyId() === strom.id,
         barva: this.barva(strom),
-        popisek: textUvnitr ? strom.odruda : strom.druh.charAt(0),
-        stitek: stitky ? strom.odruda : null,
+        // malý obdélník: číslo stromu (starší data bez čísla: písmeno druhu), velký: číslo a název
+        popisek: textUvnitr
+          ? [strom.cislo, titulekStromu(strom)].filter(Boolean).join(' · ')
+          : String(strom.cislo ?? strom.druh.charAt(0)),
+        stitek: stitky ? titulekStromu(strom) : null,
+        popis: popisStromu(strom),
       };
     });
   });
@@ -230,14 +235,14 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     const presun = this.presouvany();
     if (presun) {
       const strom = this.stromService.stromyAktivnihoSadu().find((s) => s.id === presun.id);
-      return strom ? `Přesouváte ${strom.druh} ${strom.odruda} - pusťte na novém místě` : null;
+      return strom ? `Přesouváte ${popisStromu(strom)} - pusťte na novém místě` : null;
     }
     const rezim = this.rezim();
     if (rezim.typ === 'pridani') {
       return 'Klepněte na místo, kam nový strom patří';
     }
     if (rezim.typ === 'umisteni') {
-      return `Klepněte, kam patří ${rezim.strom.druh} ${rezim.strom.odruda}`;
+      return `Klepněte, kam patří ${popisStromu(rezim.strom)}`;
     }
     return null;
   });

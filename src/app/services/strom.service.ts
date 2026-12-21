@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import type { Strom } from '../models/strom';
+import { dalsiCislo, ocislovat } from '../utils/popis-stromu';
 import { nacistStaraData, odNejnovejsiho, smazatStaraData } from '../utils/stara-data';
 
 import { CloudDataService } from './cloud-data.service';
@@ -41,10 +42,11 @@ export class StromService {
     await this.initialize();
   }
 
-  // strom bez sadId patří do aktivního sadu
+  // strom bez sadId patří do aktivního sadu; nový strom dostane další volné číslo v sadu
   async add(strom: Strom): Promise<void> {
     await this.initialize();
-    const novy = strom.sadId ? strom : { ...strom, sadId: this.sadService.aktivniSadId() ?? '' };
+    const sadId = strom.sadId || (this.sadService.aktivniSadId() ?? '');
+    const novy = { ...strom, sadId, cislo: strom.cislo ?? dalsiCislo(this.stromyState(), sadId) };
     this.stromyState.update((stromy) => [novy, ...stromy]);
     await this.cloud.ulozit('stromy', [novy]);
   }
@@ -99,12 +101,24 @@ export class StromService {
 
       this.stromyState.set(stromy.sort(odNejnovejsiho));
       await this.prevestStareStromy();
+      await this.ocislovatStromy();
     } catch (error) {
       console.error('Stromy se nepodařilo načíst.', error);
       this.stromyState.set([]);
     } finally {
       this.initializedState.set(true);
     }
+  }
+
+  // stromy z doby před čísly dostanou čísla podle pořadí, v jakém byly přidané
+  private async ocislovatStromy(): Promise<void> {
+    const ocislovane = ocislovat(this.stromyState());
+    if (!ocislovane.length) {
+      return;
+    }
+    const podleId = new Map(ocislovane.map((strom) => [strom.id, strom]));
+    this.stromyState.update((stromy) => stromy.map((strom) => podleId.get(strom.id) ?? strom));
+    await this.cloud.ulozit('stromy', ocislovane);
   }
 
   // staré stromy bez sadId dáme do prvního sadu (Můj sad)

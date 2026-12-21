@@ -5,9 +5,12 @@
         {{ strom.druh.charAt(0) }}
       </div>
       <div>
-        <h1>{{ strom.odruda }}</h1>
+        <h1>{{ strom.nazev || strom.odruda }}</h1>
         <p class="druh">
-          {{ strom.druh }}
+          @if (strom.cislo) {
+            <span class="cislo">č. {{ strom.cislo }}</span>
+          }
+          {{ strom.druh }}{{ strom.nazev ? ' ' + strom.odruda : '' }}
           <span class="stav" [style.--barva]="barvyStavu[stav]">{{ stav }}</span>
         </p>
       </div>
@@ -82,12 +85,86 @@
       }
     </section>
 
+    <section class="denik">
+      <div class="ukoly-hlavicka">
+        <h2>Deník</h2>
+        <ion-button fill="clear" size="small" (click)="zapsat()">
+          <ion-icon slot="start" name="add"></ion-icon>
+          Zapsat
+        </ion-button>
+      </div>
+
+      @if (lhuta(); as l) {
+        <p class="lhuta" role="status">
+          <ion-icon name="warning-outline" aria-hidden="true"></ion-icon>
+          <span>
+            <strong>Sklízet až od {{ ceskeDatum(l.sklizetOd) }}</strong
+            ><br />
+            ochranná lhůta po postřiku {{ l.zaznam.pripravek || '' }} ({{ ceskeDatum(l.zaznam.datum) }})
+          </span>
+        </p>
+      }
+
+      @if (sklizen().length) {
+        <dl class="sklizen" aria-label="Sklizeň podle let">
+          @for (r of sklizen(); track r.rok) {
+            <div>
+              <dt>Sklizeň {{ r.rok }}</dt>
+              <dd>{{ popisSouctu(r.soucty) }}</dd>
+            </div>
+          }
+        </dl>
+      }
+
+      <ul class="osa">
+        @for (z of zobrazeneZaznamy(); track z.id) {
+          <li>
+            <button type="button" class="zaznam" (click)="upravitZaznam(z)">
+              <span class="tecka" [style.--barva]="vzhledZaznamu(z).barva" aria-hidden="true">
+                <ion-icon [name]="vzhledZaznamu(z).ikona"></ion-icon>
+              </span>
+              <span class="text">
+                <span class="nazev">{{ popisZaznamu(z) }}</span>
+                <span class="kdy">{{ ceskeDatum(z.datum) }}{{ z.stromId ? '' : ' · celý sad' }}</span>
+                @if (z.poznamka) {
+                  <span class="poznamka">{{ z.poznamka }}</span>
+                }
+              </span>
+            </button>
+          </li>
+        }
+        @if (skrytoZaznamu() > 0) {
+          <li class="vice">
+            <ion-button fill="clear" size="small" (click)="celyDenik.set(true)">
+              Zobrazit starší ({{ skrytoZaznamu() }})
+            </ion-button>
+          </li>
+        } @else {
+          <li>
+            <div class="zaznam">
+              <span class="tecka" style="--barva: var(--ion-color-success)" aria-hidden="true">
+                <ion-icon name="leaf-outline"></ion-icon>
+              </span>
+              <span class="text">
+                <span class="nazev">Vysazen</span>
+                <span class="kdy">{{ datum }}</span>
+              </span>
+            </div>
+          </li>
+        }
+      </ul>
+      @if (denik().length === 0) {
+        <p class="tlumene">Sem se zapisuje sklizeň, postřiky a další zásahy. Zapíšou se i odškrtnuté úkoly.</p>
+      }
+    </section>
+
     @if (qrObrazek(); as qr) {
       <section class="qr">
-        <img [src]="qr" width="120" height="120" alt="QR kód stromu {{ strom.odruda }}" />
+        <img [src]="qr" width="120" height="120" alt="QR kód stromu {{ strom.nazev || strom.odruda }}" />
         <p>
           <strong>QR štítek</strong><br />
-          Vytiskněte a pověste na strom. Naskenováním na mapě se otevře tento detail.
+          Vytiskněte a pověste na strom{{ strom.cislo ? ', připište č. ' + strom.cislo : '' }}. Naskenováním na mapě se
+          otevře tento detail.
         </p>
       </section>
     }

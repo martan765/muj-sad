@@ -9,11 +9,13 @@ import { PridatStromComponent } from '../components/pridat-strom/pridat-strom.co
 import type { AkceDetailu } from '../components/strom-detail/strom-detail.component';
 import { StromDetailComponent } from '../components/strom-detail/strom-detail.component';
 import type { Pozice, Strom } from '../models/strom';
+import { popisStromu } from '../utils/popis-stromu';
 import { idStromuZQr } from '../utils/qr';
 
 import { SadService } from './sad.service';
 import { StromService } from './strom.service';
 import { UkolService } from './ukol.service';
+import { ZaznamService } from './zaznam.service';
 
 /** Formulář, detail, mazání a skenování stromu - sdílené pro všechny záložky. */
 @Injectable({
@@ -23,6 +25,7 @@ export class StromDialogyService {
   private readonly stromService = inject(StromService);
   private readonly sadService = inject(SadService);
   private readonly ukolService = inject(UkolService);
+  private readonly zaznamService = inject(ZaznamService);
   private readonly modalController = inject(ModalController);
   private readonly toastController = inject(ToastController);
 
@@ -37,7 +40,9 @@ export class StromDialogyService {
       return null;
     }
     await this.stromService.add(strom);
-    await this.toast(`Přidáno do sadu: ${strom.druh} ${strom.odruda}`);
+    await this.toast(
+      `Přidáno do sadu: ${popisStromu(this.stromService.stromy().find((s) => s.id === strom.id) ?? strom)}`,
+    );
     return strom;
   }
 
@@ -76,11 +81,12 @@ export class StromDialogyService {
   /** Smaže strom a nabídne „Vrátit“. */
   async smazat(strom: Strom): Promise<void> {
     await this.stromService.remove(strom.id);
-    // úkoly stromu jdou pryč s ním
+    // úkoly a deník stromu jdou pryč s ním
     const ukoly = await this.ukolService.removeStromu(strom.id);
+    const zaznamy = await this.zaznamService.removeStromu(strom.id);
 
     const toast = await this.toastController.create({
-      message: `Smazáno: ${strom.druh} ${strom.odruda}`,
+      message: `Smazáno: ${popisStromu(strom)}`,
       duration: 4000,
       position: 'bottom',
       positionAnchor: 'tab-bar',
@@ -92,6 +98,7 @@ export class StromDialogyService {
     if (role === 'undo') {
       await this.stromService.add(strom);
       await this.ukolService.obnovit(ukoly);
+      await this.zaznamService.obnovit(zaznamy);
     }
   }
 

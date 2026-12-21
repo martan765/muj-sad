@@ -137,7 +137,9 @@ export class StromyPage implements OnInit {
 }
 
 function textProHledani(strom: Strom): string {
-  return [strom.druh, strom.odruda, strom.podnoz, strom.poznamka].filter(Boolean).join(' ');
+  // „5“ i „č. 5“ najde strom číslo 5
+  const cislo = strom.cislo ? `${strom.cislo} č. ${strom.cislo}` : '';
+  return [strom.nazev, strom.druh, strom.odruda, cislo, strom.podnoz, strom.poznamka].filter(Boolean).join(' ');
 }
 
 /** Malá písmena a bez diakritiky, aby „hrusen“ našlo „Hrušeň“. */

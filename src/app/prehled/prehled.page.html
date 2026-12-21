@@ -49,7 +49,30 @@
         }
       </ion-card-content>
     </ion-card>
+    } @if (lhuty().length) {
+    <ion-card class="karta-lhuty">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="warning-outline" aria-hidden="true"></ion-icon>
+          Ochranná lhůta
+        </ion-card-title>
+      </ion-card-header>
+      <ion-list lines="inset">
+        @for (l of lhuty(); track l.zaznam.id) {
+        <ion-item>
+          <ion-label>
+            <h3>Sklízet až od {{ ceskeDatum(l.sklizetOd) }}</h3>
+            <p>
+              {{ l.zaznam.pripravek || 'Postřik' }} · {{ nazevStromu(l.zaznam.stromId) }} · stříkáno {{
+              ceskeDatum(l.zaznam.datum) }}
+            </p>
+          </ion-label>
+        </ion-item>
+        }
+      </ion-list>
+    </ion-card>
     }
+
     <app-pocasi-karta [poloha]="sadService.polohaAktivnihoSadu()" (nastavitPolohu)="upravitSad()"></app-pocasi-karta>
 
     <ion-card>
@@ -79,7 +102,43 @@
       <ion-button fill="clear" routerLink="/tabs/ukoly">Všechny úkoly</ion-button>
     </ion-card>
 
-    @if (!stromService.initialized()) {
+    @if (sklizen().length) {
+    <ion-card>
+      <ion-card-header>
+        <div class="nadpis-sadu">
+          <ion-card-title>Sklizeň</ion-card-title>
+          <ion-button fill="outline" size="small" (click)="zapsatSklizen()">
+            <ion-icon slot="start" name="add"></ion-icon>
+            Zapsat
+          </ion-button>
+        </div>
+      </ion-card-header>
+      <ion-card-content>
+        <ul class="graf sklizen">
+          @for (r of sklizen(); track r.rok) {
+          <li>
+            <span class="popisek">{{ r.rok }}</span>
+            <span class="pruh" aria-hidden="true">
+              <span [style.width.%]="r.podil * 100" style="background: var(--ion-color-primary)"></span>
+            </span>
+            <span class="pocet">{{ r.popis }}</span>
+          </li>
+          }
+        </ul>
+        @if (nejlepsiStromy().stromy.length) {
+        <h3 class="podnadpis">Nejvíc v roce {{ nejlepsiStromy().rok }}</h3>
+        <ol class="nejlepsi">
+          @for (n of nejlepsiStromy().stromy; track n.strom.id) {
+          <li>
+            <button type="button" class="odkaz" (click)="otevritDetail(n.strom)">{{ n.nazev }}</button>
+            <span>{{ n.popis }}</span>
+          </li>
+          }
+        </ol>
+        }
+      </ion-card-content>
+    </ion-card>
+    } @if (!stromService.initialized()) {
     <app-kostra-karet></app-kostra-karet>
     } @else if (stromy().length === 0) {
     <app-prazdny-stav
@@ -147,7 +206,7 @@
             aria-hidden="true"
           ></ion-icon>
           <ion-label>
-            <h3>{{ p.strom.druh }} {{ p.strom.odruda }}</h3>
+            <h3>{{ nazevStromu(p.strom.id) }}</h3>
             <p>{{ p.duvod }}</p>
           </ion-label>
         </ion-item>
@@ -170,7 +229,7 @@
           <div class="nejstarsi">
             <dt>Nejstarší</dt>
             <dd>
-              <button type="button" class="odkaz" (click)="otevritDetail(n)">{{ n.druh }} {{ n.odruda }}</button>
+              <button type="button" class="odkaz" (click)="otevritDetail(n)">{{ nazevStromu(n.id) }}</button>
               <span class="tlumene">{{ stariStromu(n) }}, od {{ datum(n) }}</span>
             </dd>
           </div>

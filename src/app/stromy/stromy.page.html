@@ -63,10 +63,12 @@
         </div>
 
         <ion-label>
-          <h2 class="odruda">{{ strom.odruda }}</h2>
+          <h2 class="odruda">{{ strom.nazev || strom.odruda }}</h2>
           <p class="druh">
-            {{ strom.druh }} @if (strom.podnoz) {
-            <span class="oddelovac">·</span> {{ strom.podnoz }} }
+            @if (strom.cislo) {
+            <span class="cislo">č. {{ strom.cislo }}</span> <span class="oddelovac">·</span> } {{ strom.druh }} @if
+            (strom.nazev) { {{ strom.odruda }} } @if (strom.podnoz) { <span class="oddelovac">·</span> {{ strom.podnoz
+            }} }
           </p>
           @if (strom.poznamka) {
           <p class="poznamka">{{ strom.poznamka }}</p>

@@ -71,5 +71,9 @@ export interface Strom {
   stav?: StavStromu;
   /** Chybí, dokud strom někdo neumístí na mapu. */
   pozice?: Pozice;
+  /** Pořadové číslo v sadu (č. 1, 2, 3…). Přidělí se samo a už se nemění, ať sedí se štítky na stromech. */
+  cislo?: number;
+  /** Vlastní název („U branky“) - rozliší stromy stejné odrůdy líp než číslo. */
+  nazev?: string;
   createdAt: string;
 }

@@ -6,6 +6,7 @@ import { SadService } from './sad.service';
 import { StromService } from './strom.service';
 import { UcetService } from './ucet.service';
 import { UkolService } from './ukol.service';
+import { ZaznamService } from './zaznam.service';
 
 describe('UcetService', () => {
   const poradi: string[] = [];
@@ -33,6 +34,7 @@ describe('UcetService', () => {
         { provide: SadService, useValue: sady },
         { provide: StromService, useValue: nacitani('stromy') },
         { provide: UkolService, useValue: nacitani('ukoly') },
+        { provide: ZaznamService, useValue: nacitani('zaznamy') },
       ],
     });
     service = TestBed.inject(UcetService);
@@ -49,14 +51,14 @@ describe('UcetService', () => {
     await service.prihlasit('a@b.cz', 'heslo123');
 
     expect(poradi[0]).toBe('sady');
-    expect([...poradi].sort()).toEqual(['sady', 'stromy', 'ukoly']);
+    expect([...poradi].sort()).toEqual(['sady', 'stromy', 'ukoly', 'zaznamy']);
   });
 
   it('po odhlášení taky načte data znovu', async () => {
     await service.odhlasit();
 
     expect(auth.odhlasit).toHaveBeenCalled();
-    expect(poradi).toHaveLength(3);
+    expect(poradi).toHaveLength(4);
   });
 
   it('když přihlášení selže, data se nesahají', async () => {

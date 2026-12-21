@@ -81,3 +81,12 @@ ion-item {
   color: var(--ion-color-medium);
   text-align: center;
 }
+
+// tři přepínače se na úzký telefon vejdou jen bez verzálek
+ion-segment-button {
+  --padding-start: 4px;
+  --padding-end: 4px;
+  min-width: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}

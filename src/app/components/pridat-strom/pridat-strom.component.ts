@@ -72,10 +72,15 @@ export class PridatStromComponent implements OnInit {
   private readonly odrudaCtrl = viewChild.required('odrudaCtrl', { read: NgModel });
 
   odruda = '';
+  nazev = '';
   podnoz = '';
   poznamka = '';
 
   readonly navrhyPodnozi = computed(() => BEZNE_PODNOZE[this.druh()]);
+  get cislo(): number | undefined {
+    return this.strom?.cislo;
+  }
+
   readonly stari = computed(() => popisStari(this.datumVysadby(), this.dnes));
 
   constructor() {
@@ -91,6 +96,7 @@ export class PridatStromComponent implements OnInit {
     this.stav.set(this.strom.stav ?? 'Zdravý');
     this.datumVysadby.set(this.strom.datumVysadby);
     this.odruda = this.strom.odruda;
+    this.nazev = this.strom.nazev ?? '';
     this.podnoz = this.strom.podnoz ?? '';
     this.poznamka = this.strom.poznamka ?? '';
   }
@@ -129,6 +135,7 @@ export class PridatStromComponent implements OnInit {
       return;
     }
 
+    const nazev = this.nazev.trim();
     const podnoz = this.podnoz.trim();
     const poznamka = this.poznamka.trim();
     const pozice = this.strom?.pozice ?? this.pozice;
@@ -138,6 +145,8 @@ export class PridatStromComponent implements OnInit {
       sadId: this.strom?.sadId ?? '',
       druh: this.druh(),
       odruda,
+      ...(nazev && { nazev }),
+      ...(this.strom?.cislo && { cislo: this.strom.cislo }),
       datumVysadby: this.datumVysadby(),
       stav: this.stav(),
       ...(podnoz && { podnoz }),

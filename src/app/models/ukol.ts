@@ -13,6 +13,21 @@ export const VZHLED_TYPU: Record<TypUkolu, { ikona: string; barva: string }> = {
   Jiný: { ikona: 'ellipsis-horizontal-circle-outline', barva: '#6b7b8c' },
 };
 
+// „každých 14 dní“ = { kazdych: 14, jednotka: 'den' }
+export interface Opakovani {
+  kazdych: number;
+  jednotka: 'den' | 'mesic' | 'rok';
+}
+
+// volby ve formuláři úkolu
+export const VOLBY_OPAKOVANI: readonly Opakovani[] = [
+  { kazdych: 7, jednotka: 'den' },
+  { kazdych: 10, jednotka: 'den' },
+  { kazdych: 14, jednotka: 'den' },
+  { kazdych: 1, jednotka: 'mesic' },
+  { kazdych: 1, jednotka: 'rok' },
+];
+
 export interface Ukol {
   id: string;
   sadId: string;
@@ -25,5 +40,9 @@ export interface Ukol {
   poznamka?: string;
   hotovo: boolean;
   hotovoDne?: string;
+  // po odškrtnutí se sám vytvoří další úkol
+  opakovani?: Opakovani;
+  // id úkolu, který vznikl odškrtnutím tohoto (při vrácení se smaže)
+  navazujiciId?: string;
   createdAt: string;
 }

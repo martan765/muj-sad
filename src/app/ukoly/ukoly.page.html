@@ -10,6 +10,9 @@
         <ion-segment-button value="hotove">
           <ion-label>Hotové</ion-label>
         </ion-segment-button>
+        <ion-segment-button value="denik">
+          <ion-label>Deník</ion-label>
+        </ion-segment-button>
       </ion-segment>
     </ion-toolbar>
     }
@@ -55,6 +58,51 @@
   </ion-list>
   }
   <p class="napoveda">Úkol smažete přetažením doleva.</p>
+  } } @else if (zalozka() === 'denik') { @if (!zaznamService.initialized()) {
+  <app-kostra-seznamu [pocet]="4"></app-kostra-seznamu>
+  } @else if (denik().length === 0) {
+  <app-prazdny-stav
+    animate.enter="prolnuti"
+    ilustrace="hotovo"
+    nadpis="Deník je zatím prázdný"
+    text="Zapisujte sklizeň, postřiky a další práci v sadu. Odškrtnuté úkoly se sem zapíšou samy."
+  >
+    <ion-button shape="round" (click)="pridat()">
+      <ion-icon slot="start" name="add"></ion-icon>
+      Zapsat
+    </ion-button>
+  </app-prazdny-stav>
+  } @else { @for (mesic of denik(); track mesic.klic) {
+  <ion-list lines="full" class="seznam" animate.enter="prolnuti">
+    <ion-list-header>
+      <ion-label>{{ mesic.nazev }}</ion-label>
+    </ion-list-header>
+    @for (zaznam of mesic.zaznamy; track zaznam.id) {
+    <ion-item-sliding #sliding animate.enter="objevit" animate.leave="zmizet">
+      <ion-item button [detail]="false" (click)="upravitZaznam(zaznam)">
+        <div slot="start" class="ikona" [style.--barva]="vzhledZaznamu(zaznam).barva" aria-hidden="true">
+          <ion-icon [name]="vzhledZaznamu(zaznam).ikona"></ion-icon>
+        </div>
+        <ion-label>
+          <h2 class="nazev">{{ popisZaznamu(zaznam) }}</h2>
+          <p>{{ nazevStromu(zaznam) }}</p>
+          @if (zaznam.poznamka) {
+          <p class="poznamka">{{ zaznam.poznamka }}</p>
+          }
+        </ion-label>
+        <span slot="end" class="termin">{{ datumZaznamu(zaznam) }}</span>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option color="danger" expandable (click)="smazatZaznam(zaznam, sliding)">
+          <ion-icon slot="top" name="trash"></ion-icon>
+          Smazat
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+    }
+  </ion-list>
+  }
+  <p class="napoveda">Záznam smažete přetažením doleva.</p>
   } } @else { @if (hotove().length === 0) {
   <app-prazdny-stav
     animate.enter="prolnuti"
@@ -83,7 +131,7 @@
   </ion-list>
   } } @if (sadService.maSad()) {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-    <ion-fab-button aria-label="Přidat úkol" (click)="pridat()">
+    <ion-fab-button [attr.aria-label]="zalozka() === 'denik' ? 'Zapsat do deníku' : 'Přidat úkol'" (click)="pridat()">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>
@@ -107,7 +155,11 @@
   </div>
   <ion-label>
     <h2 class="nazev">{{ ukol.nazev }}</h2>
-    <p>{{ ukol.typ }} <span class="oddelovac">·</span> {{ nazevStromu(ukol) }}</p>
+    <p>
+      {{ ukol.typ }} <span class="oddelovac">·</span> {{ nazevStromu(ukol) }} @if (ukol.opakovani && !ukol.hotovo) {
+      <span class="oddelovac">·</span> <ion-icon name="repeat-outline" aria-hidden="true"></ion-icon> {{ opakovani(ukol)
+      }} }
+    </p>
     @if (ukol.poznamka) {
     <p class="poznamka">{{ ukol.poznamka }}</p>
     }

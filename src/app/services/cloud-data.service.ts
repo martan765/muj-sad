@@ -6,7 +6,7 @@ import { firestore } from '../firebase.client';
 
 import { FirebaseAuthService } from './firebase-auth.service';
 
-export type Kolekce = 'sady' | 'stromy' | 'ukoly';
+export type Kolekce = 'sady' | 'stromy' | 'ukoly' | 'zaznamy';
 
 // Jediné místo, které mluví s Firestore. Data jsou v users/{uid}/{kolekce}/{id},
 // takže každý uživatel má svoje a pravidla databáze hlídají, aby nikdo nečetl cizí.

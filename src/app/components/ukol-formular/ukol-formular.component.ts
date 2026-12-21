@@ -1,5 +1,5 @@
 import type { OnInit } from '@angular/core';
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import {
   IonButton,
@@ -34,11 +34,12 @@ import {
 } from 'ionicons/icons';
 
 import { LIMITY, TERMIN_MAX_LET } from '../../models/limity';
-import type { Strom } from '../../models/strom';
-import type { TypUkolu, Ukol } from '../../models/ukol';
-import { TYPY_UKOLU, VZHLED_TYPU } from '../../models/ukol';
+import type { Opakovani, TypUkolu, Ukol } from '../../models/ukol';
+import { TYPY_UKOLU, VOLBY_OPAKOVANI, VZHLED_TYPU } from '../../models/ukol';
 import { StromService } from '../../services/strom.service';
 import { formatDate } from '../../utils/datum';
+import { popisOpakovani, stejneOpakovani } from '../../utils/opakovani';
+import { seznamStromu } from '../../utils/popis-stromu';
 
 // název, který se předvyplní podle typu (u „Jiný“ si ho uživatel napíše sám)
 function vychoziNazev(typ: TypUkolu): string {
@@ -81,11 +82,17 @@ export class UkolFormularComponent implements OnInit {
   readonly vzhled = VZHLED_TYPU;
   readonly dnes = formatDate(new Date());
   readonly limity = LIMITY;
+  // stejné odrůdy dostanou polohu na mapě, ať jde poznat, o který strom jde
+  readonly stromy = computed(() => seznamStromu(this.stromService.stromyAktivnihoSadu()));
+  readonly volbyOpakovani = VOLBY_OPAKOVANI;
+  readonly popisOpakovani = popisOpakovani;
+  readonly stejneOpakovani = stejneOpakovani;
   readonly nejpozdejsiTermin = formatDate(new Date(new Date().setFullYear(new Date().getFullYear() + TERMIN_MAX_LET)));
 
   readonly typ = signal<TypUkolu>('Řez');
   readonly termin = signal(this.dnes);
   readonly upravuji = signal(false);
+  readonly opakovani = signal<Opakovani | undefined>(undefined);
 
   private readonly nazevCtrl = viewChild.required('nazevCtrl', { read: NgModel });
 
@@ -107,10 +114,6 @@ export class UkolFormularComponent implements OnInit {
     });
   }
 
-  get stromy(): Strom[] {
-    return this.stromService.stromyAktivnihoSadu();
-  }
-
   ngOnInit(): void {
     this.vybranyStrom = this.ukol?.stromId ?? this.stromId ?? '';
     if (!this.ukol) {
@@ -119,6 +122,7 @@ export class UkolFormularComponent implements OnInit {
     this.upravuji.set(true);
     this.typ.set(this.ukol.typ);
     this.termin.set(this.ukol.termin);
+    this.opakovani.set(this.ukol.opakovani);
     this.nazev = this.ukol.nazev;
     this.poznamka = this.ukol.poznamka ?? '';
   }
@@ -152,6 +156,7 @@ export class UkolFormularComponent implements OnInit {
 
     const poznamka = this.poznamka.trim();
     const stromId = this.vybranyStrom;
+    const opakovani = this.opakovani();
     const ukol: Ukol = {
       id: this.ukol?.id ?? crypto.randomUUID(),
       sadId: this.ukol?.sadId ?? '',
@@ -162,6 +167,8 @@ export class UkolFormularComponent implements OnInit {
       ...(poznamka && { poznamka }),
       hotovo: this.ukol?.hotovo ?? false,
       ...(this.ukol?.hotovoDne && { hotovoDne: this.ukol.hotovoDne }),
+      ...(opakovani && { opakovani }),
+      ...(this.ukol?.navazujiciId && { navazujiciId: this.ukol.navazujiciId }),
       createdAt: this.ukol?.createdAt ?? new Date().toISOString(),
     };
 

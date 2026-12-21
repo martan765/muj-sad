@@ -10,6 +10,7 @@ import { popisRozmeru } from '../models/sad';
 import { SadService } from './sad.service';
 import { StromService } from './strom.service';
 import { UkolService } from './ukol.service';
+import { ZaznamService } from './zaznam.service';
 
 type VolbaSadu = { akce: 'vybrat'; id: string } | { akce: 'novy' } | { akce: 'upravit' } | { akce: 'smazat' };
 
@@ -21,6 +22,7 @@ export class SadDialogyService {
   private readonly sadService = inject(SadService);
   private readonly stromService = inject(StromService);
   private readonly ukolService = inject(UkolService);
+  private readonly zaznamService = inject(ZaznamService);
   private readonly actionSheetController = inject(ActionSheetController);
   private readonly alertController = inject(AlertController);
   private readonly modalController = inject(ModalController);
@@ -112,7 +114,7 @@ export class SadDialogyService {
     const alert = await this.alertController.create({
       header: posledni ? 'Smazat poslední sad?' : 'Smazat sad?',
       message:
-        `Sad „${sad.nazev}“ ${pocet ? `i ${pocetStromu(pocet)} v něm ` : ''}se smaže natrvalo i s úkoly.` +
+        `Sad „${sad.nazev}“ ${pocet ? `i ${pocetStromu(pocet)} v něm ` : ''}se smaže natrvalo i s úkoly a deníkem.` +
         (posledni ? ' Nezůstane vám žádný sad, nový můžete kdykoli založit.' : ''),
       buttons: [
         { text: 'Zrušit', role: 'cancel' },
@@ -130,6 +132,7 @@ export class SadDialogyService {
     if (smazano) {
       await this.stromService.removeVSadu(sad.id);
       await this.ukolService.removeSadu(sad.id);
+      await this.zaznamService.removeSadu(sad.id);
       await this.toast(`Sad „${sad.nazev}“ smazán`);
     }
     return smazano;

@@ -50,6 +50,29 @@
     </section>
 
     <section class="sekce">
+      <h2 class="sekce-nadpis">Vlastní název <span class="nepovinne">nepovinné</span></h2>
+      <ion-input
+        aria-label="Vlastní název stromu"
+        fill="outline"
+        placeholder="např. U branky, Dědova švestka"
+        autocapitalize="sentences"
+        enterkeyhint="done"
+        [maxlength]="limity.nazevStromu"
+        [clearInput]="true"
+        [(ngModel)]="nazev"
+        name="nazev"
+      ></ion-input>
+      <p class="napoveda">
+        @if (cislo) {
+          Strom má v sadu číslo {{ cislo }}.
+        } @else {
+          Strom dostane v sadu číslo.
+        }
+        Podle něj nebo podle názvu poznáte stromy stejné odrůdy.
+      </p>
+    </section>
+
+    <section class="sekce">
       <h2 class="sekce-nadpis">Datum výsadby</h2>
       <div class="datum-radek">
         <ion-datetime-button datetime="datum-vysadby"></ion-datetime-button>

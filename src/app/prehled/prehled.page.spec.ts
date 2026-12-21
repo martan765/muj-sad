@@ -5,9 +5,12 @@ import { provideIonicAngular } from '@ionic/angular';
 
 import type { Sad } from '../models/sad';
 import type { Strom } from '../models/strom';
+import type { Zaznam } from '../models/zaznam';
 import { SadService } from '../services/sad.service';
 import { StromService } from '../services/strom.service';
 import { UkolService } from '../services/ukol.service';
+import { ZaznamService } from '../services/zaznam.service';
+import { ceskeDatum, formatDate, pridatDny } from '../utils/datum';
 
 import { PrehledPage } from './prehled.page';
 
@@ -18,7 +21,7 @@ function strom(id: string, data: Partial<Strom> = {}): Strom {
 }
 
 describe('PrehledPage', () => {
-  function vytvorit(stromy: Strom[]): { page: PrehledPage; html: HTMLElement } {
+  function vytvorit(stromy: Strom[], zaznamy: Zaznam[] = []): { page: PrehledPage; html: HTMLElement } {
     TestBed.configureTestingModule({
       providers: [
         provideIonicAngular(),
@@ -28,6 +31,15 @@ describe('PrehledPage', () => {
           useValue: {
             stromy: signal(stromy),
             stromyAktivnihoSadu: signal(stromy),
+            initialized: signal(true),
+            initialize: () => Promise.resolve(),
+          },
+        },
+        {
+          provide: ZaznamService,
+          useValue: {
+            zaznamy: signal([]),
+            zaznamyAktivnihoSadu: signal(zaznamy),
             initialized: signal(true),
             initialize: () => Promise.resolve(),
           },
@@ -100,5 +112,62 @@ describe('PrehledPage', () => {
     const { html } = vytvorit([]);
 
     expect(html.textContent).toContain('V sadu zatím nejsou stromy');
+  });
+
+  it('ukáže sklizeň po letech, nejlepší strom a běžící ochrannou lhůtu', () => {
+    const dnes = formatDate(new Date());
+    const rok = Number(dnes.slice(0, 4));
+    const { page, html } = vytvorit(
+      [strom('Idared'), strom('Rubín')],
+      [
+        {
+          id: 'z1',
+          sadId: 's',
+          stromId: 'Idared',
+          typ: 'Sklizeň',
+          datum: `${rok}-01-01`,
+          mnozstvi: 30,
+          jednotka: 'kg',
+          createdAt: '1',
+        },
+        {
+          id: 'z2',
+          sadId: 's',
+          stromId: 'Rubín',
+          typ: 'Sklizeň',
+          datum: `${rok}-01-01`,
+          mnozstvi: 12,
+          jednotka: 'kg',
+          createdAt: '2',
+        },
+        {
+          id: 'z3',
+          sadId: 's',
+          typ: 'Sklizeň',
+          datum: `${rok - 1}-09-01`,
+          mnozstvi: 21,
+          jednotka: 'kg',
+          createdAt: '3',
+        },
+        { id: 'z4', sadId: 's', typ: 'Postřik', datum: dnes, pripravek: 'Kuprikol', ochrannaLhuta: 7, createdAt: '4' },
+      ],
+    );
+
+    expect(page.sklizen().map((r) => [r.rok, r.popis, r.podil])).toEqual([
+      [rok, '42 kg', 1],
+      [rok - 1, '21 kg', 0.5],
+    ]);
+    expect(page.nejlepsiStromy().stromy.map((n) => n.strom.id)).toEqual(['Idared', 'Rubín']);
+    const text = html.textContent ?? '';
+    expect(text).toContain('Ochranná lhůta');
+    expect(text).toContain(`Sklízet až od ${ceskeDatum(pridatDny(dnes, 7))}`);
+    expect(text).toContain('Kuprikol');
+  });
+
+  it('bez záznamů kartu sklizně ani lhůty neukazuje', () => {
+    const { html } = vytvorit([strom('a')]);
+
+    expect(html.textContent).not.toContain('Ochranná lhůta');
+    expect(html.textContent).not.toContain('Sklizeň');
   });
 });

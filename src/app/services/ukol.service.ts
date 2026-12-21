@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 
 import type { Ukol } from '../models/ukol';
 import { formatDate } from '../utils/datum';
+import { pristiTermin } from '../utils/opakovani';
 import { nacistStaraData, odNejnovejsiho, smazatStaraData } from '../utils/stara-data';
 import { pocetPoTerminu } from '../utils/terminy';
 
@@ -66,21 +67,45 @@ export class UkolService {
     await this.cloud.smazat('ukoly', [id]);
   }
 
-  async prepnoutHotovo(id: string): Promise<void> {
+  // Vrací upravený úkol a u opakovaného i nově naplánovaný další.
+  async prepnoutHotovo(id: string): Promise<{ ukol: Ukol; dalsi?: Ukol } | null> {
     await this.initialize();
     const ukol = this.ukolyState().find((u) => u.id === id);
     if (!ukol) {
-      return;
+      return null;
     }
 
-    let upraveny: Ukol;
     if (ukol.hotovo) {
-      const { hotovoDne: _, ...zbytek } = ukol;
-      upraveny = { ...zbytek, hotovo: false };
-    } else {
-      upraveny = { ...ukol, hotovo: true, hotovoDne: formatDate(new Date()) };
+      const { hotovoDne: _, navazujiciId, ...zbytek } = ukol;
+      const upraveny: Ukol = { ...zbytek, hotovo: false };
+      // další termín vznikl jen kvůli odškrtnutí, takže s vrácením zmizí (pokud ještě není hotový)
+      const navazujici = this.ukolyState().find((u) => u.id === navazujiciId && !u.hotovo);
+      await this.update(upraveny);
+      if (navazujici) {
+        await this.remove(navazujici.id);
+      }
+      return { ukol: upraveny };
     }
-    await this.update(upraveny);
+
+    const dnes = formatDate(new Date());
+    const upraveny: Ukol = { ...ukol, hotovo: true, hotovoDne: dnes };
+    if (!ukol.opakovani) {
+      await this.update(upraveny);
+      return { ukol: upraveny };
+    }
+
+    const { hotovoDne: _, navazujiciId: __, ...zaklad } = upraveny;
+    const dalsi: Ukol = {
+      ...zaklad,
+      id: crypto.randomUUID(),
+      hotovo: false,
+      termin: pristiTermin(ukol.termin, ukol.opakovani, dnes),
+      createdAt: new Date().toISOString(),
+    };
+    upraveny.navazujiciId = dalsi.id;
+    this.ukolyState.update((ukoly) => [dalsi, ...ukoly.map((u) => (u.id === id ? upraveny : u))]);
+    await this.cloud.ulozit('ukoly', [upraveny, dalsi]);
+    return { ukol: upraveny, dalsi };
   }
 
   // při mazání stromu - vrací smazané úkoly, aby šly vrátit

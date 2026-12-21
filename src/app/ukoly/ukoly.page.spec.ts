@@ -3,9 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular';
 
 import type { Ukol } from '../models/ukol';
+import type { Zaznam } from '../models/zaznam';
 import { SadService } from '../services/sad.service';
 import { StromService } from '../services/strom.service';
 import { UkolService } from '../services/ukol.service';
+import { ZaznamService } from '../services/zaznam.service';
 import { formatDate, pridatDny } from '../utils/datum';
 
 import { UkolyPage } from './ukoly.page';
@@ -17,7 +19,7 @@ function ukol(id: string, termin: string, hotovo = false): Ukol {
 }
 
 describe('UkolyPage', () => {
-  function vytvorit(ukoly: Ukol[]): UkolyPage {
+  function vytvorit(ukoly: Ukol[], zaznamy: Zaznam[] = []): UkolyPage {
     TestBed.configureTestingModule({
       providers: [
         provideIonicAngular(),
@@ -30,6 +32,15 @@ describe('UkolyPage', () => {
           },
         },
         { provide: StromService, useValue: { stromy: signal([]), initialize: () => Promise.resolve() } },
+        {
+          provide: ZaznamService,
+          useValue: {
+            zaznamy: signal([]),
+            zaznamyAktivnihoSadu: signal(zaznamy),
+            initialized: signal(true),
+            initialize: () => Promise.resolve(),
+          },
+        },
         {
           provide: SadService,
           useValue: {
@@ -64,5 +75,30 @@ describe('UkolyPage', () => {
     const page = vytvorit([]);
 
     expect(page.nazevStromu(ukol('a', dnes))).toBe('Celý sad');
+  });
+
+  it('deník rozdělí záznamy po měsících, nejnovější nahoře', () => {
+    const page = vytvorit(
+      [],
+      [
+        { id: 'a', sadId: 'sad-1', typ: 'Řez', datum: '2026-03-02', createdAt: '1' },
+        {
+          id: 'b',
+          sadId: 'sad-1',
+          typ: 'Sklizeň',
+          datum: '2026-09-10',
+          mnozstvi: 5,
+          jednotka: 'bedny',
+          createdAt: '2',
+        },
+        { id: 'c', sadId: 'sad-1', typ: 'Postřik', datum: '2026-03-20', createdAt: '3' },
+      ],
+    );
+
+    expect(page.denik().map((m) => [m.nazev, m.zaznamy.map((z) => z.id)])).toEqual([
+      ['Září 2026', ['b']],
+      ['Březen 2026', ['c', 'a']],
+    ]);
+    expect(page.popisZaznamu(page.denik()[0].zaznamy[0])).toBe('Sklizeň · 5 beden');
   });
 });

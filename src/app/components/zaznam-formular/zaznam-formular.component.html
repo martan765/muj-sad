@@ -1,0 +1,198 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button [attr.aria-label]="zUkolu ? 'Přeskočit' : 'Zavřít'" (click)="zrusit()">
+        <ion-icon slot="icon-only" name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ titulek }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <form class="formular" (ngSubmit)="ulozit()">
+    <section class="sekce">
+      <h2 class="sekce-nadpis">Co se dělalo</h2>
+      <div class="typy" role="radiogroup" aria-label="Typ záznamu">
+        @for (t of typy; track t) {
+          <button
+            type="button"
+            role="radio"
+            class="volba typ ion-activatable"
+            [class.vybrano]="typ() === t"
+            [attr.aria-checked]="typ() === t"
+            (click)="typ.set(t)"
+          >
+            <ion-icon [name]="vzhled[t].ikona" aria-hidden="true"></ion-icon>
+            {{ t }}
+            <ion-ripple-effect></ion-ripple-effect>
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (typ() === 'Sklizeň') {
+      <section class="sekce">
+        <h2 class="sekce-nadpis">Kolik <span class="nepovinne">nepovinné</span></h2>
+        <ion-input
+          type="text"
+          inputmode="decimal"
+          aria-label="Množství"
+          fill="outline"
+          placeholder="např. 12,5"
+          errorText="Zadejte kladné číslo do {{ mnozstviMax.toLocaleString('cs-CZ') }}."
+          [(ngModel)]="mnozstvi"
+          #mnozstviCtrl="ngModel"
+          name="mnozstvi"
+        ></ion-input>
+        <div class="jednotky" role="radiogroup" aria-label="Jednotka">
+          @for (j of jednotky; track j) {
+            <button
+              type="button"
+              role="radio"
+              class="volba typ ion-activatable"
+              [class.vybrano]="jednotka() === j"
+              [attr.aria-checked]="jednotka() === j"
+              (click)="jednotka.set(j)"
+            >
+              {{ j }}
+              <ion-ripple-effect></ion-ripple-effect>
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    @if (typ() === 'Postřik') {
+      <section class="sekce">
+        <h2 class="sekce-nadpis">Přípravek <span class="nepovinne">nepovinné</span></h2>
+        <ion-input
+          aria-label="Přípravek"
+          fill="outline"
+          placeholder="např. Kuprikol 50"
+          autocapitalize="sentences"
+          [maxlength]="limity.pripravek"
+          [clearInput]="true"
+          [(ngModel)]="pripravek"
+          name="pripravek"
+        ></ion-input>
+        @if (pripravky().length) {
+          <div class="naposledy" aria-label="Naposledy použité přípravky">
+            @for (p of pripravky(); track p.id) {
+              <button type="button" class="volba cip ion-activatable" (click)="vybratPripravek(p)">
+                {{ p.pripravek }}
+                <ion-ripple-effect></ion-ripple-effect>
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="sekce dva-sloupce">
+        <div>
+          <h2 class="sekce-nadpis">Dávka <span class="nepovinne">nepovinné</span></h2>
+          <ion-input
+            aria-label="Dávka"
+            fill="outline"
+            placeholder="např. 20 g / 10 l"
+            [maxlength]="limity.davka"
+            [(ngModel)]="davka"
+            name="davka"
+          ></ion-input>
+        </div>
+        <div>
+          <h2 class="sekce-nadpis">Ochranná lhůta</h2>
+          <ion-input
+            type="text"
+            inputmode="numeric"
+            aria-label="Ochranná lhůta ve dnech"
+            fill="outline"
+            placeholder="dní"
+            errorText="0 až {{ lhutaMax }} dní."
+            [ngModel]="ochrannaLhuta()"
+            (ngModelChange)="ochrannaLhuta.set($event)"
+            #lhutaCtrl="ngModel"
+            name="ochrannaLhuta"
+          ></ion-input>
+        </div>
+      </section>
+      @if (sklizetOd(); as od) {
+        <p class="lhuta" role="status">Sklízet až od {{ od }}</p>
+      }
+    }
+
+    <section class="sekce">
+      <h2 class="sekce-nadpis">Kdy</h2>
+      <ion-datetime-button datetime="datum-zaznamu"></ion-datetime-button>
+
+      <ion-modal class="datum-modal" [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime
+            id="datum-zaznamu"
+            presentation="date"
+            locale="cs-CZ"
+            [firstDayOfWeek]="1"
+            [max]="dnes"
+            [value]="datum()"
+            [showDefaultButtons]="true"
+            doneText="Hotovo"
+            cancelText="Zrušit"
+            (ionChange)="onDatumChange($event)"
+          ></ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </section>
+
+    <section class="sekce">
+      <h2 class="sekce-nadpis">Strom</h2>
+      <ion-select
+        aria-label="Strom"
+        fill="outline"
+        interface="action-sheet"
+        cancelText="Zrušit"
+        [(ngModel)]="vybranyStrom"
+        name="strom"
+      >
+        <ion-select-option value="">Celý sad</ion-select-option>
+        @for (p of stromy(); track p.strom.id) {
+          <ion-select-option [value]="p.strom.id">{{ p.popis }}</ion-select-option>
+        }
+      </ion-select>
+    </section>
+
+    <section class="sekce">
+      <h2 class="sekce-nadpis">Poznámka <span class="nepovinne">nepovinné</span></h2>
+      <ion-textarea
+        aria-label="Poznámka"
+        fill="outline"
+        placeholder="Jak to dopadlo, co bylo vidět…"
+        autocapitalize="sentences"
+        [autoGrow]="true"
+        [rows]="2"
+        [maxlength]="limity.poznamka"
+        [counter]="true"
+        [(ngModel)]="poznamka"
+        name="poznamka"
+      ></ion-textarea>
+    </section>
+  </form>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar class="paticka">
+    <div class="tlacitka">
+      @if (upravuji()) {
+        <ion-button fill="outline" color="danger" size="large" aria-label="Smazat záznam" (click)="smazat()">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+      }
+      @if (zUkolu) {
+        <ion-button fill="outline" size="large" (click)="zrusit()">Přeskočit</ion-button>
+      }
+      <ion-button class="hlavni" expand="block" size="large" (click)="ulozit()">
+        <ion-icon slot="start" name="checkmark"></ion-icon>
+        {{ upravuji() ? 'Uložit změny' : 'Zapsat' }}
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

@@ -1,0 +1,113 @@
+.formular {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 8px 16px 24px;
+}
+
+.sekce {
+  margin-top: 20px;
+}
+
+.sekce-nadpis {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ion-text-color-step-400, var(--ion-color-medium));
+}
+
+.nepovinne {
+  margin-left: 6px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ion-color-medium);
+}
+
+.typy {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+}
+
+// kg / ks / bedny / kýble - vždy v jedné řadě, ať se dají přepnout palcem
+.jednotky {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.typ {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+
+  ion-icon {
+    flex: 0 0 auto;
+    font-size: 18px;
+  }
+}
+
+.naposledy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cip {
+  min-height: 36px;
+  padding: 4px 14px;
+  border-radius: 18px;
+  font-size: 0.875rem;
+}
+
+.dva-sloupce {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.lhuta {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ion-color-warning) 18%, transparent);
+  font-weight: 600;
+}
+
+ion-datetime-button::part(native) {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 1rem;
+}
+
+.paticka {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 8px;
+  --padding-bottom: 8px;
+}
+
+.tlacitka {
+  display: flex;
+  gap: 8px;
+  max-width: 36rem;
+  margin: 0 auto;
+
+  ion-button {
+    margin: 0;
+  }
+
+  .hlavni {
+    flex: 1;
+  }
+}

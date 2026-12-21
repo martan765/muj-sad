@@ -6,8 +6,12 @@ import { checkmarkCircle } from 'ionicons/icons';
 
 import { UkolFormularComponent } from '../components/ukol-formular/ukol-formular.component';
 import type { Ukol } from '../models/ukol';
+import { formatDate } from '../utils/datum';
+import { popisTerminu } from '../utils/terminy';
 
 import { UkolService } from './ukol.service';
+import { ZaznamDialogyService } from './zaznam-dialogy.service';
+import { ZaznamService } from './zaznam.service';
 
 // formulář, odškrtnutí a mazání úkolů - sdílené pro záložku Úkoly i detail stromu
 @Injectable({
@@ -15,6 +19,8 @@ import { UkolService } from './ukol.service';
 })
 export class UkolDialogyService {
   private readonly ukolService = inject(UkolService);
+  private readonly zaznamService = inject(ZaznamService);
+  private readonly zaznamDialogy = inject(ZaznamDialogyService);
   private readonly toastController = inject(ToastController);
   private readonly modalController = inject(ModalController);
 
@@ -43,14 +49,26 @@ export class UkolDialogyService {
     return upraveny;
   }
 
+  // Odškrtnutý úkol se zapíše do deníku, vrácený se z deníku zase smaže.
   async prepnoutHotovo(ukol: Ukol): Promise<void> {
-    await this.ukolService.prepnoutHotovo(ukol.id);
-    if (!ukol.hotovo) {
-      try {
-        await Haptics.impact({ style: ImpactStyle.Light });
-      } catch {
-        // bez vibrací nevadí
-      }
+    const vysledek = await this.ukolService.prepnoutHotovo(ukol.id);
+    if (!vysledek) {
+      return;
+    }
+    if (!vysledek.ukol.hotovo) {
+      await this.zaznamService.removeUkolu(ukol.id);
+      return;
+    }
+
+    try {
+      await Haptics.impact({ style: ImpactStyle.Light });
+    } catch {
+      // bez vibrací nevadí
+    }
+    await this.zaznamDialogy.zUkolu(vysledek.ukol);
+    // až po případném formuláři sklizně/postřiku, jinak by ho toast překryl
+    if (vysledek.dalsi) {
+      await this.toast(`Další termín: ${popisTerminu(vysledek.dalsi.termin, formatDate(new Date()))}`);
     }
   }
 

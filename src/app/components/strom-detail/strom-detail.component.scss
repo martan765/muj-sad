@@ -149,6 +149,131 @@
   }
 }
 
+.denik {
+  margin-top: 24px;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+}
+
+.lhuta {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ion-color-warning) 18%, transparent);
+  font-size: 0.875rem;
+
+  ion-icon {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--ion-color-warning-shade);
+    font-size: 20px;
+  }
+}
+
+.sklizen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 4px 0 12px;
+
+  dt {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ion-color-medium);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+  }
+}
+
+// časová osa: kolečka s ikonou spojená svislou čarou
+.osa {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+  }
+
+  li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 40px;
+    bottom: -4px;
+    left: 17px;
+    width: 2px;
+    background: var(--ion-background-color-step-150, #ddd);
+  }
+}
+
+.zaznam {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.zaznam {
+  cursor: pointer;
+}
+
+.tecka {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--barva) 16%, var(--ion-background-color, #fff));
+  color: var(--barva);
+  font-size: 18px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-top: 2px;
+}
+
+.text .nazev {
+  flex: none;
+  font-weight: 600;
+}
+
+.kdy {
+  font-size: 0.8125rem;
+  color: var(--ion-color-medium);
+}
+
+.text .poznamka {
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.vice {
+  padding-left: 40px;
+}
+
 .qr {
   display: flex;
   align-items: center;
@@ -173,4 +298,13 @@
   margin: 16px 0 0;
   font-size: 0.8125rem;
   text-align: center;
+}
+
+.cislo {
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: var(--ion-color-light);
+  color: var(--ion-text-color);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }

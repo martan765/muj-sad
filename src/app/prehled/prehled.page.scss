@@ -146,3 +146,63 @@
   font-weight: 400;
   color: var(--ion-color-medium);
 }
+
+// sklizeň: rok, pruh a součet (součet může být „25 kg · 3 bedny“, proto širší sloupec)
+.graf.sklizen li {
+  grid-template-columns: 3rem 1fr minmax(4.5rem, auto);
+}
+
+.podnadpis {
+  margin: 16px 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nejlepsi {
+  margin: 0;
+  padding-left: 1.25rem;
+
+  li {
+    padding: 6px 0;
+  }
+
+  li > span {
+    margin-left: 8px;
+    font-weight: 600;
+    color: var(--ion-text-color);
+  }
+
+  .odkaz {
+    min-height: 32px;
+  }
+}
+
+.karta-lhuty {
+  background: color-mix(
+    in srgb,
+    var(--ion-color-warning) 14%,
+    var(--ion-card-background, var(--ion-item-background, #fff))
+  );
+
+  ion-card-header {
+    padding-bottom: 0;
+  }
+
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  ion-icon {
+    color: var(--ion-color-warning-shade);
+  }
+
+  ion-list,
+  ion-item {
+    --background: transparent;
+    background: transparent;
+  }
+}
