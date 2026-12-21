@@ -4,6 +4,7 @@ import { IonApp, IonRouterOutlet, ModalController } from '@ionic/angular';
 
 import { UcetComponent } from './components/ucet/ucet.component';
 import { FirebaseAuthService } from './services/firebase-auth.service';
+import { NotifikaceService } from './services/notifikace.service';
 import { VzhledService } from './services/vzhled.service';
 
 export const UVITANI_KEY = 'uvitaniZobrazeno';
@@ -17,6 +18,7 @@ export class AppComponent {
   private readonly auth = inject(FirebaseAuthService);
   private readonly modalController = inject(ModalController);
   private readonly vzhled = inject(VzhledService);
+  private readonly notifikace = inject(NotifikaceService);
 
   // hotovo, až doběhne přihlášení i případné uvítání (hodí se v testech)
   readonly spusteno: Promise<void>;
@@ -32,6 +34,8 @@ export class AppComponent {
   private async spustit(): Promise<void> {
     try {
       await this.auth.initialize();
+      // upozornění plánují podle dat, takže až po přihlášení
+      void this.notifikace.initialize();
       await this.ukazatUvitani();
     } catch (error) {
       console.error('Přihlášení se nezdařilo.', error);

@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 
 import { AppComponent, UVITANI_KEY } from './app.component';
 import { FirebaseAuthService } from './services/firebase-auth.service';
+import { NotifikaceService } from './services/notifikace.service';
 
 const uloziste = vi.hoisted(() => new Map<string, string>());
 
@@ -36,6 +37,7 @@ describe('AppComponent', () => {
           useValue: { jeAnonymni: signal(anonymni), initialize: () => Promise.resolve('test-uid') },
         },
         { provide: ModalController, useValue: { create } },
+        { provide: NotifikaceService, useValue: { initialize: () => Promise.resolve() } },
       ],
     }).compileComponents();
 

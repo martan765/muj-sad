@@ -30,6 +30,82 @@
       </ion-item>
     </ion-list>
 
+    <ion-list lines="none" class="upozorneni">
+      <ion-list-header>
+        <ion-label>Upozornění</ion-label>
+      </ion-list-header>
+      @if (!notifikace.podporovano) {
+      <ion-item>
+        <ion-label class="ion-text-wrap tlumene"
+          >Upozornění fungují jen v aplikaci v telefonu, ne v prohlížeči.</ion-label
+        >
+      </ion-item>
+      } @else {
+      <ion-item>
+        <ion-toggle
+          justify="space-between"
+          [checked]="notifikace.nastaveni().zapnuto"
+          (ionChange)="prepnoutSouhrn($event)"
+        >
+          <ion-label class="ion-text-wrap">
+            Ranní souhrn úkolů
+            <p>Co je v sadu na řadě a co zůstalo po termínu</p>
+          </ion-label>
+        </ion-toggle>
+      </ion-item>
+      @if (chybaNotifikaci()) {
+      <ion-item>
+        <ion-label class="ion-text-wrap chyba" role="alert">{{ chybaNotifikaci() }}</ion-label>
+      </ion-item>
+      } @if (notifikace.nastaveni().zapnuto) {
+      <ion-item>
+        <ion-label>Kdy</ion-label>
+        <ion-datetime-button slot="end" datetime="cas-notifikaci"></ion-datetime-button>
+      </ion-item>
+      <ion-modal class="datum-modal" [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime
+            id="cas-notifikaci"
+            presentation="time"
+            locale="cs-CZ"
+            hourCycle="h23"
+            [preferWheel]="true"
+            [value]="hodnotaCasu()"
+            [showDefaultButtons]="true"
+            doneText="Hotovo"
+            cancelText="Zrušit"
+            (ionChange)="zmenitCas($event)"
+          ></ion-datetime>
+        </ng-template>
+      </ion-modal>
+      <ion-item>
+        <ion-toggle
+          justify="space-between"
+          [checked]="notifikace.nastaveni().lhuty"
+          (ionChange)="prepnoutLhuty($event)"
+        >
+          <ion-label class="ion-text-wrap">
+            Konec ochranné lhůty
+            <p>Ráno v den, kdy už se po postřiku smí sklízet</p>
+          </ion-label>
+        </ion-toggle>
+      </ion-item>
+      @if (notifikace.povoleno() === false) {
+      <ion-item>
+        <ion-label class="ion-text-wrap chyba" role="alert">
+          Upozornění jsou v nastavení telefonu zakázaná, takže nepřijdou.
+        </ion-label>
+        <ion-button slot="end" fill="clear" (click)="povolit()">Povolit</ion-button>
+      </ion-item>
+      } }
+      <ion-item>
+        <ion-label class="ion-text-wrap tlumene napoveda">
+          Upozornění chodí jen do tohoto telefonu a počítají s úkoly, které tu byly při posledním otevření aplikace.
+        </ion-label>
+      </ion-item>
+      }
+    </ion-list>
+
     <ion-list lines="none">
       <ion-list-header>
         <ion-label>Autoři</ion-label>

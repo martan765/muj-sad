@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
@@ -49,4 +50,9 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- vibrace při přesunu stromu na mapě přidává plugin Haptics sám -->
+
+    <!-- upozornění (Local Notifications): oprávnění k notifikacím a obnovení po restartu přidává plugin sám.
+         Přesné alarmy nepotřebujeme - ranní souhrn klidně přijde o pár minut později - a Google Play
+         by jejich použití chtěl zdůvodnit, proto je z manifestu pluginu odebíráme. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

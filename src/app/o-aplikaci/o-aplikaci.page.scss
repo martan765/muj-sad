@@ -24,3 +24,19 @@
 .popis {
   margin-top: 12px !important;
 }
+
+.tlumene {
+  color: var(--ion-color-medium);
+}
+
+.napoveda {
+  font-size: 0.8125rem;
+}
+
+.chyba {
+  color: var(--ion-color-danger);
+}
+
+.upozorneni ion-label p {
+  color: var(--ion-color-medium);
+}

@@ -9,6 +9,7 @@ import type { Ukol } from '../models/ukol';
 import { formatDate } from '../utils/datum';
 import { popisTerminu } from '../utils/terminy';
 
+import { NotifikaceService } from './notifikace.service';
 import { UkolService } from './ukol.service';
 import { ZaznamDialogyService } from './zaznam-dialogy.service';
 import { ZaznamService } from './zaznam.service';
@@ -21,6 +22,7 @@ export class UkolDialogyService {
   private readonly ukolService = inject(UkolService);
   private readonly zaznamService = inject(ZaznamService);
   private readonly zaznamDialogy = inject(ZaznamDialogyService);
+  private readonly notifikace = inject(NotifikaceService);
   private readonly toastController = inject(ToastController);
   private readonly modalController = inject(ModalController);
 
@@ -36,6 +38,8 @@ export class UkolDialogyService {
     }
     await this.ukolService.add(ukol);
     await this.toast(`Úkol přidán: ${ukol.nazev}`);
+    // po prvním úkolu jednou nabídne ranní připomínky
+    void this.notifikace.nabidnout();
     return ukol;
   }
 

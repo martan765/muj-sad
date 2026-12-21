@@ -4,6 +4,7 @@ import { provideIonicAngular } from '@ionic/angular';
 
 import type { Ukol } from '../models/ukol';
 import type { Zaznam } from '../models/zaznam';
+import { NotifikaceService } from '../services/notifikace.service';
 import { SadService } from '../services/sad.service';
 import { StromService } from '../services/strom.service';
 import { UkolService } from '../services/ukol.service';
@@ -22,6 +23,7 @@ describe('UkolyPage', () => {
   function vytvorit(ukoly: Ukol[], zaznamy: Zaznam[] = []): UkolyPage {
     TestBed.configureTestingModule({
       providers: [
+        { provide: NotifikaceService, useValue: { nabidnout: () => Promise.resolve() } },
         provideIonicAngular(),
         {
           provide: UkolService,
