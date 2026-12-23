@@ -24,16 +24,28 @@ import { BARVY_DRUHU, BARVY_STAVU, DRUHY_STROMU, STAVY_STROMU } from '../models/
 import { SadService } from '../services/sad.service';
 import { StromDialogyService } from '../services/strom-dialogy.service';
 import { StromService } from '../services/strom.service';
+import { formatDate } from '../utils/datum';
+import { prumerKoruny } from '../utils/koruna';
 import { popisStromu, titulekStromu } from '../utils/popis-stromu';
 
 /** Kolik pixelů „světa“ odpovídá jednomu metru při měřítku 1. */
 const PX_NA_METR = 20;
-/** Obdélníček stromu ve skutečné velikosti (m); na obrazovce se drží v čitelných mezích. */
-const STROM_M = { w: 2.6, h: 1.6 };
-const STROM_PX = { min: 34, max: 140 };
-/** Od této šířky se odrůda vejde přímo do obdélníčku. */
-const TEXT_UVNITR_PX = 72;
-/** Od kolika pixelů na metr se pod obdélníčkem ukazuje odrůda (jinak by se popisky překrývaly). */
+// Původní obdélníčky (strom jako dlaždice s textem uvnitř) - nahrazené korunami:
+// /** Obdélníček stromu ve skutečné velikosti (m); na obrazovce se drží v čitelných mezích. */
+// const STROM_M = { w: 2.6, h: 1.6 };
+// const STROM_PX = { min: 34, max: 140 };
+// /** Od této šířky se odrůda vejde přímo do obdélníčku. */
+// const TEXT_UVNITR_PX = 72;
+
+/** Šířka ikony stromu na obrazovce: podle velikosti koruny (roste se stářím), ale ne menší, než se dá trefit prstem. */
+const STROM_IKONA_PX = { min: 30, max: 160 };
+/** Ikona je trochu užší než skutečná koruna, ať se sousední stromy v řadě nepřekrývají. */
+const IKONA_KORUNY = 0.9;
+/** Ikona je vyšší než široká (koruna + kmen). */
+const IKONA_POMER = 1.2;
+/** Kde v ikoně je pata kmene (0-1 od shora) - ta stojí přesně na místě stromu. */
+const IKONA_PATA = 0.94;
+/** Od kolika pixelů na metr se pod stromem ukazuje název (jinak by se popisky překrývaly). */
 const STITKY_OD_PX_NA_M = 10;
 const TOLERANCE_TAPU = 8;
 const DLOUHY_STISK_MS = 450;
@@ -168,28 +180,30 @@ export class MapaPage implements OnInit, AfterViewInit, OnDestroy {
     const s = this.meritko();
     const { x: tx, y: ty } = this.posun();
     const presun = this.presouvany();
-    const w = omezit(STROM_M.w * PX_NA_METR * s, STROM_PX.min, STROM_PX.max);
-    const h = (w * STROM_M.h) / STROM_M.w;
-    const textUvnitr = w >= TEXT_UVNITR_PX;
-    const stitky = !textUvnitr && s * PX_NA_METR >= STITKY_OD_PX_NA_M;
+    const stitky = s * PX_NA_METR >= STITKY_OD_PX_NA_M;
+    const dnes = formatDate(new Date());
 
     return this.umisteneStromy().map((strom) => {
       const presouva = presun?.id === strom.id;
       const poz = presouva ? presun.pozice : strom.pozice!;
+      const w = omezit(
+        prumerKoruny(strom, dnes) * IKONA_KORUNY * PX_NA_METR * s,
+        STROM_IKONA_PX.min,
+        STROM_IKONA_PX.max,
+      );
+      const h = w * IKONA_POMER;
       return {
         strom,
         presouva,
         left: tx + poz.x * PX_NA_METR * s - w / 2,
-        top: ty + poz.y * PX_NA_METR * s - h / 2,
+        top: ty + poz.y * PX_NA_METR * s - h * IKONA_PATA,
         w,
         h,
-        pismo: omezit(w / 6.5, 10, 14),
+        uschly: strom.stav === 'Uschlý',
         vybrany: this.vybranyId() === strom.id,
         barva: this.barva(strom),
-        // malý obdélník: číslo stromu (starší data bez čísla: písmeno druhu), velký: číslo a název
-        popisek: textUvnitr
-          ? [strom.cislo, titulekStromu(strom)].filter(Boolean).join(' · ')
-          : String(strom.cislo ?? strom.druh.charAt(0)),
+        // číslo stromu (starší data bez čísla: písmeno druhu) a název do štítku pod stromem
+        popisek: String(strom.cislo ?? strom.druh.charAt(0)),
         stitek: stitky ? titulekStromu(strom) : null,
         popis: popisStromu(strom),
       };

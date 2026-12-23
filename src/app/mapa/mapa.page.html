@@ -51,21 +51,34 @@
         [class.vybrany]="t.vybrany"
         [style.left.px]="t.left"
         [style.top.px]="t.top"
+        [class.uschly]="t.uschly"
         [style.width.px]="t.w"
         [style.height.px]="t.h"
-        [style.line-height.px]="t.h - 4"
-        [style.font-size.px]="t.pismo"
-        [style.background]="t.barva"
+        [style.--barva]="t.barva"
         (keydown.enter)="onKlavesaStromu($event, t.strom)"
         (keydown.space)="onKlavesaStromu($event, t.strom)"
       >
-        <span class="text">{{ t.popisek }}</span>
+        <!-- plochá ikona stromu: stín, kmen, koruna v barvě druhu (nebo stavu) a odlesk -->
+        <svg viewBox="0 0 100 120" aria-hidden="true">
+          <ellipse class="stin" cx="50" cy="113" rx="22" ry="5" />
+          <rect class="kmen" x="44" y="70" width="12" height="42" rx="4" />
+          <path
+            class="koruna"
+            d="M50 6 C72 6 86 22 84 42 C94 50 92 72 76 76 C70 86 56 88 50 82 C44 88 30 86 24 76 C8 72 6 50 16 42 C14 22 28 6 50 6 Z"
+          />
+          <path class="lesk" d="M50 14 C66 14 76 26 74 40" />
+        </svg>
       </div>
-      @if (t.stitek) {
-      <span class="stitek" aria-hidden="true" [style.left.px]="t.left + t.w / 2" [style.top.px]="t.top + t.h + 2"
-        >{{ t.stitek }}</span
+      <!-- původní obdélníček: [style.line-height.px]="t.h - 4" [style.font-size.px]="t.pismo" [style.background]="t.barva"
+        s <span class="text">{{ t.popisek }}</span> uvnitř -->
+      <!-- štítek pod stromem: číslo vždy, název jen při dostatečném přiblížení -->
+      <span class="stitek" aria-hidden="true" [style.left.px]="t.left + t.w / 2" [style.top.px]="t.top + t.h * 0.96"
+        ><b [style.background]="t.barva">{{ t.popisek }}</b>
+        @if (t.stitek) {
+        <span class="nazev">{{ t.stitek }}</span>
+        }</span
       >
-      } } @for (u of uchyty(); track u.smer) {
+      } @for (u of uchyty(); track u.smer) {
       <div
         class="uchop"
         [class.roh]="u.smer === 'xy'"
