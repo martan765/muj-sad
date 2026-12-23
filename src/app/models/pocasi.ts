@@ -16,6 +16,15 @@ export interface OpenMeteoOdpoved {
     precipitation_probability_max: (number | null)[];
     sunrise: string[];
     sunset: string[];
+    // výpar (referenční evapotranspirace) v mm
+    et0_fao_evapotranspiration?: (number | null)[];
+  };
+  // po hodinách - kvůli strupovitosti (jak dlouho byly listy mokré)
+  hourly?: {
+    time: string[];
+    temperature_2m: (number | null)[];
+    relative_humidity_2m: (number | null)[];
+    precipitation: (number | null)[];
   };
 }
 
@@ -43,9 +52,35 @@ export interface DenPredpovedi extends Pocasi {
   pravdepodobnostSrazek: number | null;
 }
 
+// den, který už proběhl - kolik napršelo a kolik se odpařilo
+export interface DenMinuly {
+  datum: string;
+  // mm
+  srazky: number;
+  // mm, může chybět
+  vypar: number | null;
+}
+
+export interface HodinaPocasi {
+  // YYYY-MM-DDTHH:MM
+  cas: string;
+  teplota: number;
+  // %
+  vlhkost: number;
+  // mm
+  srazky: number;
+}
+
 export interface Predpoved {
+  // YYYY-MM-DD podle času v místě sadu
+  dnes: string;
   aktualni: AktualniPocasi;
+  // od dneška dál
   dny: DenPredpovedi[];
+  // posledních 7 dní před dneškem
+  minule: DenMinuly[];
+  // 3 dny zpátky a 3 dopředu, po hodinách
+  hodiny: HodinaPocasi[];
   // HH:MM dnešního dne
   vychodSlunce: string;
   zapadSlunce: string;

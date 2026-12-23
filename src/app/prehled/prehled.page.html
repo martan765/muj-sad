@@ -73,7 +73,12 @@
     </ion-card>
     }
 
-    <app-pocasi-karta [poloha]="sadService.polohaAktivnihoSadu()" (nastavitPolohu)="upravitSad()"></app-pocasi-karta>
+    <app-pocasi-karta
+      [poloha]="sadService.polohaAktivnihoSadu()"
+      [stromy]="stromy()"
+      [posledniPostrik]="posledniPostrik()"
+      (nastavitPolohu)="upravitSad()"
+    ></app-pocasi-karta>
 
     <ion-card>
       <ion-card-header>
