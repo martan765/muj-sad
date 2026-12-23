@@ -28,20 +28,70 @@
   }
 }
 
-// výrazný modrý pruh nad předpovědí (barva je v variables.scss)
-.mraz {
+// Pruhy s varováním nad předpovědí. Vážné (vysoke) jsou plné, ostatní jen podbarvené.
+// Barva mrazu je ve variables.scss, ostatní jsou z palety Ionicu.
+.varovani {
+  --barva: var(--app-mraz);
+  --text: var(--app-mraz-text);
+
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--app-mraz);
-  color: var(--app-mraz-text);
+  border-left: 4px solid var(--barva);
+  background: color-mix(in srgb, var(--barva) 14%, transparent);
+  color: var(--ion-text-color);
+
+  &.strupovitost {
+    --barva: var(--ion-color-warning-shade);
+    --text: #000000;
+  }
+
+  &.sucho {
+    --barva: var(--app-sucho);
+    --text: var(--app-sucho-text);
+  }
+
+  &.vysoke {
+    background: var(--barva);
+    color: var(--text);
+  }
+
+  > ion-icon {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    font-size: 24px;
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  span {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  &:last-of-type {
+    margin-bottom: 14px;
+  }
+}
+
+.srazky-tyden {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 0.8125rem;
 
   ion-icon {
     flex: 0 0 auto;
-    font-size: 26px;
+    margin-top: 2px;
+    color: var(--ion-color-tertiary);
   }
 }
 

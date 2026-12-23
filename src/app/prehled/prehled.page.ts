@@ -138,6 +138,15 @@ export class PrehledPage implements OnInit {
 
   private readonly zaznamy = this.zaznamService.zaznamyAktivnihoSadu;
   readonly lhuty = computed(() => aktivniLhuty(this.zaznamy(), this.dnes));
+  // kvůli strupovitosti - po postřiku už není potřeba varovat
+  readonly posledniPostrik = computed(
+    () =>
+      this.zaznamy()
+        .filter((z) => z.typ === 'Postřik' && z.datum <= this.dnes)
+        .map((z) => z.datum)
+        .sort()
+        .at(-1) ?? null,
+  );
   readonly jednotkaSklizne = computed(() => hlavniJednotka(this.zaznamy()));
   readonly sklizen = computed<RadekSklizne[]>(() => {
     const jednotka = this.jednotkaSklizne();

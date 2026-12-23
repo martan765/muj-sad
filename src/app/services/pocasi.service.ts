@@ -34,8 +34,11 @@ export class PocasiService {
         longitude: poloha.lng,
         current: 'temperature_2m,apparent_temperature,weather_code,wind_speed_10m',
         daily:
-          'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset',
+          'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset,et0_fao_evapotranspiration',
+        hourly: 'temperature_2m,relative_humidity_2m,precipitation',
         timezone: 'Europe/Prague',
+        // týden zpátky kvůli srážkám a strupovitosti
+        past_days: 7,
         forecast_days: 7,
       },
     });

@@ -6,7 +6,7 @@
     @if (!poloha()) {
       <div class="vyzva">
         <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
-        <p>Nastavte polohu sadu a uvidíte tady předpověď i varování před mrazem.</p>
+        <p>Nastavte polohu sadu a uvidíte tady předpověď i varování před mrazem v květu, strupovitostí a suchem.</p>
         <ion-button fill="outline" (click)="nastavitPolohu.emit()">Nastavit polohu sadu</ion-button>
       </div>
     } @else if (nacitam()) {
@@ -35,10 +35,13 @@
         </ion-button>
       </div>
     } @else if (predpoved(); as p) {
-      @if (varovani(); as text) {
-        <div class="mraz" role="alert">
-          <ion-icon name="snow-outline" aria-hidden="true"></ion-icon>
-          <strong>{{ text }}</strong>
+      @for (v of varovani(); track v.druh) {
+        <div class="varovani" [class]="v.druh" [class.vysoke]="v.vysoke" role="alert">
+          <ion-icon [name]="ikonyVarovani[v.druh]" aria-hidden="true"></ion-icon>
+          <div>
+            <strong>{{ v.titulek }}</strong>
+            <span>{{ v.detail }}</span>
+          </div>
         </div>
       }
       <div class="ted">
@@ -63,6 +66,19 @@
           </li>
         }
       </ul>
+
+      @if (srazky(); as s) {
+        <p class="srazky-tyden">
+          <ion-icon name="water-outline" aria-hidden="true"></ion-icon>
+          <span>
+            Za týden napršelo <strong>{{ cislo(s.naprselo) }} mm</strong>
+            @if (s.vypar !== null) {
+              · odpařilo se ~{{ cislo(s.vypar) }} mm
+            }
+            · výhled na 7 dní {{ cislo(s.vyhled) }} mm
+          </span>
+        </p>
+      }
 
       @if (p.vychodSlunce) {
         <small class="slunce">Východ slunce {{ p.vychodSlunce }} · západ {{ p.zapadSlunce }}</small>

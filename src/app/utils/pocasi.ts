@@ -1,4 +1,6 @@
-import type { DenPredpovedi, OpenMeteoOdpoved, Pocasi, Predpoved } from '../models/pocasi';
+import type { DenPredpovedi, HodinaPocasi, OpenMeteoOdpoved, Pocasi, Predpoved } from '../models/pocasi';
+
+import { pridatDny } from './datum';
 
 // kódy počasí WMO, jak je vrací Open-Meteo
 export function popisPocasi(kod: number): Pocasi {
@@ -19,26 +21,59 @@ export function popisPocasi(kod: number): Pocasi {
   return { popis: 'Neznámé počasí', ikona: 'cloudy-outline' };
 }
 
-// z odpovědi API udělá náš model; teploty zaokrouhlí na celé stupně
+function mm(hodnota: number | null | undefined): number {
+  return Math.round((hodnota ?? 0) * 10) / 10;
+}
+
+// kolik hodin dozadu a dopředu potřebuje výpočet strupovitosti
+const HODINY_ZPET_DNU = 3;
+const HODINY_DOPREDU_DNU = 3;
+
+// Z odpovědi API udělá náš model; teploty zaokrouhlí na celé stupně.
+// API vrací i minulé dny (past_days) - ty jdou zvlášť do „minule“.
 export function prevestOdpoved(odpoved: OpenMeteoOdpoved): Predpoved {
-  const { current: c, daily: d } = odpoved;
+  const { current: c, daily: d, hourly: h } = odpoved;
+  const dnes = c.time.slice(0, 10);
+  const indexy = d.time.map((_, i) => i);
+  const budouci = indexy.filter((i) => d.time[i] >= dnes);
+  const minule = indexy.filter((i) => d.time[i] < dnes).slice(-7);
+  const iDnes = budouci[0] ?? 0;
+
+  const od = pridatDny(dnes, -HODINY_ZPET_DNU);
+  const doDne = pridatDny(dnes, HODINY_DOPREDU_DNU);
+  const hodiny: HodinaPocasi[] = [];
+  h?.time.forEach((cas, i) => {
+    const teplota = h.temperature_2m[i];
+    const vlhkost = h.relative_humidity_2m[i];
+    // chybějící hodnoty (okraj předpovědi) přeskočíme
+    if (cas.slice(0, 10) < od || cas.slice(0, 10) >= doDne || teplota === null || vlhkost === null) return;
+    hodiny.push({ cas, teplota, vlhkost, srazky: mm(h.precipitation[i]) });
+  });
+
   return {
+    dnes,
     aktualni: {
       teplota: Math.round(c.temperature_2m),
       pocitova: Math.round(c.apparent_temperature),
       vitr: Math.round(c.wind_speed_10m),
       ...popisPocasi(c.weather_code),
     },
-    dny: d.time.map((datum, i) => ({
-      datum,
+    dny: budouci.map((i) => ({
+      datum: d.time[i],
       max: Math.round(d.temperature_2m_max[i]),
       min: Math.round(d.temperature_2m_min[i]),
-      srazky: Math.round(d.precipitation_sum[i] * 10) / 10,
+      srazky: mm(d.precipitation_sum[i]),
       pravdepodobnostSrazek: d.precipitation_probability_max[i] ?? null,
       ...popisPocasi(d.weather_code[i]),
     })),
-    vychodSlunce: d.sunrise[0]?.slice(11, 16) ?? '',
-    zapadSlunce: d.sunset[0]?.slice(11, 16) ?? '',
+    minule: minule.map((i) => ({
+      datum: d.time[i],
+      srazky: mm(d.precipitation_sum[i]),
+      vypar: d.et0_fao_evapotranspiration?.[i] != null ? mm(d.et0_fao_evapotranspiration[i]) : null,
+    })),
+    hodiny,
+    vychodSlunce: d.sunrise[iDnes]?.slice(11, 16) ?? '',
+    zapadSlunce: d.sunset[iDnes]?.slice(11, 16) ?? '',
   };
 }
 
